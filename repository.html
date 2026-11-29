@@ -166,6 +166,14 @@ Only when a separate team owns a part and releases it on its own schedule, and t
 <tr><td>Every pull request</td><td>Formatting, secret scan, dependency scan (OSV-Scanner), static analysis (Semgrep)</td></tr>
 </tbody>
 </table>
+<p>The pipeline is <code>.github/workflows/ci.yml</code> (<a href="build-order.html#set-10">SET-10</a>). Each job only installs tools and calls a script in <code>infra/ci/</code>:</p>
+<ul>
+<li><strong>Changed areas</strong> (<code>changed-areas.sh</code>): compares the pull request with <code>main</code> and decides which jobs run. A change to the workflow or to <code>infra/ci/</code> runs everything.</li>
+<li><strong>Backend</strong> (<code>backend.sh</code>): <code>./gradlew build modulithVerify</code> on JDK 25, which includes formatting, the <code>-Werror</code> compile, unit and Testcontainers tests, the module boundary test and ArchUnit.</li>
+<li><strong>Formatting and lint</strong> (<code>typescript.sh</code>): <code>pnpm check</code> on every pull request.</li>
+<li><strong>CI result</strong>: passes only when every job that ran passed; jobs skipped by the path filters don't block it. This is the one check to require before merging.</li>
+</ul>
+<p>The admin, register and docs rows above get their jobs with their first build; the scans come with <a href="build-order.html#set-11">SET-11</a>. A pull request that touches only the backend finishes in about 2 minutes.</p>
 
 <h2 id="releases">Versions and release tags</h2>
 <p>The backend, the admin app and the register ship on different schedules, so each has its own version and tag. Both register shells always share one version.</p>
@@ -188,7 +196,7 @@ Only when a separate team owns a part and releases it on its own schedule, and t
 <thead><tr><th>Setting</th><th>Value</th></tr></thead>
 <tbody>
 <tr><td>Repository</td><td>Private, in the <code>devcity-contact</code> organisation</td></tr>
-<tr><td>Branch protection on <code>main</code></td><td>Pull request required; required status checks; conversations resolved; no force pushes; no deletions; linear history</td></tr>
+<tr><td>Branch protection on <code>main</code></td><td>Pull request required; required status check <strong>CI result</strong>; conversations resolved; no force pushes; no deletions; linear history. GitHub offers this for a private repository only on a paid plan (GitHub Team for an organisation).</td></tr>
 <tr><td>Merge buttons</td><td>Squash merge only; delete branches after merge</td></tr>
 <tr><td>Environments</td><td><code>staging</code> deploys from <code>main</code> automatically; <code>production</code> needs a manual approval. Each has its own secrets.</td></tr>
 <tr><td>Actions secrets</td><td>Windows code-signing certificate, Android upload keystore, deploy keys. Prefer short-lived OIDC credentials to cloud providers over stored keys.</td></tr>
