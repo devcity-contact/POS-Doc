@@ -182,7 +182,7 @@ fix/sales/GH-142-receipt-gap</code></pre>
 <li><strong>Push early</strong> and open a <strong>draft pull request</strong>, so CI runs from the first push.</li>
 <li><strong>Keep up with main:</strong> if <code>main</code> moved on, rebase (<code>git pull --rebase origin main</code>) or press "Update branch" on the pull request.</li>
 <li><strong>Mark it ready</strong> when the task is done, the checks are green and the <a href="build-order.html">definition of done</a> is met.</li>
-<li><strong>Squash merge.</strong> GitHub deletes the branch; delete it locally too.</li>
+<li><strong>Squash merge</strong>, only when the <strong>CI result</strong> check is green: GitHub doesn't block a red merge on our plan yet, so this is a team rule. GitHub deletes the branch; delete it locally too.</li>
 <li><strong>Tick the task</strong> in the build order, and set the endpoint status in <code>tools/build_endpoints.py</code> if it added an endpoint.</li>
 </ol>
 <p>A branch older than three days is a warning sign. Split the work, merge what's ready behind a feature flag, and continue on a new branch.</p>
