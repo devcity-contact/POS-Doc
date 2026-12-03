@@ -171,9 +171,12 @@ Only when a separate team owns a part and releases it on its own schedule, and t
 <li><strong>Changed areas</strong> (<code>changed-areas.sh</code>): compares the pull request with <code>main</code> and decides which jobs run. A change to the workflow or to <code>infra/ci/</code> runs everything.</li>
 <li><strong>Backend</strong> (<code>backend.sh</code>): <code>./gradlew build modulithVerify</code> on JDK 25, which includes formatting, the <code>-Werror</code> compile, unit and Testcontainers tests, the module boundary test and ArchUnit.</li>
 <li><strong>Formatting and lint</strong> (<code>typescript.sh</code>): <code>pnpm check</code> on every pull request.</li>
+<li><strong>Secret scan</strong> (<code>secret-scan.sh</code>): gitleaks over the whole history; any secret fails.</li>
+<li><strong>Dependency scan</strong> (<code>dependency-scan.sh</code>): OSV-Scanner over every lockfile; a critical vulnerability (CVSS 9.0 or more) fails, the rest are listed in the log.</li>
+<li><strong>Static analysis</strong> (<code>static-analysis.sh</code>): Semgrep's open-source Java, TypeScript, JavaScript and React rules; ERROR, HIGH and CRITICAL findings fail, the rest are listed. The three scans run on every pull request (<a href="build-order.html#set-11">SET-11</a>), with scanner images pinned in <code>infra/ci/lib.sh</code>.</li>
 <li><strong>CI result</strong>: passes only when every job that ran passed; jobs skipped by the path filters don't block it. This is the one check to require before merging.</li>
 </ul>
-<p>The admin, register and docs rows above get their jobs with their first build; the scans come with <a href="build-order.html#set-11">SET-11</a>. A pull request that touches only the backend finishes in about 2 minutes.</p>
+<p>The admin, register and docs rows above get their jobs with their first build; what to do when a scan fails is in <code>infra/ci/README.md</code>. A pull request that touches only the backend finishes in about 2 minutes.</p>
 
 <h2 id="releases">Versions and release tags</h2>
 <p>The backend, the admin app and the register ship on different schedules, so each has its own version and tag. Both register shells always share one version.</p>
@@ -200,7 +203,7 @@ Only when a separate team owns a part and releases it on its own schedule, and t
 <tr><td>Merge buttons</td><td>Squash merge only; delete branches after merge</td></tr>
 <tr><td>Environments</td><td><code>staging</code> deploys from <code>main</code> automatically; <code>production</code> needs a manual approval. Each has its own secrets.</td></tr>
 <tr><td>Actions secrets</td><td>Windows code-signing certificate, Android upload keystore, deploy keys. Prefer short-lived OIDC credentials to cloud providers over stored keys.</td></tr>
-<tr><td>Dependency updates</td><td>Renovate, grouped weekly, with automatic merge for patch updates that pass CI</td></tr>
+<tr><td>Dependency updates</td><td>Renovate (<code>renovate.json</code>, needs the Mend Renovate GitHub app): on Monday mornings, one pull request for all patch updates that merges itself once <strong>CI result</strong> is green, one for all minor updates, one per major update; security fixes at any time</td></tr>
 <tr><td>Security scanning</td><td>On a private repository, GitHub's own secret scanning and CodeQL need the paid Advanced Security add-on. Use the free tools in CI instead: gitleaks for secrets, Semgrep and OSV-Scanner (<a href="security.html#sdlc">secure development</a>).</td></tr>
 <tr><td>Issues and tracking</td><td>The <a href="build-order.html">build order</a> is the plan. Use GitHub Issues for bugs and pilot feedback, labelled with the module name.</td></tr>
 </tbody>
