@@ -132,25 +132,41 @@ flowchart TB
 </table>
 
 <h2 id="container">The backend container</h2>
-<pre><code># backend/Dockerfile  (multi-stage)
-FROM eclipse-temurin:25-jdk AS build
-WORKDIR /src
-COPY . .
-RUN ./gradlew bootJar -x test --no-daemon
+<p>Built by <a href="build-order.html#set-12">SET-12</a>: <code>backend/Dockerfile</code> in the app repository. CI builds the image from the jar that the backend job has just tested, so the image holds exactly the code that passed.</p>
+<pre><code># backend/Dockerfile (shortened; base images are pinned by digest)
+FROM eclipse-temurin:25.0.5.1_2-jre-alpine-3.24@sha256:&hellip; AS layers
+WORKDIR /layers
+COPY build/libs/*.jar application.jar
+RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted
 
-FROM eclipse-temurin:25-jre-alpine
-RUN addgroup -S app &amp;&amp; adduser -S app -G app
+FROM eclipse-temurin:25.0.5.1_2-jre-alpine-3.24@sha256:&hellip;
+RUN addgroup -S -g 10001 app &amp;&amp; adduser -S -D -H -u 10001 -G app app
 WORKDIR /app
-COPY --from=build /src/build/libs/retailos.jar app.jar
-USER app
+COPY --from=layers /layers/extracted/dependencies/ ./
+COPY --from=layers /layers/extracted/spring-boot-loader/ ./
+COPY --from=layers /layers/extracted/snapshot-dependencies/ ./
+COPY --from=layers /layers/extracted/application/ ./
+USER 10001:10001
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+UseZGC -XX:+ExitOnOutOfMemoryError"
 EXPOSE 8080
-HEALTHCHECK CMD wget -qO- http://localhost:8080/actuator/health/readiness || exit 1
-ENTRYPOINT ["java","-jar","app.jar"]</code></pre>
+ENTRYPOINT ["java", "-jar", "application.jar"]</code></pre>
+<table>
+<thead><tr><th>CI step (<code>infra/ci/</code>)</th><th>What it checks</th><th>Fails on</th></tr></thead>
+<tbody>
+<tr><td><code>image-build.sh</code></td><td>Builds the image from the one jar in <code>backend/build/libs</code></td><td>No jar, or more than one</td></tr>
+<tr><td><code>image-scan.sh</code></td><td>Trivy: OS packages and Java libraries in the image, and the Dockerfile</td><td>A CRITICAL vulnerability; a HIGH or CRITICAL misconfiguration</td></tr>
+<tr><td><code>image-smoke-test.sh</code></td><td>Starts the image against PostgreSQL with the staging profile, a read-only filesystem and no Linux capabilities</td><td>It doesn't start, doesn't answer HTTP, or runs as root</td></tr>
+<tr><td><code>image-push.sh</code></td><td>On <code>main</code> only: <code>ghcr.io/devcity-contact/retailos-backend</code>, tags <code>main</code> and <code>sha-&lt;12&gt;</code></td><td>&mdash;</td></tr>
+</tbody>
+</table>
 <ul>
+<li>Layers: a change to our code replaces a small application layer; the dependency layer is only rebuilt when a dependency changes.</li>
+<li>Deploy by the digest the push step writes to the job summary, not by the <code>main</code> tag. Signing (cosign) and an SBOM come with release builds.</li>
+<li>No <code>HEALTHCHECK</code> yet: the readiness endpoint arrives with the health checks (<a href="build-order.html#core-14">CORE-14</a>).</li>
+<li>Run it with <code>--read-only --tmpfs /tmp</code>: the application writes only to <code>/tmp</code>.</li>
 <li>One image for every environment. Behaviour comes from configuration: <code>SPRING_PROFILES_ACTIVE=prod,api</code> or <code>prod,worker</code>, or both in one process at Stage 1.</li>
 <li>Configuration follows 12-factor rules: env vars for DB URL, bucket, JWT keys, SMTP and SMS. No configuration baked into the image.</li>
-<li>Read-only root filesystem, non-root user, no shell needed in production.</li>
+<li>Read-only root filesystem and a non-root user. The Alpine base still includes a shell; the application doesn't need it, and a distroless base can remove it later.</li>
 <li>Startup: Flyway migrates (only the instance holding the migration lock), then readiness turns green. Use Spring AOT/CDS to cut startup time and memory.</li>
 </ul>
 
