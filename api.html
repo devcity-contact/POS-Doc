@@ -30,7 +30,7 @@
 <tr><td>Filtering and sorting</td><td><code>?branchId=…&amp;from=2026-11-01&amp;to=2026-11-30&amp;sort=-completedAt</code></td></tr>
 <tr><td>Idempotency</td><td>Every <code>POST</code> that creates money or stock records accepts an <code>Idempotency-Key</code> header (UUID). The Sync API uses each item's ID instead.</td></tr>
 <tr><td>Concurrency</td><td>Mutable resources return an <code>ETag</code> (version). <code>PUT</code>/<code>PATCH</code> require <code>If-Match</code>, and a mismatch returns <code>412</code>.</td></tr>
-<tr><td>Language</td><td><code>Accept-Language: si</code> localises error messages. Error codes never change.</td></tr>
+<tr><td>Language</td><td><code>Accept-Language: si</code> localises error messages. Error codes never change. The server speaks English, Sinhala and Tamil (<code>en</code>, <code>si</code>, <code>ta</code>); a regional tag such as <code>si-LK</code> matches its language, the client's order of preference (<code>q</code>) is respected, and any other language gets English. The messages are in <code>backend/src/main/resources/i18n/messages{,_si,_ta}.properties</code>, keyed <code>error.&lt;CODE&gt;.title</code> and <code>error.&lt;CODE&gt;.detail</code>, and read through <code>platform.i18n.Messages</code> (<a href="build-order.html#set-14">SET-14</a>). Sinhala and Tamil text marked <code># draft</code> still needs a review by a native speaker.</td></tr>
 <tr><td>Compression</td><td>gzip/br for responses over 1 KB. Registers send gzipped push bodies.</td></tr>
 </tbody>
 </table>
