@@ -26,7 +26,7 @@
 </ol>
 
 <h2 id="setup">Local setup</h2>
-<p><strong>Prerequisites:</strong> Git, Docker Desktop, JDK 25 (Temurin; the Gradle wrapper downloads it if it is missing), Node 22 LTS (22.18 or newer: the tests run TypeScript directly) with Corepack (<code>corepack enable</code> gives you the pnpm version pinned in the root <code>package.json</code>), an IDE (IntelliJ IDEA or VS Code). Optional: an 80 mm ESC/POS printer or a network printer emulator.</p>
+<p><strong>Prerequisites:</strong> Git, Docker Desktop, JDK 25 (Temurin; the Gradle wrapper downloads it if it is missing), Node 22 LTS (22.13 or newer) with Corepack (<code>corepack enable</code> gives you the pnpm version pinned in the root <code>package.json</code>), an IDE (IntelliJ IDEA or VS Code). Optional: an 80 mm ESC/POS printer or a network printer emulator.</p>
 <pre><code>git clone &lt;repo-url&gt; retailos &amp;&amp; cd retailos
 cp infra/.env.example infra/.env            # optional: only to change local ports or logins; never commit .env
 docker compose -f infra/docker-compose.yml up -d   # postgres:18, seaweedfs (S3), mailpit; see infra/README.md
@@ -92,6 +92,7 @@ flowchart TB
   UNIT --- VEC
 </pre>
 </figure>
+<p><strong>Front-end tests</strong> (<a href="build-order.html#web-07">WEB-07</a>): Vitest with Testing Library, in happy-dom, next to the code in every package (<code>*.test.ts(x)</code>, <code>pnpm test</code>); Playwright on the admin app's production build, on a desktop and a phone screen (<code>apps/admin/e2e/</code>, <code>pnpm --filter admin e2e</code>). Find elements by role and accessible name, the way a user does, not by class or test ID: a control a test can't name is an accessibility bug. CI runs both on every pull request that touches them.</p>
 <table>
 <thead><tr><th>Must-have test</th><th>Proves</th></tr></thead>
 <tbody>

@@ -167,7 +167,7 @@ flowchart TB
 <tr><td><strong>Testcontainers</strong> (PostgreSQL 18)</td><td>Integration tests against a real database: RLS, allocation concurrency, migrations</td></tr>
 <tr><td><strong>Spring Modulith test support</strong></td><td>Module tests and the boundary check <code>verify()</code></td></tr>
 <tr><td><strong>ArchUnit</strong></td><td>Architecture rules: no <code>double</code> for money, no <code>internal</code> imports, naming</td></tr>
-<tr><td><strong>Vitest</strong> + <strong>Testing Library</strong></td><td>Front-end unit and component tests, register-core domain tests</td></tr>
+<tr><td><strong>Vitest</strong> + <strong>Testing Library</strong> (in <strong>happy-dom</strong>)</td><td>Front-end unit and component tests, register-core domain tests. happy-dom rather than jsdom: lighter, and jsdom 30+ needs a newer Node 22 patch (<a href="build-order.html#web-07">WEB-07</a>).</td></tr>
 <tr><td><strong>Playwright</strong></td><td>End-to-end tests: admin flows, checkout, offline-then-sync (Electron supported)</td></tr>
 <tr><td><strong>MSW</strong> (Mock Service Worker)</td><td>Simulated API responses and network failures in front-end tests</td></tr>
 <tr><td><strong>k6</strong></td><td>Load tests for sync push and pull (phase P7)</td></tr>
