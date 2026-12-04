@@ -45,7 +45,7 @@
 <tr><td>White text on #22C55E</td><td>2.3 : 1 ✗</td><td><strong>Never put white text on green.</strong> Use green fills and badges with charcoal #272932 text (6.4 : 1).</td></tr>
 <tr><td>#22C55E text on #FDFFFC</td><td>2.3 : 1 ✗</td><td>For green <em>text</em> (totals, change due) in light mode use <strong>#15803D</strong> (5.0 : 1). In dark mode #22C55E text is fine (7.1 : 1).</td></tr>
 <tr><td>#FF7F11 text on light</td><td>2.5 : 1 ✗</td><td>Orange as a fill or icon with charcoal text (5.7 : 1). Orange <em>text</em> in light mode: <strong>#C2410C</strong>.</td></tr>
-<tr><td>#FF1B1C on light</td><td>3.9 : 1</td><td>Red text and destructive buttons in light mode: <strong>#D91415</strong> (5.1 : 1). Dark mode red: <strong>#FF4D4E</strong>.</td></tr>
+<tr><td>#FF1B1C on light</td><td>3.9 : 1</td><td>Red text and destructive buttons in light mode: <strong>#D61415</strong> (5.2 : 1). Dark mode red text: <strong>#FF5152</strong>.</td></tr>
 <tr><td>#272932 on #FDFFFC</td><td>14.4 : 1</td><td>Body text. Muted text <strong>#6B7080</strong> (4.9 : 1).</td></tr>
 </tbody>
 </table>
@@ -59,14 +59,14 @@
 <tr><td>Surface subtle / raised</td><td>#F3F5F9</td><td>#31343F</td></tr>
 <tr><td>Border</td><td>#E4E7EC</td><td>#3A3D4A</td></tr>
 <tr><td>Text / muted text</td><td>#272932 / #6B7080</td><td>#FDFFFC / #A3A8B8</td></tr>
-<tr><td>Primary (fill) / primary text-link</td><td>#3772FF / #2A5BD9</td><td>#3772FF / #5B8CFF</td></tr>
+<tr><td>Primary (fill) / primary text-link</td><td>#3772FF / #2A5BD9</td><td>#3772FF / #6F9AFF</td></tr>
 <tr><td>Primary tint (selected row, focus)</td><td>#EBF1FF</td><td>#25335C</td></tr>
 <tr><td>Success fill / success text / tint</td><td>#22C55E / #15803D / #E8F9EE</td><td>#22C55E / #22C55E / #173826</td></tr>
 <tr><td>Warning fill / text / tint</td><td>#FF7F11 / #C2410C / #FFF1E5</td><td>#FF7F11 / #FF7F11 / #3D2A17</td></tr>
-<tr><td>Error fill / text / tint</td><td>#D91415 / #D91415 / #FFE8E8</td><td>#FF4D4E / #FF4D4E / #3D1C1E</td></tr>
+<tr><td>Error fill / text / tint</td><td>#FF1B1C / #D61415 / #FFE8E8</td><td>#FF4D4E / #FF5152 / #3D1C1E</td></tr>
 </tbody>
 </table>
-<p>These tokens replace the placeholder colours in <a href="ui-design.html#colour">UI design → colour</a>, and go into <code>packages/ui/tokens</code>.</p>
+<p>These tokens replace the placeholder colours in <a href="ui-design.html#colour">UI design → colour</a>, and are in <code>packages/ui/tokens/tokens.css</code> (<a href="build-order.html#web-03">WEB-03</a>). Three text shades were adjusted there so every text pair reaches 4.5 : 1, which a test now checks in both themes: light error text <code>#D91415</code> → <code>#D61415</code> (on its tint), dark error text <code>#FF4D4E</code> → <code>#FF5152</code> and dark link text <code>#5B8CFF</code> → <code>#6F9AFF</code> (on the blue tint). The prompts below keep the older values; the difference doesn't show in a mockup.</p>
 
 <h2 id="workflow">How to use these prompts in Stitch</h2>
 <ol class="steps">
