@@ -215,7 +215,7 @@ flowchart LR
   TAX --> TAX1["Tax documents"] & TAX2["Tax rates"] & TAX3["VAT report"]
   SET --> SET1["Business"] & SET2["Branches &amp; registers"] & SET3["Users &amp; roles"] & SET4["Devices"] & SET5["Receipts &amp; templates"] & SET6["Modules"] & SET7["Audit log"] & SET8["Subscription"]
 </pre>
-<figcaption>Left sidebar navigation with these 10 sections. Menu items the user has no permission for are hidden, and the server checks again (<a href="security.html#rbac">RBAC</a>).</figcaption>
+<figcaption>The left sidebar covers these 10 sections in the prototype's five groups (<a href="build-order.html#web-06">WEB-06</a>): <b>Main</b> (Dashboard, Sales, Returns, Customers), <b>Inventory</b> (Products, Stock, Receiving, Expiry), <b>Finance</b> (Cash &amp; shifts, Exceptions, Reports, Tax), <b>Management</b> (Suppliers, Pricing, Staff) and <b>Setup</b> (Business, Branches, Receipts, Audit log). Pages inside a section, such as categories under Products or price lists under Pricing, open from that page. The list is <code>apps/admin/src/shell/nav.ts</code>; an entry shows dimmed until its screen is built. Menu items the user has no permission for are hidden, and the server checks again (<a href="security.html#rbac">RBAC</a>). The top bar holds the page title, the branch switcher (all branches or one, kept in the URL as <code>?branch=</code>), EN | සිං | தமி and the light/dark switch; on a phone the sidebar, branch and language move into a menu drawer.</figcaption>
 </figure>
 
 <h3 id="admin-inventory">Admin screen inventory</h3>
