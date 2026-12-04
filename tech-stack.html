@@ -147,7 +147,7 @@ flowchart TB
 <tr><td><strong>Electron</strong> (current stable line)</td><td>Windows</td><td>Desktop shell for the React register</td><td>Hardened: context isolation, sandbox, typed IPC allowlist (<a href="security.html#register-security">Security</a>). Upgrade every few months to stay on a supported Chromium.</td></tr>
 <tr><td><strong>electron-builder</strong> + <strong>electron-updater</strong></td><td>Windows</td><td>Signed NSIS installer, staged auto-update from bucket/CDN</td><td>Rollout rings and signature verification (<a href="deployment.html#releases">Releases</a>).</td></tr>
 <tr><td><strong>better-sqlite3-multiple-ciphers</strong></td><td>Windows</td><td>Local SQLite database with SQLCipher encryption</td><td>Synchronous and very fast. Runs in the Electron main process, not the renderer.</td></tr>
-<tr><td><strong>Capacitor</strong> 8.x</td><td>Android</td><td>Native shell for the same React register (phones and tablets): <code>apps/register-android</code>, Android 10+ (<code>minSdk</code> 29), Java 21, Android Gradle Plugin 8.x</td><td>Web code reused as-is. Native plugins for hardware. 8.x because 9.x needs Node 24; it moves up with the Node 24 change (<a href="build-order.html#web-08">WEB-08</a>).</td></tr>
+<tr><td><strong>Capacitor</strong> 9.x</td><td>Android</td><td>Native shell for the same React register (phones and tablets): <code>apps/register-android</code>, Android 10+ (<code>minSdk</code> 29), <code>compileSdk</code>/<code>targetSdk</code> 37, Java 21, Android Gradle Plugin 9.x, Gradle 9.x</td><td>Web code reused as-is. Native plugins for hardware. Started on 8.x in <a href="build-order.html#web-08">WEB-08</a>; moved to 9.x with Node 24, which it needs.</td></tr>
 <tr><td><strong>@capacitor-community/sqlite</strong></td><td>Android</td><td>Local SQLite with encryption</td><td>Same schema and SQL as Windows. The key is stored in the Android Keystore.</td></tr>
 <tr><td>Custom Kotlin plugin <code>retailos-device</code></td><td>Android</td><td>USB and Bluetooth printer transport, cash drawer kick, scale read</td><td>A small in-house plugin, so we don't depend on unmaintained community printer plugins.</td></tr>
 <tr><td><strong>@capacitor-mlkit/barcode-scanning</strong></td><td>Android</td><td>Camera scanning (1D and DataMatrix) when no hardware scanner is present, e.g. on a phone</td><td>Google ML Kit runs on the device and works offline.</td></tr>
@@ -167,7 +167,7 @@ flowchart TB
 <tr><td><strong>Testcontainers</strong> (PostgreSQL 18)</td><td>Integration tests against a real database: RLS, allocation concurrency, migrations</td></tr>
 <tr><td><strong>Spring Modulith test support</strong></td><td>Module tests and the boundary check <code>verify()</code></td></tr>
 <tr><td><strong>ArchUnit</strong></td><td>Architecture rules: no <code>double</code> for money, no <code>internal</code> imports, naming</td></tr>
-<tr><td><strong>Vitest</strong> + <strong>Testing Library</strong> (in <strong>happy-dom</strong>)</td><td>Front-end unit and component tests, register-core domain tests. happy-dom rather than jsdom: lighter, and jsdom 30+ needs a newer Node 22 patch (<a href="build-order.html#web-07">WEB-07</a>).</td></tr>
+<tr><td><strong>Vitest</strong> + <strong>Testing Library</strong> (in <strong>happy-dom</strong>)</td><td>Front-end unit and component tests, register-core domain tests. happy-dom rather than jsdom: lighter, and enough for the tests (<a href="build-order.html#web-07">WEB-07</a>).</td></tr>
 <tr><td><strong>Playwright</strong></td><td>End-to-end tests: admin flows, checkout, offline-then-sync (Electron supported)</td></tr>
 <tr><td><strong>MSW</strong> (Mock Service Worker)</td><td>Simulated API responses and network failures in front-end tests</td></tr>
 <tr><td><strong>k6</strong></td><td>Load tests for sync push and pull (phase P7)</td></tr>
@@ -242,7 +242,7 @@ flowchart TB
 <li>VS Code (front-end)</li>
 <li>Docker Desktop</li>
 <li>JDK 25 (Eclipse Temurin)</li>
-<li>Node.js 22 LTS</li>
+<li>Node.js 24 LTS</li>
 <li>pnpm</li>
 <li>DBeaver / pgAdmin</li>
 <li>DB Browser for SQLite</li>
