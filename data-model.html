@@ -70,10 +70,10 @@
 <table>
 <thead><tr><th>Topic</th><th>Rule</th></tr></thead>
 <tbody>
-<tr><td>Primary keys</td><td><code>uuid</code>, version 7 (time-ordered, so indexes stay compact). Created by the server with <code>uuidv7()</code>, or by the register for facts it creates (<span class="inv">INV-05</span>).</td></tr>
+<tr><td>Primary keys</td><td><code>uuid</code>, version 7 (time-ordered, so indexes stay compact). Created by the database with <code>uuidv7()</code>, by the server with <code>Ids.newId()</code> (<code>platform.id</code>, <a href="build-order.html#core-01">CORE-01</a>), or by the register for facts it creates (<span class="inv">INV-05</span>).</td></tr>
 <tr><td>Tenant</td><td>Every tenant-owned table has <code>tenant_id uuid not null</code> as the first column of its composite indexes, plus an RLS policy (<span class="inv">INV-01</span>).</td></tr>
-<tr><td>Money</td><td><code>numeric(19,4)</code>. Currency is the tenant's (LKR) and is stored on documents for the future (<span class="inv">INV-03</span>).</td></tr>
-<tr><td>Quantity</td><td><code>numeric(14,3)</code>, which allows weights in kg to 3 decimal places.</td></tr>
+<tr><td>Money</td><td><code>numeric(19,4)</code>. Currency is the tenant's (LKR) and is stored on documents for the future (<span class="inv">INV-03</span>). In Java, <code>platform.money.Money</code>: always 4 decimal places, HALF_UP; line amounts are rounded to cents only for display and totals, and to rupees for cash rounding (BR-03). The cases the server and the register must agree on are in <code>shared/test-vectors/rounding.json</code>.</td></tr>
+<tr><td>Quantity</td><td><code>numeric(14,3)</code>, which allows weights in kg to 3 decimal places. In Java, <code>platform.money.Quantity</code>: always 3 decimal places, HALF_UP, signed for stock movements.</td></tr>
 <tr><td>Time</td><td><code>timestamptz</code> in UTC. <code>business_date date</code> is calculated in the branch's time zone for daily reports (<span class="inv">INV-15</span>).</td></tr>
 <tr><td>Audit columns</td><td><code>created_at, created_by, updated_at, updated_by, version</code> on mutable tables (optimistic locking). Facts have only <code>created_*</code>.</td></tr>
 <tr><td>Soft delete</td><td>Master data uses <code>archived_at</code>. Facts are never deleted.</td></tr>
