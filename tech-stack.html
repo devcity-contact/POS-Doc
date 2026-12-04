@@ -119,10 +119,10 @@ flowchart TB
 <thead><tr><th>Technology</th><th>Version line</th><th>Role</th><th>Why chosen</th></tr></thead>
 <tbody>
 <tr><td><strong>React</strong></td><td>19.x</td><td>UI library for admin and register</td><td>Largest ecosystem and hiring pool. The same skills cover both apps.</td></tr>
-<tr><td><strong>Vite</strong></td><td>7.x</td><td>Dev server and bundler</td><td>Fast, simple, and works inside Electron and Capacitor.</td></tr>
+<tr><td><strong>Vite</strong> + @vitejs/plugin-react</td><td>8.x / 6.x</td><td>Dev server and bundler</td><td>Fast, simple, and works inside Electron and Capacitor. 8.x from the start (<a href="build-order.html#web-02">WEB-02</a>): the React plugin needs it, and 7.x only gets security fixes.</td></tr>
 <tr><td><strong>pnpm workspaces</strong></td><td>10.x</td><td>Monorepo package manager (<code>apps/*</code>, <code>packages/*</code>)</td><td>Fast and disk-efficient, with strict dependency isolation.</td></tr>
 <tr><td><strong>TanStack Query</strong></td><td>5.x</td><td>Server state, caching and retries in the admin web</td><td>Removes most hand-written loading and caching code.</td></tr>
-<tr><td><strong>TanStack Router</strong> (or React Router 7)</td><td>1.x</td><td>Type-safe routing</td><td>Typed URLs and search parameters for reports.</td></tr>
+<tr><td><strong>TanStack Router</strong> + @tanstack/router-plugin</td><td>1.x</td><td>Type-safe routing in the admin web, one file per page in <code>src/routes/</code></td><td>Typed URLs and search parameters for reports. The Vite plugin generates the route tree from the files (<a href="build-order.html#web-02">WEB-02</a>).</td></tr>
 <tr><td><strong>TanStack Table</strong></td><td>8.x</td><td>Large data grids (products, sales, stock)</td><td>Headless, with virtualisation for 50,000-row lists.</td></tr>
 <tr><td><strong>Zustand</strong></td><td>5.x</td><td>Register cart and session state</td><td>Tiny, and easy to test without the UI.</td></tr>
 <tr><td><strong>React Hook Form</strong> + <strong>Zod</strong></td><td>7.x / 4.x</td><td>Forms and validation. Zod also validates API and SQLite rows at the edges.</td><td>One schema gives both types and runtime checks.</td></tr>
