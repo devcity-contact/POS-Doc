@@ -163,11 +163,12 @@ Only when a separate team owns a part and releases it on its own schedule, and t
 <tr><td><code>apps/register*/**</code></td><td>Lint, type check, <code>register-core</code> tests, Windows build, Android debug APK (<a href="build-order.html#web-08">WEB-08</a>)</td></tr>
 <tr><td><code>shared/test-vectors/**</code></td><td>Both the Java and the TypeScript test suites</td></tr>
 <tr><td><code>docs/**</code></td><td>Regenerate the pages, check every link</td></tr>
-<tr><td>Every pull request</td><td>Formatting, secret scan, dependency scan (OSV-Scanner), static analysis (Semgrep)</td></tr>
+<tr><td>Every pull request</td><td>Branch name, formatting, secret scan, dependency scan (OSV-Scanner), static analysis (Semgrep)</td></tr>
 </tbody>
 </table>
 <p>The pipeline is <code>.github/workflows/ci.yml</code> (<a href="build-order.html#set-10">SET-10</a>). Each job only installs tools and calls a script in <code>infra/ci/</code>:</p>
 <ul>
+<li><strong>Branch name</strong> (<code>branch-name.sh</code>): pull requests only; fails a branch name that breaks <a href="branches.html#check">the naming rules</a> (<a href="build-order.html#set-15">SET-15</a>).</li>
 <li><strong>Changed areas</strong> (<code>changed-areas.sh</code>): compares the pull request with <code>main</code> and decides which jobs run. A change to the workflow or to <code>infra/ci/</code> runs everything.</li>
 <li><strong>Backend</strong> (<code>backend.sh</code>): <code>./gradlew build modulithVerify</code> on JDK 25, which includes formatting, the <code>-Werror</code> compile, unit and Testcontainers tests, the module boundary test and ArchUnit.</li>
 <li><strong>Formatting and lint</strong> (<code>typescript.sh</code>): <code>pnpm check</code> on every pull request.</li>

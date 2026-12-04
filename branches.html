@@ -160,7 +160,8 @@ fix/sales/GH-142-receipt-gap</code></pre>
 <pre><code>^(feat|fix|hotfix|refactor|perf)/[a-z0-9-]+/([A-Z][A-Z0-9]{0,4}-\d{2}|GH-\d+)-[a-z0-9]+(-[a-z0-9]+){1,5}$
 ^(docs|test|chore|ci)/[a-z0-9-]+/(([A-Z][A-Z0-9]{0,4}-\d{2}|GH-\d+)-)?[a-z0-9]+(-[a-z0-9]+){1,5}$
 ^release/(backend|admin|register)-\d+\.\d+$</code></pre>
-<p>The same script also rejects names longer than 60 characters. It can run locally as a Git <code>pre-push</code> hook too, so a wrong name is caught before pushing.</p>
+<p>The script is <code>infra/ci/branch-name.sh</code> in the app repository; the <strong>Branch name</strong> job runs it on every pull request. It also rejects names longer than 60 characters and <code>main</code>, and its error says which part is wrong (type, module, ticket or short name). Renovate's own branches (<code>renovate/…</code>) pass, because Renovate names them itself.</p>
+<p>The same script runs as a Git <code>pre-push</code> hook, so a wrong name is caught before pushing. Turn it on once per clone with <code>git config core.hooksPath .githooks</code>; <code>git push --no-verify</code> skips it once. To fix a wrong name, rename the branch (<code>git branch -m &lt;new-name&gt;</code>), push it and open a new pull request: GitHub can't move a pull request to another branch.</p>
 
 <h2 id="commits">Commits and pull requests follow the branch</h2>
 <table>
