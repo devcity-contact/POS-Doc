@@ -55,7 +55,7 @@ pnpm seed                                    # demo tenants: "Lanka Retail" and 
 <li>Money and quantity use <code>Decimal</code> from <code>decimal.js</code>, serialised as strings. A lint rule flags arithmetic on money fields.</li>
 <li><code>register-core</code> has no React or shell imports (an ESLint boundary rule enforces this), and its tsconfig has no DOM or Node types, so <code>window</code> or <code>process</code> there is a type error.</li>
 <li>Server state goes through TanStack Query with the generated client. UI state uses React state or Zustand for the register cart. Don't keep global mutable singletons.</li>
-<li>Every user-visible string uses <code>t('key')</code> with keys in <code>packages/i18n/{en,si,ta}.json</code>. CI fails on missing keys in any language.</li>
+<li>Every user-visible string uses <code>t('key')</code> from <code>@retailos/i18n</code>, with keys in <code>packages/i18n/{en,si,ta}.json</code>. Keys are typed from <code>en.json</code>, and CI fails on a key missing from any language, a lost placeholder or a missing plural form (<code>tools/i18n-keys.test.js</code>). Machine-drafted Sinhala and Tamil are listed in <code>packages/i18n/review.json</code> until a native speaker checks them.</li>
 <li>Components: functional, typed props, and accessible (labels, focus order, large touch targets on the register: at least 44 px).</li>
 <li>Register UX rules: every action is reachable from the keyboard, no confirmation dialog for routine actions, errors are shown inline in plain language (si/ta/en).</li>
 </ul>

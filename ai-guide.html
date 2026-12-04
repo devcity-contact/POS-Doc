@@ -71,7 +71,7 @@ The app repository has a copy of <code>Doc/ai/AGENTS.md</code> at its root as <c
 <li>Add <code>tenant_id</code> + RLS + an isolation test for every new table.</li>
 <li>Use the shared <code>Money</code>/<code>Decimal</code> types.</li>
 <li>Write expand-only migrations, one concern per file.</li>
-<li>Add i18n keys in all three languages (mark si/ta drafts with <code>"_review": true</code>; in the server's <code>.properties</code> bundles, a <code># draft</code> line above the message).</li>
+<li>Add i18n keys in all three languages (list si/ta drafts in <code>packages/i18n/review.json</code>; in the server's <code>.properties</code> bundles, a <code># draft</code> line above the message).</li>
 <li>Put a requirement ID (<code>F-</code>, <code>BR-</code>, <code>NFR-</code>) in the PR description.</li>
 <li>Update the matching doc page when behaviour changes.</li>
 </ul></div>

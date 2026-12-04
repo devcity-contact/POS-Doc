@@ -130,13 +130,13 @@ flowchart TB
 <tr><td><strong>Radix UI primitives</strong> (<code>radix-ui</code>, shadcn/ui pattern)</td><td>1.x</td><td>Accessible dialogs, toasts, menus, popovers, tabs</td><td>Keyboard and screen-reader support built in. The components live in our own code (<code>packages/ui</code>).</td></tr>
 <tr><td><strong>Lucide</strong> (<code>lucide-react</code>)</td><td>1.x</td><td>Icons</td><td>The outline icon set the UI design uses; ISC licence, icons imported one by one.</td></tr>
 <tr><td><strong>Apache ECharts</strong> (or Recharts)</td><td>5.x</td><td>Dashboard charts</td><td>Handles large series and works well on mobile.</td></tr>
-<tr><td><strong>i18next</strong> + <strong>react-i18next</strong></td><td>25.x / 15.x</td><td>English, Sinhala and Tamil UI text</td><td>Plurals, interpolation, lazy loading. A CI check catches missing keys.</td></tr>
+<tr><td><strong>i18next</strong> + <strong>react-i18next</strong></td><td>27.x / 18.x</td><td>English, Sinhala and Tamil UI text (<code>@retailos/i18n</code>)</td><td>Plurals, interpolation, typed keys. A CI check catches missing keys, placeholders and plural forms (<a href="build-order.html#web-04">WEB-04</a>). Current majors from the start, as with Vite.</td></tr>
 <tr><td><strong>decimal.js</strong></td><td>10.x</td><td>All money and quantity arithmetic (<span class="inv">INV-03</span>)</td><td>Arbitrary-precision decimals with configurable rounding (HALF_UP).</td></tr>
 <tr><td><strong>date-fns</strong> + <strong>@date-fns/tz</strong></td><td>4.x</td><td>Dates and business date in <code>Asia/Colombo</code></td><td>Tree-shakeable and time-zone aware.</td></tr>
 <tr><td><strong>uuid</strong></td><td>11.x</td><td>UUIDv7 creation on the register (<span class="inv">INV-05</span>)</td><td>Standard and well tested.</td></tr>
 <tr><td><strong>openapi-typescript</strong> + <strong>openapi-fetch</strong></td><td>7.x / 0.x</td><td>Typed API client generated from the backend's OpenAPI document</td><td>No hand-written request types, so front-end and back-end can't drift.</td></tr>
 <tr><td><strong>Inter</strong> (<code>@fontsource-variable/inter</code>)</td><td>5.x</td><td>Latin UI text</td><td>The prototype's font, bundled so it works offline; the browser loads only the subsets a page needs. Open font licence.</td></tr>
-<tr><td><strong>Noto Sans Sinhala / Tamil</strong> fonts</td><td>latest</td><td>UI and raster receipts</td><td>Open font licence, and good rendering of complex scripts (<a href="adr.html#adr-013">ADR-013</a>).</td></tr>
+<tr><td><strong>Noto Sans Sinhala / Tamil</strong> fonts (<code>@fontsource-variable/noto-sans-sinhala</code>, <code>-tamil</code> in the apps)</td><td>latest</td><td>UI and raster receipts</td><td>Open font licence, and good rendering of complex scripts (<a href="adr.html#adr-013">ADR-013</a>).</td></tr>
 </tbody>
 </table>
 
