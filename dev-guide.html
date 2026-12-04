@@ -51,9 +51,9 @@ pnpm seed                                    # demo tenants: "Lanka Retail" and 
 
 <h2 id="ts">TypeScript conventions (admin and register)</h2>
 <ul>
-<li><code>strict: true</code>, no <code>any</code> (lint error), and <code>zod</code> schemas at the edges (API responses, local DB rows).</li>
+<li><code>strict: true</code> plus <code>noUncheckedIndexedAccess</code>, no unused code, explicit <code>override</code> and <code>import type</code> for types (<code>tsconfig.base.json</code>, <a href="build-order.html#web-01">WEB-01</a>). No <code>any</code> (lint error), and <code>zod</code> schemas at the edges (API responses, local DB rows).</li>
 <li>Money and quantity use <code>Decimal</code> from <code>decimal.js</code>, serialised as strings. A lint rule flags arithmetic on money fields.</li>
-<li><code>register-core</code> has no React or shell imports (an ESLint boundary rule enforces this).</li>
+<li><code>register-core</code> has no React or shell imports (an ESLint boundary rule enforces this), and its tsconfig has no DOM or Node types, so <code>window</code> or <code>process</code> there is a type error.</li>
 <li>Server state goes through TanStack Query with the generated client. UI state uses React state or Zustand for the register cart. Don't keep global mutable singletons.</li>
 <li>Every user-visible string uses <code>t('key')</code> with keys in <code>packages/i18n/{en,si,ta}.json</code>. CI fails on missing keys in any language.</li>
 <li>Components: functional, typed props, and accessible (labels, focus order, large touch targets on the register: at least 44 px).</li>

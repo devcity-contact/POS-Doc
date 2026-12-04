@@ -84,7 +84,7 @@ Only when a separate team owns a part and releases it on its own schedule, and t
 <tr><td><code>apps/register/</code></td><td>Register UI, shared by both shells</td><td>pnpm + Vite</td><td>Bundled into the two shells</td></tr>
 <tr><td><code>apps/register-electron/</code></td><td>Windows shell: main process, preload, device adapters</td><td>electron-builder</td><td>Signed Windows installer with auto-update</td></tr>
 <tr><td><code>apps/register-android/</code></td><td>Android shell and the Kotlin device plugin</td><td>Capacitor + Gradle</td><td>Signed AAB (Play) or APK (MDM)</td></tr>
-<tr><td><code>packages/</code></td><td><code>register-core</code>, <code>api-client</code>, <code>ui</code>, <code>i18n</code></td><td>pnpm workspaces</td><td>Used by the apps; not published</td></tr>
+<tr><td><code>packages/</code></td><td><code>register-core</code>, <code>api-client</code>, <code>ui</code>, <code>i18n</code></td><td>pnpm workspaces</td><td>Used by the apps as <code>@retailos/&lt;name&gt;</code> (<code>workspace:*</code>); not published</td></tr>
 <tr><td><code>shared/test-vectors/</code></td><td>JSON test cases for tax, pricing, rounding, GS1 parsing</td><td>—</td><td>Read by the Java and TypeScript tests</td></tr>
 <tr><td><code>infra/</code></td><td>docker compose, Caddy, CI and deploy scripts</td><td>—</td><td>Used by CI and deployments</td></tr>
 <tr><td><code>docs/</code></td><td>This documentation site (see <a href="#docs-decision">open decision</a>)</td><td>Python tools</td><td>Docs site</td></tr>
