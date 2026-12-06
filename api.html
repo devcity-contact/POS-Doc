@@ -65,6 +65,12 @@ Content-Type: application/problem+json
   "errors": []               // field errors for VAL-001: [{ "field": "lines[0].qty", "code": "MIN", "message": "…" }]
 }</code></pre>
 <p>Never put stack traces, SQL, or another tenant's identifiers in an error body.</p>
+<ul>
+<li><code>title</code> and <code>detail</code> come from the message bundles (<code>error.&lt;CODE&gt;.title</code>, optional <code>error.&lt;CODE&gt;.detail</code>) in the <code>Accept-Language</code> language; never from an exception message. <code>errors</code> appears only for <code>VAL-001</code> (field list from CORE-05).</li>
+<li><code>instance</code> is the path without the query string, which can hold personal data.</li>
+<li><code>requestId</code> equals the <code>X-Request-Id</code> response header, which every response carries. A client may send its own plain id (letters, digits, <code>.</code> <code>_</code> <code>-</code>, up to 64); anything else is replaced by a new UUIDv7.</li>
+<li>In the backend, <code>platform.error.ProblemWriter</code> builds every error body: <code>ApiExceptionHandler</code> for controllers, the <code>/error</code> page for failures in servlet filters, and <code>write(…)</code> for our own filters.</li>
+</ul>
 
 <h2 id="catalog">Endpoint catalog</h2>
 <p>Every endpoint, grouped by the module that owns it, with who can call it, the request and response, errors, the screens that use it, its build task and whether it is built, is on its own page: <a href="endpoints.html"><strong>API endpoints</strong></a>. It is generated from <code>tools/build_endpoints.py</code>, which is updated in the same pull request as the code.</p>

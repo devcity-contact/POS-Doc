@@ -46,7 +46,7 @@ pnpm seed                                    # demo tenants: "Lanka Retail" and 
 <li>Use records for DTOs, commands and events. Events are immutable and versioned (<code>SaleCompletedV1</code> when the shape must change).</li>
 <li>One transaction per public service method (<code>@Transactional</code>); read methods use <code>readOnly = true</code>. Never call a remote service inside a transaction.</li>
 <li>Validate at the edge (Bean Validation on DTOs), and enforce business rules in the service.</li>
-<li>Errors: throw a <code>DomainException</code> with an error code from the catalog. A global handler maps it to a Problem Details response.</li>
+<li>Errors: throw a <code>DomainException</code> with an error code from the catalog: <code>throw new DomainException(SalesError.RETURN_TOO_HIGH, sku)</code>. Each module lists its codes in an enum that implements <code>platform.error.ErrorCode</code>, with <code>error.&lt;CODE&gt;.title</code> (and optionally <code>.detail</code>) in all three message bundles; <code>ErrorCatalogTest</code> checks them. A global handler maps it to a Problem Details response. Never return <code>ResponseEntity</code> errors by hand.</li>
 <li>Formatting: Spotless (google-java-format), checked by the build; see <a href="#formatting">Formatting and lint</a>. Null-safety with JSpecify annotations.</li>
 </ul>
 

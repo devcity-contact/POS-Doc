@@ -241,7 +241,14 @@
 <tr><td><code>INV-004</code></td><td>409</td><td>Insufficient stock (only when the tenant uses strict mode online)</td></tr>
 <tr><td><code>PRC-001</code></td><td>403</td><td>Discount above role limit without override</td></tr>
 <tr><td><code>TAX-002</code></td><td>422</td><td>Buyer VAT number invalid for a tax invoice</td></tr>
-<tr><td><code>VAL-001</code></td><td>400</td><td>Validation failed (field errors listed)</td></tr>
+<tr><td><code>VAL-001</code></td><td>400</td><td>Validation failed (field errors listed). Also an unreadable body or a parameter of the wrong type</td></tr>
+<tr><td><code>REQ-001</code></td><td>404</td><td>Nothing at this address</td></tr>
+<tr><td><code>REQ-002</code></td><td>405</td><td>Method not allowed (the <code>Allow</code> header lists the right ones)</td></tr>
+<tr><td><code>REQ-003</code></td><td>406</td><td>Can't answer in an accepted format (the error itself is still JSON)</td></tr>
+<tr><td><code>REQ-004</code></td><td>413</td><td>Request too large</td></tr>
+<tr><td><code>REQ-005</code></td><td>415</td><td>Body is not JSON</td></tr>
+<tr><td><code>SYS-001</code></td><td>500</td><td>Unexpected error: the details are only in the log, found by the request id</td></tr>
+<tr><td><code>SYS-002</code></td><td>503</td><td>Service unavailable</td></tr>
 </tbody>
 </table>
 
