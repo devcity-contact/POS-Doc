@@ -375,6 +375,7 @@ void failsWhenAModuleUsesAnotherModulesInternalPackage() {
 <thead><tr><th>Rule</th><th>Fails on</th><th>Why</th></tr></thead>
 <tbody>
 <tr><td><code>no-floating-point</code></td><td>a <code>double</code> or <code>float</code> (or <code>Double</code>, <code>Float</code>) field, parameter or return type</td><td>money and quantities are <code>BigDecimal</code> (<span class="inv">INV-03</span>)</td></tr>
+<tr><td><code>no-system-clock</code></td><td><code>Instant.now()</code>, <code>LocalDate.now()</code> and the other <code>java.time</code> <code>now()</code> methods, <code>Clock.systemUTC()</code>, <code>ZoneId.systemDefault()</code>, <code>TimeZone.getDefault()</code> or <code>System.currentTimeMillis()</code> outside <code>platform.time</code> and <code>platform.id</code></td><td>the time comes from <code>BusinessCalendar</code>, so tests can fix it, and business dates follow the business time zone, not the server's (<span class="inv">INV-15</span>)</td></tr>
 <tr><td><code>no-other-module-internals</code></td><td>using another module's <code>internal</code> package</td><td>the same rule as <code>verify()</code>, as a second net (<span class="inv">INV-08</span>)</td></tr>
 <tr><td><code>other-modules-only-from-services</code></td><td>a controller, repository or entity using another business module (<code>platform</code> is fine)</td><td>other modules are called from a service, through their Api or events</td></tr>
 <tr><td><code>web-skips-no-layer</code></td><td>a controller using a repository</td><td>a controller calls one service method</td></tr>
