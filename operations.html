@@ -34,7 +34,7 @@ flowchart LR
 
 <h3 id="logging">Logging rules</h3>
 <ul>
-<li>Structured JSON to stdout with these fields: <code>ts, level, msg, traceId, spanId, tenantId, branchId, registerId, userId, saleId, code</code>.</li>
+<li>Structured JSON to stdout with these fields: <code>ts, level, msg, requestId, traceId, spanId, tenantId, branchId, registerId, userId, deviceId, appVersion, saleId, code</code>. The request's fields come from <code>RequestContext</code> through the MDC (<code>platform.web.LogFields</code>, CORE-08). Until CORE-09's JSON, console lines start with <code>[requestId traceId]</code>.</li>
 <li>Log <code>WARN</code> or higher for every <code>SaleException</code>, <code>BLOCKED</code> outbox item, RLS error and auth failure burst.</li>
 <li>Never log PINs, passwords, tokens, full phone numbers, prescription details or request bodies of auth endpoints.</li>
 <li>Retention: 14 days hot, 90 days archived (compressed) for audit-related logs. The audit log itself lives in the database.</li>

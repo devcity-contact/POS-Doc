@@ -237,6 +237,7 @@ SecurityFilterChain apiChain(HttpSecurity http, RateLimitFilter rateLimit,
 
 <h3 id="request-context">What the request context holds</h3>
 <p><code>ContextFilter</code> (step 9) builds one read-only <code>CurrentContext</code> per request, only from the signed token and checked headers. Nothing in it comes from a URL or a request body.</p>
+<p>In the backend it is <code>platform.web.RequestContext</code> (CORE-08). <code>RequestIdFilter</code> (step 2) creates it from the checked headers (request id, trace, app version, device); header text that fails its check is dropped, never logged. The sign-in filter adds tenant, user and branch from the token with <code>context.signedIn(…).runFor(request, chain)</code>. Code reads it with <code>RequestContext.current()</code> (a <code>ScopedValue</code>), and <code>LogFields</code> puts it in every log line.</p>
 <table>
 <thead><tr><th>Field</th><th>From</th><th>Used for</th></tr></thead>
 <tbody>

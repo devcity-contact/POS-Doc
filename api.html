@@ -41,11 +41,11 @@
 <thead><tr><th>Header</th><th>Who sends</th><th>Purpose</th></tr></thead>
 <tbody>
 <tr><td><code>Authorization: Bearer …</code></td><td>All clients</td><td>JWT access token (10 min). Tenant and user are taken from the token, never from the body.</td></tr>
-<tr><td><code>X-Device-Id</code></td><td>Registers</td><td>Enrolled device. Must match the device bound to the token.</td></tr>
-<tr><td><code>X-App-Version</code></td><td>Registers, admin</td><td>Used for minimum-version enforcement (<code>426 DEV-004</code>) and support.</td></tr>
+<tr><td><code>X-Device-Id</code></td><td>Registers</td><td>Enrolled device, a UUID. Must match the device bound to the token. A value that isn't a UUID is ignored.</td></tr>
+<tr><td><code>X-App-Version</code></td><td>Registers, admin</td><td>Used for minimum-version enforcement (<code>426 DEV-004</code>) and support. A version number such as <code>1.6.0</code> or <code>1.7.0-rc.1</code>; anything else is ignored.</td></tr>
 <tr><td><code>Idempotency-Key</code></td><td>Clients creating facts over REST</td><td>Safe retries</td></tr>
-<tr><td><code>traceparent</code></td><td>All</td><td>W3C trace context. The register creates one per sale so you can follow a sale end to end.</td></tr>
-<tr><td><code>X-Request-Id</code></td><td>Server response</td><td>Quote it in support tickets</td></tr>
+<tr><td><code>traceparent</code></td><td>All</td><td>W3C trace context. The register creates one per sale so you can follow a sale end to end: its trace id is <code>traceId</code> in every server log line for the request. A missing or invalid header starts a new trace.</td></tr>
+<tr><td><code>X-Request-Id</code></td><td>Server response (a client may send a plain one)</td><td>Quote it in support tickets. It is <code>requestId</code> in error bodies and in every log line for the request (CORE-08).</td></tr>
 </tbody>
 </table>
 
