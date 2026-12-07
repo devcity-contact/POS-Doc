@@ -382,6 +382,7 @@ void failsWhenAModuleUsesAnotherModulesInternalPackage() {
 <tr><td><code>service-has-no-http</code></td><td>a service using controllers, <code>ResponseEntity</code>, <code>HttpStatus</code>, servlet or web-binding types</td><td>services hold rules, not HTTP</td></tr>
 <tr><td><code>repository-calls-no-upper-layer</code></td><td>a repository using a service or controller</td><td>calls go one way: controller → service → repository</td></tr>
 <tr><td><code>model-calls-no-layer</code></td><td>an entity using a repository, service or controller</td><td>entities only hold data and simple calculations</td></tr>
+<tr><td><code>updates-need-if-match</code></td><td>a <code>@PutMapping</code> or <code>@PatchMapping</code> without an <code>ExpectedVersion</code> parameter or <code>@NotVersioned("reason")</code></td><td>two people can't overwrite each other's changes (CORE-07)</td></tr>
 <tr><td><code>controllers-in-web</code></td><td><code>@RestController</code> outside <code>internal/web</code> or not named <code>*Controller</code></td><td>everyone finds code in the same place</td></tr>
 <tr><td><code>services-in-service</code></td><td><code>@Service</code> outside <code>internal/service</code></td><td>same</td></tr>
 <tr><td><code>repositories-in-repository</code></td><td><code>@Repository</code> or a Spring Data repository outside <code>internal/repository</code> or not named <code>*Repository</code></td><td>same</td></tr>
