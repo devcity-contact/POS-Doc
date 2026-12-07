@@ -34,7 +34,14 @@ flowchart LR
 
 <h3 id="logging">Logging rules</h3>
 <ul>
-<li>Structured JSON to stdout with these fields: <code>ts, level, msg, requestId, traceId, spanId, tenantId, branchId, registerId, userId, deviceId, appVersion, saleId, code</code>. The request's fields come from <code>RequestContext</code> through the MDC (<code>platform.web.LogFields</code>, CORE-08). Until CORE-09's JSON, console lines start with <code>[requestId traceId]</code>.</li>
+<li>Structured JSON to stdout, one object per line (<code>platform.logging.JsonLogFormatter</code>, CORE-09).
+<ul>
+<li><strong>Fields:</strong> <code>ts, level, msg, requestId, traceId, spanId, tenantId, branchId, registerId, userId, deviceId, appVersion, saleId, code</code>, then <code>logger</code> and <code>thread</code>. A line with an exception adds <code>error</code>, with its <code>type</code>, <code>message</code> and <code>stack</code>.</li>
+<li><strong>Request fields</strong> come from <code>RequestContext</code> through the MDC (<code>platform.web.LogFields</code>, CORE-08), or from a key-value pair such as <code>log.atWarn().addKeyValue(LogFields.SALE_ID, id)</code>.</li>
+<li><strong>Allowed names:</strong> only the names in <code>LogFields.NAMES</code> are written. To add a field, add it there and here.</li>
+<li><strong>Masking:</strong> phone numbers, e-mails, tokens and PINs in the message and the error are masked (<a href="security.html#data-protection">data protection</a>).</li>
+<li><strong>Reading the logs locally:</strong> <code>./gradlew bootRun | jq -rR 'fromjson? | "\(.ts) \(.level) \(.msg)"'</code>.</li>
+</ul></li>
 <li>Log <code>WARN</code> or higher for every <code>SaleException</code>, <code>BLOCKED</code> outbox item, RLS error and auth failure burst.</li>
 <li>Never log PINs, passwords, tokens, full phone numbers, prescription details or request bodies of auth endpoints.</li>
 <li>Retention: 14 days hot, 90 days archived (compressed) for audit-related logs. The audit log itself lives in the database.</li>

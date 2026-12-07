@@ -272,6 +272,15 @@ SecurityFilterChain apiChain(HttpSecurity http, RateLimitFilter rateLimit,
 <li><strong>In transit:</strong> TLS 1.2/1.3 everywhere, HSTS on the admin domain, TLS between the app and the database when they're on different hosts.</li>
 <li><strong>At rest:</strong> encrypted disks and volumes on the database and object storage (provider-managed keys are acceptable). Backups are encrypted with a separate key (age/GPG or the provider's KMS) before leaving the database host.</li>
 <li><strong>Field-level:</strong> customer phone and e-mail are stored plainly for search, but are masked in logs and exports unless the user has permission. Prescription images are encrypted per tenant.</li>
+<li><strong>Logs (CORE-09):</strong> a log line carries only the fields listed in <code>platform.web.LogFields</code>; any other MDC entry or key-value pair is left out. <code>platform.logging.LogMasking</code> masks the message, the error and its stack trace before the line is written:
+<ul>
+<li>phone numbers keep their last three digits (<code>***567</code>);</li>
+<li>e-mails keep only the domain (<code>***@example.lk</code>);</li>
+<li><code>Bearer</code> and <code>Basic</code> credentials and JWTs become <code>***</code>;</li>
+<li>so does the value of any field named like a secret: <code>pin</code>, <code>password</code>, <code>secret</code>, <code>token</code>, API key, <code>otp</code>, <code>authorization</code>, <code>cookie</code>, or one of these with <code>_hash</code>;</li>
+<li>so does a number after the word PIN or OTP.</li>
+</ul>
+Masking is a safety net: code still must not log these at all (<a href="operations.html#logging">logging rules</a>).</li>
 <li><strong>Secrets:</strong> never in git. Injected as environment variables from the host's secret store (Docker secrets, cloud secret manager, or <code>sops</code>-encrypted files for a VPS). Rotated every 90 days or immediately after a staff change. CI uses short-lived OIDC credentials where the provider supports them.</li>
 </ul>
 
