@@ -27,7 +27,7 @@ EP_BY_TASK = build_endpoints.by_task()
 DOC = pathlib.Path(__file__).resolve().parent.parent
 
 # Finished tasks recorded in the repository (shared with everyone). Example: DONE = {"SET-01", "SET-02"}
-DONE: set[str] = {"SET-01", "SET-02", "SET-03", "SET-04", "SET-05", "SET-06", "SET-07", "SET-08", "SET-09", "SET-10", "SET-11", "SET-12", "SET-13", "SET-14", "SET-15", "WEB-01", "WEB-02", "WEB-03", "WEB-04", "WEB-05", "WEB-06", "WEB-07", "WEB-08", "CORE-01", "CORE-02", "CORE-03", "CORE-04", "CORE-05"}
+DONE: set[str] = {"SET-01", "SET-02", "SET-03", "SET-04", "SET-05", "SET-06", "SET-07", "SET-08", "SET-09", "SET-10", "SET-11", "SET-12", "SET-13", "SET-14", "SET-15", "WEB-01", "WEB-02", "WEB-03", "WEB-04", "WEB-05", "WEB-06", "WEB-07", "WEB-08", "CORE-01", "CORE-02", "CORE-03", "CORE-04", "CORE-05", "CORE-06"}
 
 KINDS = {"be": "Backend", "web": "Admin web", "reg": "Register app", "try": "Try it"}
 
