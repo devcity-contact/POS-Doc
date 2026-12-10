@@ -97,14 +97,23 @@ Content-Type: application/problem+json
 <li><code>/v3/api-docs/api</code> covers <code>/api/v1/**</code>, the admin and register REST API;</li>
 <li><code>/v3/api-docs/sync</code> covers <code>/sync/v1/**</code>, register sync.</li>
 </ul>
-CI saves them, and a diff check (<code>openapi-diff</code>) fails the build on breaking changes (CORE-11).</li>
+They are committed as <code>backend/openapi/api.json</code> and <code>sync.json</code> (CORE-11):
+<ul>
+<li><code>OpenApiDocumentsIT</code> fails when they aren't the ones the server serves; <code>./gradlew test --tests '*OpenApiDocumentsIT' -PupdateOpenApi</code> rewrites them.</li>
+<li>CI compares each one with the base branch's version using <code>openapi-diff</code> (<code>infra/ci/openapi-breaking.sh</code>). A removed path, operation or field, a new required parameter or request field, or a changed type fails the build (<span class="inv">INV-13</span>). Add to the API instead, or add a new version next to the old one.</li>
+</ul></li>
 <li>The documents describe the JSON as it really is:
 <ul>
 <li><strong>Decimals:</strong> money, quantities and other decimals are <code>type: string</code> with a pattern (<code>^-?\d{1,30}(\.\d{1,4})?$</code> for money), never numbers (<span class="inv">INV-03</span>).</li>
 <li><strong>Errors:</strong> every operation's <code>default</code> response is a <code>Problem</code> (<code>application/problem+json</code>), and its <code>errors</code> are <code>FieldError</code>s (<a href="#errors">errors</a>).</li>
 <li><strong>Stable output:</strong> keys are sorted and the server is <code>/</code>, so two builds of the same code give the same document.</li>
 </ul></li>
-<li><code>packages/api-client</code> is generated with <code>openapi-typescript</code> and <code>openapi-fetch</code>. Never hand-write request types.</li>
+<li><code>packages/api-client</code> is generated from those files with <code>openapi-typescript</code> (<code>pnpm --filter @retailos/api-client generate</code>). CI fails when <code>src/generated/</code> is out of date. Never hand-write request types.
+<ul>
+<li><strong>Clients:</strong> <code>createApiClient</code> and <code>createSyncClient</code> are <code>openapi-fetch</code> clients that send <code>X-App-Version</code>, <code>X-Device-Id</code> and <code>Accept-Language</code>.</li>
+<li><strong>Errors:</strong> a Problem Details response is thrown as an <code>ApiError</code>.</li>
+<li><strong>Money:</strong> money stays a <code>string</code>; <code>register-core</code> turns it into <code>Decimal</code>.</li>
+</ul></li>
 <li><strong>Where they are served:</strong> Swagger UI (<code>/swagger-ui.html</code>) is enabled in local and staging only. Production serves neither the documents nor Swagger UI.</li>
 </ul>
 
