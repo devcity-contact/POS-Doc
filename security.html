@@ -251,7 +251,7 @@ SecurityFilterChain apiChain(HttpSecurity http, RateLimitFilter rateLimit,
 <tr><td>Support session</td><td>token, when support has the owner's approval</td><td>Audit shows support acted; the shop sees the banner</td></tr>
 </tbody>
 </table>
-<p>The manager who approved an override is not part of the context: it belongs to one action, so it travels in the command and is checked by the service. Event listeners and scheduled jobs run on other threads with no request, so they set a system context from the <code>tenantId</code> carried by the event or job before touching data.</p>
+<p>The manager who approved an override is not part of the context: it belongs to one action, so it travels in the command and is checked by the service. Event listeners and scheduled jobs run on other threads with no request, so they set a system context from the <code>tenantId</code> carried by the event or job before touching data: <code>RequestContext.forBackgroundWork(tenantId).run(…)</code>, with its own request id and trace and no user. Scheduled jobs get it from <code>TenantJobRunner</code>, once per shop, before the shop's transaction starts (<a href="build-order.html#core-13">CORE-13</a>).</p>
 
 <h2 id="register-security">Register and device security</h2>
 <table>

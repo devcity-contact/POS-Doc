@@ -36,7 +36,7 @@ flowchart LR
 <ul>
 <li>Structured JSON to stdout, one object per line (<code>platform.logging.JsonLogFormatter</code>, CORE-09).
 <ul>
-<li><strong>Fields:</strong> <code>ts, level, msg, requestId, traceId, spanId, tenantId, branchId, registerId, userId, deviceId, appVersion, saleId, code</code>, then <code>logger</code> and <code>thread</code>. A line with an exception adds <code>error</code>, with its <code>type</code>, <code>message</code> and <code>stack</code>.</li>
+<li><strong>Fields:</strong> <code>ts, level, msg, requestId, traceId, spanId, tenantId, branchId, registerId, userId, deviceId, appVersion, saleId, job, code</code>, then <code>logger</code> and <code>thread</code>. A line with an exception adds <code>error</code>, with its <code>type</code>, <code>message</code> and <code>stack</code>.</li>
 <li><strong>Request fields</strong> come from <code>RequestContext</code> through the MDC (<code>platform.web.LogFields</code>, CORE-08), or from a key-value pair such as <code>log.atWarn().addKeyValue(LogFields.SALE_ID, id)</code>.</li>
 <li><strong>Allowed names:</strong> only the names in <code>LogFields.NAMES</code> are written. To add a field, add it there and here.</li>
 <li><strong>Masking:</strong> phone numbers, e-mails, tokens and PINs in the message and the error are masked (<a href="security.html#data-protection">data protection</a>).</li>
@@ -100,9 +100,11 @@ where m.ref_type = 'SALE' and m.ref_id = '&lt;sale-uuid&gt;';
 select * from sale_exception where sale_id = '&lt;sale-uuid&gt;';</code></pre>
 
 <h2 id="maintenance">Routine maintenance</h2>
+<p>Worker jobs are <code>@Scheduled</code> methods with a ShedLock lock (<a href="build-order.html#core-13">CORE-13</a>, <code>platform.job</code>). Every instance runs the scheduler; the lock, a row in <code>shedlock</code> timed by the database clock, lets one of them run a job at a time. <code>retailos.jobs.enabled: false</code> turns the scheduler off on an instance. A job that works on shop data runs through <code>TenantJobRunner</code>, which sets each shop's tenant before its transaction and goes on to the next shop when one fails. Every log line of a job carries its name in the <code>job</code> field.</p>
 <table>
 <thead><tr><th>Frequency</th><th>Task</th><th>Automated?</th></tr></thead>
 <tbody>
+<tr><td>Every 5 minutes</td><td>Outbox retry: failed domain events go to their listeners again (<code>platform.outbox-retry</code>). Events still unhandled after 15 minutes, e.g. lost by an instance that stopped, are marked failed and retried too</td><td>Yes (worker jobs)</td></tr>
 <tr><td>Nightly</td><td>Ledger check (rebuild balances, compare), audit chain check, expiry scan, catalog snapshot build, materialized view refresh, partition creation (3 months ahead)</td><td>Yes (worker jobs)</td></tr>
 <tr><td>Daily</td><td>Review the alert digest: offline registers, open sale exceptions older than 3 days</td><td>Digest automated, review manual</td></tr>
 <tr><td>Weekly</td><td>Merge dependency update PRs (Renovate), check error-tracking top issues, check disk and DB growth</td><td>Partly</td></tr>
