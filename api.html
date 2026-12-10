@@ -92,9 +92,20 @@ Content-Type: application/problem+json
 
 <h2 id="openapi">OpenAPI and client generation</h2>
 <ul>
-<li>springdoc generates <code>/v3/api-docs</code>, and CI saves it as <code>backend/openapi.json</code>. A diff check fails the build on breaking changes (<code>openapi-diff</code>).</li>
+<li>springdoc writes one document per API group (<code>platform.openapi.OpenApiConfiguration</code>, CORE-10):
+<ul>
+<li><code>/v3/api-docs/api</code> covers <code>/api/v1/**</code>, the admin and register REST API;</li>
+<li><code>/v3/api-docs/sync</code> covers <code>/sync/v1/**</code>, register sync.</li>
+</ul>
+CI saves them, and a diff check (<code>openapi-diff</code>) fails the build on breaking changes (CORE-11).</li>
+<li>The documents describe the JSON as it really is:
+<ul>
+<li><strong>Decimals:</strong> money, quantities and other decimals are <code>type: string</code> with a pattern (<code>^-?\d{1,30}(\.\d{1,4})?$</code> for money), never numbers (<span class="inv">INV-03</span>).</li>
+<li><strong>Errors:</strong> every operation's <code>default</code> response is a <code>Problem</code> (<code>application/problem+json</code>), and its <code>errors</code> are <code>FieldError</code>s (<a href="#errors">errors</a>).</li>
+<li><strong>Stable output:</strong> keys are sorted and the server is <code>/</code>, so two builds of the same code give the same document.</li>
+</ul></li>
 <li><code>packages/api-client</code> is generated with <code>openapi-typescript</code> and <code>openapi-fetch</code>. Never hand-write request types.</li>
-<li>Swagger UI is enabled in dev and staging only.</li>
+<li><strong>Where they are served:</strong> Swagger UI (<code>/swagger-ui.html</code>) is enabled in local and staging only. Production serves neither the documents nor Swagger UI.</li>
 </ul>
 
 </article></main>
