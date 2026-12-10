@@ -208,7 +208,14 @@
 </details>
 
 <h2 id="events">Domain event catalog</h2>
-<p>Events are published through Spring Modulith's event publication registry, so they are stored in the same transaction as the change and retried until every listener succeeds (<a href="adr.html#adr-007">ADR-007</a>). Listeners must be idempotent.</p>
+<p>Events are published through Spring Modulith's event publication registry, so they are stored in the same transaction as the change and retried until every listener succeeds (<a href="adr.html#adr-007">ADR-007</a>). Listeners must be idempotent. The set-up is in <code>platform.event</code> (<a href="build-order.html#core-12">CORE-12</a>); its package docs have the full pattern.</p>
+<ul>
+<li><strong>How it works.</strong> Publishing an event inside a transaction writes one row per listener to <code>event_publication</code> in that same transaction, so a rolled-back sale publishes nothing. After the commit each listener runs on its own virtual thread, in its own transaction, and its row is deleted in that transaction when it succeeds. A row still in the table is a listener that hasn't succeeded. Rows left behind are handed to their listeners again when the application starts; retrying while it runs comes with the scheduler (<a href="build-order.html#core-13">CORE-13</a>).</li>
+<li><strong>Every event is a <code>DomainEvent</code>.</strong> A record in the module's <code>events</code> package with <code>eventId</code> (UUIDv7, from <code>Ids.newId()</code>) and <code>occurredAt</code> (from <code>BusinessCalendar</code>). Every delivery carries the same id.</li>
+<li><strong>Listeners.</strong> <code>@ApplicationModuleListener(id = "customers.visit-stats")</code>, never a plain <code>@EventListener</code>, and always with a stable <code>id</code>: the outbox stores which listener still owes an event by it, so a renamed method doesn't strand its events. ArchUnit checks both.</li>
+<li><strong>Idempotent.</strong> An event can arrive twice (a restart while it was being handled, or a failure after an e-mail went out). Write the effect keyed by <code>eventId</code> or the fact's own id (<code>insert … on conflict do nothing</code>) and do the rest only when that added a row. Calls outside the database go last and pass the event id as their idempotency key. Throw to retry; never catch and log a failure away.</li>
+<li><strong>Changing an event.</strong> Stored events are read by the next release, so they change like the API (<span class="inv">INV-13</span>): add fields, never rename or remove one, and never rename or move the record (its class name is stored). Money is a string in the stored JSON (<span class="inv">INV-03</span>), and a field the code doesn't know is ignored, so a rollback doesn't strand newer events.</li>
+</ul>
 <table>
 <thead><tr><th>Event</th><th>Publisher</th><th>Key fields</th><th>Listeners</th></tr></thead>
 <tbody>

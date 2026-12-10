@@ -53,7 +53,7 @@ flowchart LR
 <tbody>
 <tr><td><code>sync_push_lag_seconds</code> (per register: now − oldest pending sale)</td><td>Unsynced sales are at risk</td><td>&gt; 6 h while the register's heartbeat is online</td><td>High</td></tr>
 <tr><td><code>outbox_blocked_items</code></td><td>A bug is stranding facts</td><td>&gt; 0</td><td>High</td></tr>
-<tr><td><code>event_publication_incomplete</code> (server outbox)</td><td>Listeners failing</td><td>Older than 10 min</td><td>High</td></tr>
+<tr><td><code>event_publication_incomplete</code> (server outbox: every row in <code>event_publication</code> is a listener that hasn't succeeded yet)</td><td>Listeners failing</td><td>Older than 10 min</td><td>High</td></tr>
 <tr><td><code>ledger_drift_rows</code> (nightly check)</td><td>Stock projection is wrong</td><td>&gt; 0</td><td>High</td></tr>
 <tr><td><code>audit_chain_breaks</code></td><td>Possible tampering</td><td>&gt; 0</td><td>Critical</td></tr>
 <tr><td><code>rls_violation_errors</code></td><td>Code tried to cross tenants or forgot to set the context</td><td>&gt; 0</td><td>Critical</td></tr>
