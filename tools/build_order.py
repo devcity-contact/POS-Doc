@@ -243,7 +243,7 @@ STAGES = [
    ("CATL-04", "SKUs (variants)", "`POST /products/{id}/skus`; batch and expiry tracking and sold-by-weight flags.", "dd:sku", None),
    ("CATL-05", "Barcodes", "Several per SKU, unique per tenant, check digits validated; `GET /api/v1/barcodes/{code}`.", "dd:barcode", None),
    ("CATL-06", "GS1 and weight barcode parser (Java)", "AIs 01, 10, 17, 21 and weight-embedded barcodes, with test vectors shared with the register (ADR-012).", "tech-stack adr", None),
-   ("CATL-07", "File storage", "S3 client behind a port; keys prefixed `tenants/{tenantId}/`; 5-minute signed URLs after a permission check.", "security#tenant-isolation", None),
+   ("CATL-07", "File storage", "S3 client behind a port; keys prefixed `tenants/{tenantId}/`; 5-minute signed URLs after a permission check; a storage health check in the readiness group (left over from CORE-14).", "security#tenant-isolation", None),
    ("CATL-08", "Product images", "Upload with type and size checks; served by signed URL.", "security#appsec", None),
    ("CATL-09", "ProductChanged events", "Catalog changes publish events for the sync change log and reporting.", "modules#events", None),
    ("CATL-10", "Search at 50,000 products", "Indexes for name search and barcode look-up, tested with 50,000 products.", "roadmap#phases", None),
