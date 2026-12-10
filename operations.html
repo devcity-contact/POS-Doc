@@ -69,6 +69,16 @@ flowchart LR
 </table>
 <p>Alert only on things a person must act on. Everything else goes on a dashboard. Each alert links to a runbook below.</p>
 
+<h2 id="health">Health checks</h2>
+<p>The backend answers health checks on its own management port, <strong>8081</strong>, which is never published: only the container's <code>HEALTHCHECK</code> and the platform's probes, from inside, reach it. The public port 8080 has no Actuator endpoint, and on 8081 every Actuator endpoint other than health is off (<a href="build-order.html#core-14">CORE-14</a>). Both checks answer only <code>{"status":"UP"}</code> (200) or <code>{"status":"DOWN"}</code> (503), never which part failed or why: the reason is in the logs.</p>
+<table>
+<thead><tr><th>Check</th><th>Path on port 8081</th><th>DOWN when</th><th>The platform should</th></tr></thead>
+<tbody>
+<tr><td>Liveness</td><td><code>/actuator/health/liveness</code></td><td>The process is broken (it never looks at the database)</td><td>Restart the container</td></tr>
+<tr><td>Readiness</td><td><code>/actuator/health/readiness</code></td><td>Still starting, shutting down, or the database doesn't answer. Object storage joins with file storage (<a href="build-order.html#catl-07">CATL-07</a>)</td><td>Send it no traffic until it is UP again; don't restart it</td></tr>
+</tbody>
+</table>
+<p>The image's <code>HEALTHCHECK</code> asks readiness every 10 seconds, after a 90-second start period. A rolling restart waits for the new instance's readiness before moving traffic (<a href="deployment.html">Deployment</a>). To check by hand on the host: <code>docker exec &lt;container&gt; wget -qO- http://127.0.0.1:8081/actuator/health/readiness</code>.</p>
 <h2 id="support-console">Support console</h2>
 <p>An internal page in the admin app, visible only to <code>PLATFORM_SUPPORT</code> with tenant consent. It shows:</p>
 <ul>

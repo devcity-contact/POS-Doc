@@ -155,14 +155,14 @@ ENTRYPOINT ["java", "-jar", "application.jar"]</code></pre>
 <tbody>
 <tr><td><code>image-build.sh</code></td><td>Builds the image from the one jar in <code>backend/build/libs</code></td><td>No jar, or more than one</td></tr>
 <tr><td><code>image-scan.sh</code></td><td>Trivy: OS packages and Java libraries in the image, and the Dockerfile</td><td>A CRITICAL vulnerability; a HIGH or CRITICAL misconfiguration</td></tr>
-<tr><td><code>image-smoke-test.sh</code></td><td>Starts the image against PostgreSQL with the staging profile, a read-only filesystem and no Linux capabilities</td><td>It doesn't start, doesn't answer HTTP, or runs as root</td></tr>
+<tr><td><code>image-smoke-test.sh</code></td><td>Starts the image against PostgreSQL with the staging profile, a read-only filesystem and no Linux capabilities</td><td>It doesn't start, doesn't answer HTTP, runs as root, doesn't turn healthy, or answers <code>/actuator/health</code> on the public port</td></tr>
 <tr><td><code>image-push.sh</code></td><td>On <code>main</code> only: <code>ghcr.io/devcity-contact/retailos-backend</code>, tags <code>main</code> and <code>sha-&lt;12&gt;</code></td><td>&mdash;</td></tr>
 </tbody>
 </table>
 <ul>
 <li>Layers: a change to our code replaces a small application layer; the dependency layer is only rebuilt when a dependency changes.</li>
 <li>Deploy by the digest the push step writes to the job summary, not by the <code>main</code> tag. Signing (cosign) and an SBOM come with release builds.</li>
-<li>No <code>HEALTHCHECK</code> yet: the readiness endpoint arrives with the health checks (<a href="build-order.html#core-14">CORE-14</a>).</li>
+<li><code>HEALTHCHECK</code>: readiness on the management port 8081, which is not exposed and never published (<a href="operations.html#health">Health checks</a>, <a href="build-order.html#core-14">CORE-14</a>).</li>
 <li>Run it with <code>--read-only --tmpfs /tmp</code>: the application writes only to <code>/tmp</code>.</li>
 <li>One image for every environment. Behaviour comes from configuration: <code>SPRING_PROFILES_ACTIVE=prod,api</code> or <code>prod,worker</code>, or both in one process at Stage 1.</li>
 <li>Configuration follows 12-factor rules: env vars for DB URL, bucket, JWT keys, SMTP and SMS. No configuration baked into the image.</li>

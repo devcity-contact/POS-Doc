@@ -40,7 +40,7 @@ Start with ai/AGENTS.md (rules and invariants) and ai/system-context.md (condens
 
 ## Operations
 - [Deployment & CI/CD](deployment.html): environments, pipeline, topology by stage, container, zero-downtime deploys, migrations, register releases, backups and DR
-- [Monitoring & runbooks](operations.html): observability, metrics and alerts, support console, tracing a sale, maintenance calendar, runbooks RB-01..RB-09
+- [Monitoring & runbooks](operations.html): observability, metrics and alerts, health checks, support console, tracing a sale, maintenance calendar, runbooks RB-01..RB-09
 - [Cost & scaling](cost.html): sizing, monthly cost by stage, cost levers and traps, cost per tenant, scaling triggers
 
 ## Engineering
