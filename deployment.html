@@ -45,7 +45,8 @@
 <tbody>
 <tr><td><code>SPRING_PROFILES_ACTIVE</code></td><td><code>staging</code> or <code>prod</code></td><td>No</td></tr>
 <tr><td><code>DB_URL</code></td><td>JDBC URL of the database, e.g. <code>jdbc:postgresql://db:5432/retailos</code></td><td>No</td></tr>
-<tr><td><code>DB_USER</code>, <code>DB_PASSWORD</code></td><td>The application's database login (the app role without DDL, <a href="build-order.html#db-02">DB-02</a>)</td><td>Password: yes</td></tr>
+<tr><td><code>DB_USER</code>, <code>DB_PASSWORD</code></td><td>The application's database login: <code>retailos_app</code>, which can't change the schema or bypass row-level security (<a href="build-order.html#db-02">DB-02</a>). The migration step gives it this password (<a href="#migrations">migrations</a>)</td><td>Password: yes</td></tr>
+<tr><td><code>DB_MIGRATION_USER</code>, <code>DB_MIGRATION_PASSWORD</code></td><td>The owner's login (<code>retailos_migrator</code>), for the migration step only (profile <code>migrate</code>, <a href="build-order.html#depl-03">DEPL-03</a>). The running backend never has it</td><td>Password: yes</td></tr>
 <tr><td><code>ADMIN_ORIGIN</code></td><td>Where the admin web app is served from, e.g. <code>https://admin.example.lk</code>; the only origin allowed to call the API</td><td>No</td></tr>
 </tbody>
 </table>
@@ -167,7 +168,7 @@ ENTRYPOINT ["java", "-jar", "application.jar"]</code></pre>
 <li>One image for every environment. Behaviour comes from configuration: <code>SPRING_PROFILES_ACTIVE=prod,api</code> or <code>prod,worker</code>, or both in one process at Stage 1.</li>
 <li>Configuration follows 12-factor rules: env vars for DB URL, bucket, JWT keys, SMTP and SMS. No configuration baked into the image.</li>
 <li>Read-only root filesystem and a non-root user. The Alpine base still includes a shell; the application doesn't need it, and a distroless base can remove it later.</li>
-<li>Startup: Flyway migrates (only the instance holding the migration lock), then readiness turns green. Use Spring AOT/CDS to cut startup time and memory.</li>
+<li>Startup: the migration step runs first and ends; then the backend starts, checks the migrations and turns ready. Use Spring AOT/CDS to cut startup time and memory.</li>
 </ul>
 
 <h2 id="staging">Staging environment</h2>
@@ -176,8 +177,9 @@ ENTRYPOINT ["java", "-jar", "application.jar"]</code></pre>
 <thead><tr><th>Container</th><th>What it does</th><th>Reachable from</th></tr></thead>
 <tbody>
 <tr><td><code>caddy</code></td><td>Automatic HTTPS (Let's Encrypt) for <code>api.&lt;domain&gt;</code> and <code>admin.&lt;domain&gt;</code>. Proxies the API only while the backend's readiness check is UP (<a href="operations.html#health">Health checks</a>); serves the admin single-page app from <code>/opt/retailos/admin</code></td><td>The internet, ports 80 and 443</td></tr>
-<tr><td><code>backend</code></td><td>The CI-built image, named by digest, with the <code>staging</code> profile. Read-only filesystem, no Linux capabilities, a memory limit</td><td>Caddy only</td></tr>
-<tr><td><code>postgres</code></td><td>PostgreSQL 18, data in a Docker volume</td><td>The backend only</td></tr>
+<tr><td><code>migrate</code></td><td>The same image, once per deploy, with the profiles <code>staging,migrate</code>: applies the migrations as <code>retailos_migrator</code>, gives <code>retailos_app</code> its login, and exits. The backend waits for it to succeed</td><td>Nothing (no port)</td></tr>
+<tr><td><code>backend</code></td><td>The CI-built image, named by digest, with the <code>staging</code> profile, logged in as <code>retailos_app</code>. Read-only filesystem, no Linux capabilities, a memory limit</td><td>Caddy only</td></tr>
+<tr><td><code>postgres</code></td><td>PostgreSQL 18, data in a Docker volume; its owner is <code>retailos_migrator</code></td><td>The migration step and the backend only</td></tr>
 </tbody>
 </table>
 <p><strong>Setting it up</strong>, once:</p>
@@ -203,7 +205,8 @@ ENTRYPOINT ["java", "-jar", "application.jar"]</code></pre>
 </ol>
 
 <h2 id="migrations">Database migration rules</h2>
-<p>Flyway 12 applies the scripts in <code>backend/src/main/resources/db/migration</code> when the backend starts (<a href="build-order.html#db-01">DB-01</a>; as its own step with the owner role from <a href="build-order.html#depl-03">DEPL-03</a>). The first, <code>V0_1__platform.sql</code>, creates the two platform tables: <code>event_publication</code> (the outbox) and <code>shedlock</code> (job locks). The tables of the four areas follow as <code>V1__store_and_staff.sql</code> to <code>V4__sales.sql</code> (<a href="data-model.html#db-build-order">build order</a>), then one dated script per change. Industry extensions keep theirs in <code>db/migration/ext/&lt;key&gt;</code>, which is inside that location, so they always run (<a href="extensions.html">Extensions</a>).</p>
+<p>Flyway 12 applies the scripts in <code>backend/src/main/resources/db/migration</code> (<a href="build-order.html#db-01">DB-01</a>). The first, <code>V0_1__platform.sql</code>, creates the two platform tables: <code>event_publication</code> (the outbox) and <code>shedlock</code> (job locks). The tables of the four areas follow as <code>V1__store_and_staff.sql</code> to <code>V4__sales.sql</code> (<a href="data-model.html#db-build-order">build order</a>), then one dated script per change. Industry extensions keep theirs in <code>db/migration/ext/&lt;key&gt;</code>, which is inside that location, so they always run (<a href="extensions.html">Extensions</a>).</p>
+<p><strong>As their own step</strong> (<a href="build-order.html#depl-03">DEPL-03</a>). In staging and production the backend image runs twice per deploy. First the <em>migration step</em>, with the profiles <code>&lt;environment&gt;,migrate</code>: it logs in as the owner (<code>DB_MIGRATION_USER</code>), applies the migrations, gives <code>retailos_app</code> its login with <code>DB_PASSWORD</code>, and exits. The password is hashed before it is sent (SCRAM-SHA-256), so the database never logs it, and running the step again rotates it. Then the backend, as <code>retailos_app</code>: it only checks that every migration of its release is applied and none changed, and won't start otherwise. After a rollback the older backend ignores migrations newer than itself, which is safe because they only expand. On your computer and in the tests the backend still applies them on start, as the owner.</p>
 <ul>
 <li>Flyway versioned scripts: <code>V2026_11_19_1__add_batch_status.sql</code>, lower case. Never edit a script once it's merged: Flyway checks every applied script's checksum on start, and a changed, missing or misnamed one stops the start-up.</li>
 <li>Every migration must be backward compatible with the previous app version (expand/contract). <code>MigrationScriptsTest</code> fails a script that drops or renames something, or changes a column's type or nullability, unless it says <code>-- contract migration</code> with the reason.</li>
