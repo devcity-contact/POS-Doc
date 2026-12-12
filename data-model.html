@@ -460,7 +460,7 @@ create table sync_inbox (
   kind         text not null,
   register_id  uuid not null,
   result       jsonb not null,      -- stored response returned on replay
-  received_at  timestamptz not null default now(),
+  created_at   timestamptz not null default now(),
   primary key (tenant_id, client_id)
 );</code></pre>
 </details>
@@ -471,8 +471,8 @@ create table sync_inbox (
 alter table sale force row level security;
 
 create policy tenant_isolation on sale
-  using (tenant_id = current_setting('app.tenant_id')::uuid)
-  with check (tenant_id = current_setting('app.tenant_id')::uuid);
+  using (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid)
+  with check (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid);
 
 -- The backend sets the tenant at the start of EVERY transaction (pooled connections):
 select set_config('app.tenant_id', :tenantId, true);   -- true = local to transaction</code></pre>
@@ -490,7 +490,7 @@ select set_config('app.tenant_id', :tenantId, true);   -- true = local to transa
 <p>The migration <code>V0_2__database_roles.sql</code> (<a href="build-order.html#db-02">DB-02</a>) creates <code>retailos_app</code> and <code>retailos_reporting</code> without a login (a login needs a password, which never goes in a migration), takes <code>CREATE</code> on the schema from everyone, and sets default privileges so every table the owner creates later gets these grants on its own. The migration that creates a fact table revokes <code>UPDATE</code>, <code>DELETE</code> and <code>TRUNCATE</code> from <code>retailos_app</code>; <code>DatabaseRolesIT</code> fails if one doesn't.</p>
 <ul>
 <li>Migrations run as <code>retailos_migrator</code> (the owner). Platform jobs that must see every tenant use <code>retailos_platform</code>, only inside the worker, with every use logged.</li>
-<li>If <code>app.tenant_id</code> is not set, <code>current_setting</code> raises an error, so the query fails closed.</li>
+<li>If <code>app.tenant_id</code> is not set, the policy compares with null and the query sees no rows: it fails closed. <code>nullif</code> covers a pooled connection where an earlier transaction set the tenant, which reads back as <code>''</code>, not null. Every table of <code>V1__store_and_staff.sql</code> has this policy, forced (<a href="build-order.html#db-04">DB-04</a>), and child rows point to <code>(tenant_id, id)</code> of their parent, so a row can't point into another shop's data even where RLS doesn't look (foreign keys).</li>
 <li>CI test <code>TenantIsolationIT</code> creates two tenants and asserts that every repository returns zero rows across tenants (NFR-09).</li>
 </ul>
 
