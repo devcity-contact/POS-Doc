@@ -83,6 +83,7 @@
 <tr><td>Flexible extras</td><td>One <code>attributes jsonb</code> on product and customer, for display-only data.</td></tr>
 </tbody>
 </table>
+<p><strong>Checked on every table.</strong> <code>SchemaConventionsIT</code> (<a href="build-order.html#db-03">DB-03</a>) reads the migrated schema and fails the build when a table breaks one of these: a primary key that isn't <code>id uuid default uuidv7()</code>, a time that isn't <code>timestamptz</code>, floating point or an unbounded <code>numeric</code>, money (<code>*amount</code>, <code>*total</code>, <code>*price</code>, <code>*cost</code>, <code>*balance</code>) that isn't <code>numeric(19,4)</code> or a quantity (<code>*qty</code>, <code>*quantity</code>) that isn't <code>numeric(14,3)</code>, missing <code>created_at</code>/<code>created_by</code>, <code>updated_at</code> without <code>updated_by</code> and <code>version</code>, a name that isn't snake_case, or a PostgreSQL enum type. Each rule is proved on a deliberately bad table.</p>
 
 <h2 id="erd-org">Organisation, identity and devices</h2>
 <figure class="diagram">
