@@ -67,13 +67,23 @@
     return t.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 60);
   }
 
+  // ---------- Favicon: the RetailOS app icon on every page ----------
+  [["icon", "assets/brand/png/favicon-32.png", "32x32"], ["icon", "assets/brand/png/favicon-16.png", "16x16"],
+   ["apple-touch-icon", "assets/brand/png/app-icon-180.png", "180x180"]].forEach(function (f) {
+    var l = document.createElement("link");
+    l.rel = f[0]; l.href = f[1]; l.sizes = f[2]; l.type = "image/png";
+    document.head.appendChild(l);
+  });
+
   // ---------- Top bar ----------
   var topbar = document.getElementById("topbar");
   if (topbar) {
     topbar.className = "topbar";
     topbar.innerHTML =
       '<button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">☰</button>' +
-      '<a class="brand" href="index.html"><span class="brand-mark">R</span>RetailOS <small>System design · DevCity</small></a>' +
+      '<a class="brand" href="index.html" aria-label="RetailOS system design, home">' +
+      '<img class="brand-logo" src="assets/brand/svg/retailos-horizontal-compact.svg" alt="RetailOS" width="92" height="34">' +
+      '<small>System design · DevCity</small></a>' +
       '<div class="search-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
       '<input id="search" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search">' +
       '<div class="search-results" id="searchResults" role="listbox"></div></div>' +

@@ -78,6 +78,7 @@ a:hover { text-decoration: underline; }
   background: var(--accent); color: #fff; font-size: 14px; font-weight: 800;
 }
 .brand small { font-weight: 500; color: var(--text-3); }
+.brand-logo { display: block; height: 34px; width: auto; }
 .search-wrap { position: relative; flex: 1; max-width: 460px; margin-left: auto; }
 .search-wrap input {
   width: 100%; height: 36px; padding: 0 12px 0 34px; border-radius: 8px;
