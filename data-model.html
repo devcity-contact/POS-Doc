@@ -477,6 +477,17 @@ create policy tenant_isolation on sale
 select set_config('app.tenant_id', :tenantId, true);   -- true = local to transaction</code></pre>
 <ul>
 <li>The application connects as <code>retailos_app</code>, which is not the table owner and has no <code>BYPASSRLS</code>.</li>
+</ul>
+<table>
+<thead><tr><th>Role</th><th>Who uses it</th><th>Can</th></tr></thead>
+<tbody>
+<tr><td>owner (<code>retailos_migrator</code>)</td><td>The migrations (<a href="build-order.html#depl-03">DEPL-03</a>)</td><td>Owns every table; the only role that changes the schema</td></tr>
+<tr><td><code>retailos_app</code></td><td>The backend at run time</td><td><code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> on rows; never DDL, owns nothing, can't bypass RLS. Only <code>INSERT</code> and <code>SELECT</code> on fact tables (<code>audit_log</code>, <code>sale</code>, <code>sale_line</code>, <code>payment</code>, <code>stock_movement</code>, <code>credit_ledger</code>)</td></tr>
+<tr><td><code>retailos_reporting</code></td><td>Reports</td><td><code>SELECT</code> only, RLS applies; not the platform tables <code>event_publication</code> and <code>shedlock</code></td></tr>
+</tbody>
+</table>
+<p>The migration <code>V0_2__database_roles.sql</code> (<a href="build-order.html#db-02">DB-02</a>) creates <code>retailos_app</code> and <code>retailos_reporting</code> without a login (a login needs a password, which never goes in a migration), takes <code>CREATE</code> on the schema from everyone, and sets default privileges so every table the owner creates later gets these grants on its own. The migration that creates a fact table revokes <code>UPDATE</code>, <code>DELETE</code> and <code>TRUNCATE</code> from <code>retailos_app</code>; <code>DatabaseRolesIT</code> fails if one doesn't.</p>
+<ul>
 <li>Migrations run as <code>retailos_migrator</code> (the owner). Platform jobs that must see every tenant use <code>retailos_platform</code>, only inside the worker, with every use logged.</li>
 <li>If <code>app.tenant_id</code> is not set, <code>current_setting</code> raises an error, so the query fails closed.</li>
 <li>CI test <code>TenantIsolationIT</code> creates two tenants and asserts that every repository returns zero rows across tenants (NFR-09).</li>
