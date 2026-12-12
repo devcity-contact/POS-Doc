@@ -203,11 +203,13 @@ ENTRYPOINT ["java", "-jar", "application.jar"]</code></pre>
 </ol>
 
 <h2 id="migrations">Database migration rules</h2>
+<p>Flyway 12 applies the scripts in <code>backend/src/main/resources/db/migration</code> when the backend starts (<a href="build-order.html#db-01">DB-01</a>; as its own step with the owner role from <a href="build-order.html#depl-03">DEPL-03</a>). The first, <code>V0_1__platform.sql</code>, creates the two platform tables: <code>event_publication</code> (the outbox) and <code>shedlock</code> (job locks). The tables of the four areas follow as <code>V1__store_and_staff.sql</code> to <code>V4__sales.sql</code> (<a href="data-model.html#db-build-order">build order</a>), then one dated script per change. Industry extensions keep theirs in <code>db/migration/ext/&lt;key&gt;</code>, which is inside that location, so they always run (<a href="extensions.html">Extensions</a>).</p>
 <ul>
-<li>Flyway versioned scripts: <code>V2026_11_19_1__add_batch_status.sql</code>. Never edit a script once it's merged.</li>
-<li>Every migration must be backward compatible with the previous app version (expand/contract).</li>
+<li>Flyway versioned scripts: <code>V2026_11_19_1__add_batch_status.sql</code>, lower case. Never edit a script once it's merged: Flyway checks every applied script's checksum on start, and a changed, missing or misnamed one stops the start-up.</li>
+<li>Every migration must be backward compatible with the previous app version (expand/contract). <code>MigrationScriptsTest</code> fails a script that drops or renames something, or changes a column's type or nullability, unless it says <code>-- contract migration</code> with the reason.</li>
 <li>Large backfills run as idempotent jobs in batches, not inside the migration.</li>
-<li>Locks: set <code>lock_timeout = '5s'</code> in migrations. Create indexes <code>CONCURRENTLY</code> (in a non-transactional Flyway script).</li>
+<li>Locks: every migration runs with <code>lock_timeout = '5s'</code> (set once, in <code>spring.flyway.init-sqls</code>). Create indexes <code>CONCURRENTLY</code> (in a non-transactional Flyway script).</li>
+<li><code>clean</code> (wiping the database) is disabled in every profile except <code>local</code>.</li>
 <li>Test every migration against a copy of a realistic-size dataset (synthetic, 10 million sale lines) before release.</li>
 </ul>
 

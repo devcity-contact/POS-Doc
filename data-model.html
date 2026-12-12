@@ -57,6 +57,7 @@
 <p>The cash tables are created in step 1 because a shift belongs to a register, but the shift screens (open shift, cash in/out, close shift, Z-report) are built in step 4 with selling.</p>
 <div class="callout warn"><span class="ct">Rules for building the database first</span>
 <ul>
+<li><strong>Platform tables come first.</strong> <code>V0_1__platform.sql</code> (<a href="build-order.html#db-01">DB-01</a>) creates <code>event_publication</code> and <code>shedlock</code> before step 1. They hold no shop data, so they have no <code>tenant_id</code> or row-level security.</li>
 <li><strong>It is a draft until the pilot.</strong> Before the first real shop, edit the migrations freely and rebuild development databases. After the first production install, migrations only add and stay compatible with the previous register version (<span class="inv">INV-13</span>): never rename or remove a column in one step.</li>
 <li><strong>Security goes in with each table, not later.</strong> Every migration adds <code>tenant_id</code>, its indexes and the row-level security policy (<span class="inv">INV-01</span>). The tenant-isolation test runs from step 1.</li>
 <li><strong>Facts are append-only from day one.</strong> The application role gets no UPDATE or DELETE rights on sale, sale_line, stock_movement and audit_log (<span class="inv">INV-02</span>, <span class="inv">INV-04</span>, <span class="inv">INV-09</span>).</li>
