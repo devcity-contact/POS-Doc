@@ -61,7 +61,7 @@
 <li><strong>It is a draft until the pilot.</strong> Before the first real shop, edit the migrations freely and rebuild development databases. After the first production install, migrations only add and stay compatible with the previous register version (<span class="inv">INV-13</span>): never rename or remove a column in one step.</li>
 <li><strong>Security goes in with each table, not later.</strong> Every migration adds <code>tenant_id</code>, its indexes and the row-level security policy (<span class="inv">INV-01</span>). The tenant-isolation test runs from step 1.</li>
 <li><strong>Facts are append-only from day one.</strong> The application role gets no UPDATE or DELETE rights on sale, sale_line, stock_movement and audit_log (<span class="inv">INV-02</span>, <span class="inv">INV-04</span>, <span class="inv">INV-09</span>).</li>
-<li><strong>Partition the big tables at creation.</strong> sale, sale_line and stock_movement are partitioned by month from the first migration, because partitioning a filled table later is slow (see <a href="#partitioning">partitioning</a>).</li>
+<li><strong>Partition the big tables at creation.</strong> sale, sale_line, payment, stock_movement and audit_log are partitioned by month, because partitioning a filled table later is slow (see <a href="#partitioning">partitioning</a>).</li>
 <li><strong>Only add constraints you are sure of.</strong> Keys, NOT NULL, CHECK lists and the unique barcode per tenant go in now. Columns for features that come later stay nullable.</li>
 <li><strong>Report views are not tables.</strong> The <code>mv_*</code> materialized views are created when the reports are built, once real data shows what the reports need.</li>
 <li><strong>The register's SQLite schema follows the same order</strong> (see <a href="#local-schema">register local schema</a>), but only for the tables the register needs offline.</li>
@@ -501,13 +501,14 @@ select set_config('app.tenant_id', :tenantId, true);   -- true = local to transa
 <thead><tr><th>Table</th><th>Partitioning</th><th>Key indexes</th></tr></thead>
 <tbody>
 <tr><td><code>sale</code>, <code>sale_line</code>, <code>payment</code></td><td>Range by <code>business_date</code>, monthly. Partitions created 3 months ahead by a job, plus a default partition so a sale with an unexpected day is stored, not rejected (<a href="build-order.html#db-07">DB-07</a>). Partitions grant the application nothing: rows are reached through the parent, where privileges and RLS apply.</td><td><code>(tenant_id, branch_id, business_date)</code>, <code>(tenant_id, receipt_no)</code>, <code>(tenant_id, customer_id)</code></td></tr>
-<tr><td><code>stock_movement</code></td><td>Range by <code>occurred_at</code>, monthly (from Stage 3)</td><td><code>(tenant_id, batch_id, seq)</code>, <code>(tenant_id, ref_type, ref_id)</code></td></tr>
-<tr><td><code>audit_log</code></td><td>Range by month</td><td><code>(tenant_id, entity, entity_id)</code>, <code>(tenant_id, created_at)</code></td></tr>
+<tr><td><code>stock_movement</code></td><td>Range by <code>occurred_at</code>, UTC months, with a default partition (V5)</td><td><code>(tenant_id, batch_id, seq)</code>, <code>(tenant_id, ref_type, ref_id)</code></td></tr>
+<tr><td><code>audit_log</code></td><td>Range by <code>created_at</code> (the server's clock), UTC months, with a default partition (V5)</td><td><code>(tenant_id, entity, entity_id)</code>, <code>(tenant_id, created_at)</code></td></tr>
 <tr><td><code>sync_change_log</code></td><td>None. Rows older than 30 days are compacted (registers further behind do a full snapshot).</td><td><code>(tenant_id, scope, seq)</code></td></tr>
 <tr><td><code>batch</code></td><td>None</td><td><code>(tenant_id, sku_id, location_id, status, expiry_date)</code> for FEFO</td></tr>
 <tr><td><code>barcode</code></td><td>None</td><td>unique <code>(tenant_id, code)</code></td></tr>
 </tbody>
 </table>
+<p><strong>Keeping months ahead</strong> (<a href="build-order.html#db-10">DB-10</a>). Every night at 02:15 Colombo time, <code>PartitionMaintenanceJob</code> calls <code>ensure_partitions_ahead(3)</code>, which creates this month and the next three of each table above. The function runs as the schema's owner (<code>SECURITY DEFINER</code>), because <code>retailos_app</code> can't create tables, and it gives the application and reporting roles no rights on a new partition: rows are reached through the parent, where privileges and row-level security apply. A row whose time has no partition lands in the table's default partition instead of being refused. If the default partition already holds rows for a month, that month can't be created: PostgreSQL won't split them out while other rows point into it. The month is reported as <code>blocked</code>, the job logs a warning, and the rows stay readable in the default partition.</p>
 <p><strong>Retention.</strong> Sales, tax and audit partitions are kept online for 2 years, then detached and exported to compressed files in cold object storage. They are kept for the statutory period (NFR-14) and can be restored on request.</p>
 
 <h2 id="local-schema">Register local schema (SQLite)</h2>
