@@ -77,7 +77,7 @@ flowchart LR
 <li>Access token: signed JWT (EdDSA or ES256), 10-minute lifetime. Claims: <code>sub, tid (tenant), bid (branch), did (device), roles, ver</code>. Kept in memory, never in <code>localStorage</code>.</li>
 <li>Refresh token: opaque, stored hashed on the server, 30-day sliding lifetime, rotated on every use. If an old one is reused, the whole token family is revoked (theft detection).</li>
 <li>Admin web: the refresh token is in an <code>HttpOnly; Secure; SameSite=Strict</code> cookie scoped to <code>/api/v1/auth</code>.</li>
-<li>Signing keys rotate every 90 days. The JWKS publishes the current and previous key.</li>
+<li>Signing keys rotate every 90 days. The JWKS publishes the current and previous key. The tokens are ES256 on P-256 (Nimbus JOSE signs it with the JDK alone; EdDSA would need another library). The private keys come from the secret store as <code>JWT_SIGNING_KEY</code> and, after a rotation, <code>JWT_SIGNING_KEY_PREVIOUS</code> (<a href="deployment.html#env-variables">Deployment › Environment variables</a>); each key's <code>kid</code> is its RFC 7638 thumbprint. To rotate: make a new key, move the current one to <code>JWT_SIGNING_KEY_PREVIOUS</code>, set the new one, deploy. <code>GET /api/v1/.well-known/jwks.json</code> serves the public halves, cacheable for 5 minutes (<a href="build-order.html#autn-03">AUTN-03</a>).</li>
 <li>A permission change or user deactivation increments <code>ver</code>. Tokens with an older <code>ver</code> are rejected, checked against a small in-memory cache.</li>
 </ul>
 

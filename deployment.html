@@ -48,10 +48,12 @@
 <tr><td><code>DB_USER</code>, <code>DB_PASSWORD</code></td><td>The application's database login: <code>retailos_app</code>, which can't change the schema or bypass row-level security (<a href="build-order.html#db-02">DB-02</a>). The migration step gives it this password (<a href="#migrations">migrations</a>)</td><td>Password: yes</td></tr>
 <tr><td><code>DB_MIGRATION_USER</code>, <code>DB_MIGRATION_PASSWORD</code></td><td>The owner's login (<code>retailos_migrator</code>), for the migration step only (profile <code>migrate</code>, <a href="build-order.html#depl-03">DEPL-03</a>). The running backend never has it</td><td>Password: yes</td></tr>
 <tr><td><code>ADMIN_ORIGIN</code></td><td>Where the admin web app is served from, e.g. <code>https://admin.example.lk</code>; the only origin allowed to call the API</td><td>No</td></tr>
+<tr><td><code>JWT_SIGNING_KEY</code></td><td>The key that signs access tokens (<a href="build-order.html#autn-03">AUTN-03</a>): a P-256 private key as one line of base64 PKCS#8. Make one with <code>openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 | openssl pkcs8 -topk8 -nocrypt -outform DER | openssl base64 -A</code>. Rotate it every 90 days (<a href="security.html#tokens">Security › Tokens</a>).</td><td>Yes</td></tr>
+<tr><td><code>JWT_SIGNING_KEY_PREVIOUS</code></td><td>Optional: the key <code>JWT_SIGNING_KEY</code> replaced, in the same form. Its tokens still verify until they expire.</td><td>Yes</td></tr>
 </tbody>
 </table>
-<p>Later tasks add their own variables here (storage keys, signing keys, mail). If any is missing, the backend stops before it starts anything and names them all:</p>
-<pre><code>java.lang.IllegalStateException: Missing environment variables: DB_URL, DB_USER, DB_PASSWORD, ADMIN_ORIGIN.
+<p>Later tasks add their own variables here (storage keys, mail). If any is missing, the backend stops before it starts anything and names them all:</p>
+<pre><code>java.lang.IllegalStateException: Missing environment variables: DB_URL, DB_USER, DB_PASSWORD, ADMIN_ORIGIN, JWT_SIGNING_KEY.
 Set them on the host (secret store or .env file); they are never written into the application*.yml files.</code></pre>
 <ul>
 <li><strong>Typed settings.</strong> RetailOS's own settings (<code>retailos.*</code>) are a validated record, <code>RetailOsProperties</code> in <code>platform/config</code>: the environment, the business time zone (default <code>Asia/Colombo</code>, <span class="inv">INV-15</span>) and the admin origins. A wrong value, such as an unknown time zone, stops start-up.</li>

@@ -157,7 +157,7 @@ E("POST", "/api/v1/auth/mfa/setup", "Start setting up two-step sign-in", "user",
 E("POST", "/api/v1/auth/mfa/confirm", "Finish setting up two-step sign-in", "user",
   req="code", res="recovery codes (shown once)", err="400 wrong code", notes="Audited.", screens="A-02 A-90", task="AUTN-08")
 E("GET", "/api/v1/.well-known/jwks.json", "Public keys that verify access tokens", "public",
-  res="the current and the previous signing key", task="AUTN-03")
+  res="the current and the previous signing key", task="AUTN-03", status="building")
 E("GET", "/api/v1/me", "The signed-in user", "user",
   res="name, e-mail, language, roles, permissions, branches",
   notes="The admin app uses the permissions to show only the menus the user may use.", screens="A-90", task="ADMA-04")
