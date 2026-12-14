@@ -426,15 +426,17 @@ create table sale_line (
   occurred_at  timestamptz not null,
   created_by   uuid not null
 );
--- never UPDATE or DELETE: app role has INSERT/SELECT only on this table
+-- never UPDATE or DELETE: V3 revokes UPDATE, DELETE and TRUNCATE from retailos_app (DB-06)
 
 create table stock_balance (
   tenant_id    uuid not null,
-  batch_id     uuid primary key,
+  batch_id     uuid not null,
   sku_id       uuid not null,
   location_id  uuid not null,
-  on_hand      numeric(14,3) not null,
-  updated_at   timestamptz not null
+  on_hand      numeric(14,3) not null default 0,   -- can go below zero (BR-05)
+  updated_at   timestamptz,
+  version      bigint not null default 0,          -- plus created_*/updated_by (conventions)
+  primary key (tenant_id, batch_id)
 );</code></pre>
 </details>
 
