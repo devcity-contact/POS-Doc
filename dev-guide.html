@@ -124,6 +124,13 @@ flowchart TB
 </ul>
 
 <h2 id="dod">Definition of done</h2>
+<p>A feature is one slice through the system (<a href="build-order.html#test-07">TEST-07</a>). It is done when all three hold:</p>
+<ol class="steps">
+<li><strong>API with tests.</strong> The endpoint or sync item exists, with integration tests against PostgreSQL that cover its rules, its permission (a cashier token is refused where it should be) and another shop's data (<code>TenantIsolationIT</code>). The task in <a href="build-order.html">Build order</a> says which.</li>
+<li><strong>Screen on the real API.</strong> Its admin or register screen calls that API, not mocks or fixtures, and shows the API's errors in the user's language. A feature with no screen skips this.</li>
+<li><strong>Try it passes on staging.</strong> The matching step of the stage's <em>Try it</em> check in <a href="build-order.html">Build order</a> is done by hand on staging, with the demo data, by someone who didn't build it. Until staging deploys are switched on, run it on the local stack (<code>infra/docker-compose.yml</code>) and say so in the pull request.</li>
+</ol>
+<p>Only then is the task marked built (<code>DONE</code> in <code>tools/build_order.py</code>). Every feature also meets these:</p>
 <ul>
 <li>Acceptance criteria from the user story pass as automated tests.</li>
 <li>Works offline on the register (if it's a register feature) and survives an app restart.</li>
@@ -131,7 +138,7 @@ flowchart TB
 <li>Permissions checked on the server, and audit entries added for money, stock and permission actions.</li>
 <li>Migration is expand-only, and the API change is additive (or ADR + <code>/v2</code>).</li>
 <li>Metrics and logs added for new failure modes, with a runbook entry if support could hit it.</li>
-<li>Docs updated: module page, data model, flows, and this site's search index (<code>pnpm docs:index</code>).</li>
+<li>Docs updated: module page, data model, flows, and this site's search index (<code>python tools/build_search_index.py</code>).</li>
 </ul>
 
 <h2 id="add-feature">Walkthrough: adding a feature end to end</h2>
