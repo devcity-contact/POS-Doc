@@ -182,7 +182,8 @@ flowchart TB
 <thead><tr><th>Technology</th><th>Role</th><th>Cost</th></tr></thead>
 <tbody>
 <tr><td><strong>Git</strong> + <strong>GitHub</strong> (private repo)</td><td>Source control, pull requests, issues</td><td>Free tier is enough at the start</td></tr>
-<tr><td><strong>GitHub Actions</strong></td><td>CI/CD (the scripts live in <code>infra/ci/</code>, so they're portable to GitLab CI and others)</td><td>Free minutes, then pay per use</td></tr>
+<tr><td><strong>GitHub Actions</strong></td><td>CI/CD (the scripts live in <code>infra/ci/</code>, so they're portable to GitLab CI and others). Gradle's downloads are kept in the Actions cache, one entry per job (<code>actions/cache</code>).</td><td>Free minutes, then pay per use</td></tr>
+<tr><td>Google's mirror of Maven Central (<code>maven-central.storage-download.googleapis.com</code>)</td><td>CI's Gradle builds (backend, Android) fetch Maven Central's files from here (<code>infra/ci/maven-central-mirror.init.gradle</code>). Maven Central answers 429 Too Many Requests to GitHub's shared runners, and a re-run was the only fix. Developers' machines still use Maven Central. The files are the same, and versions are pinned by the lockfiles.</td><td>Free</td></tr>
 <tr><td><strong>Docker</strong> + <strong>Docker Compose</strong></td><td>Local stack, and production at Stage 1</td><td>Free (Docker Desktop licence rules apply to larger companies)</td></tr>
 <tr><td><strong>GitHub Container Registry</strong> (or any OCI registry)</td><td>Stores backend images</td><td>Free / low</td></tr>
 <tr><td><strong>Caddy</strong></td><td>Reverse proxy with automatic HTTPS at Stage 1</td><td>Free</td></tr>
