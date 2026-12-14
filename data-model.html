@@ -371,7 +371,7 @@ erDiagram
   grand_total      numeric(19,4) not null,
   currency         char(3) not null default 'LKR',
   completed_at     timestamptz,                   -- register clock
-  received_at      timestamptz not null default now(),  -- server clock
+  created_at       timestamptz not null default now(),  -- server clock
   business_date    date not null,
   cashier_id       uuid not null,
   register_app_ver text not null,
@@ -500,7 +500,7 @@ select set_config('app.tenant_id', :tenantId, true);   -- true = local to transa
 <table>
 <thead><tr><th>Table</th><th>Partitioning</th><th>Key indexes</th></tr></thead>
 <tbody>
-<tr><td><code>sale</code>, <code>sale_line</code>, <code>payment</code></td><td>Range by <code>business_date</code>, monthly. Partitions created 3 months ahead by a job.</td><td><code>(tenant_id, branch_id, business_date)</code>, <code>(tenant_id, receipt_no)</code>, <code>(tenant_id, customer_id)</code></td></tr>
+<tr><td><code>sale</code>, <code>sale_line</code>, <code>payment</code></td><td>Range by <code>business_date</code>, monthly. Partitions created 3 months ahead by a job, plus a default partition so a sale with an unexpected day is stored, not rejected (<a href="build-order.html#db-07">DB-07</a>). Partitions grant the application nothing: rows are reached through the parent, where privileges and RLS apply.</td><td><code>(tenant_id, branch_id, business_date)</code>, <code>(tenant_id, receipt_no)</code>, <code>(tenant_id, customer_id)</code></td></tr>
 <tr><td><code>stock_movement</code></td><td>Range by <code>occurred_at</code>, monthly (from Stage 3)</td><td><code>(tenant_id, batch_id, seq)</code>, <code>(tenant_id, ref_type, ref_id)</code></td></tr>
 <tr><td><code>audit_log</code></td><td>Range by month</td><td><code>(tenant_id, entity, entity_id)</code>, <code>(tenant_id, created_at)</code></td></tr>
 <tr><td><code>sync_change_log</code></td><td>None. Rows older than 30 days are compacted (registers further behind do a full snapshot).</td><td><code>(tenant_id, scope, seq)</code></td></tr>
