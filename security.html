@@ -130,7 +130,7 @@ flowchart LR
 <li><strong>Application:</strong> <code>ContextFilter</code> builds the request context from the token (step 9 of the <a href="#request-pipeline">request pipeline</a>), and the transaction manager sets <code>app.tenant_id</code> at the start of every transaction. Event listeners and jobs set it from the <code>tenantId</code> in the event or job.</li>
 <li><strong>Database:</strong> <code>set_config('app.tenant_id', …, true)</code> per transaction, with forced RLS on every tenant table. A missing setting fails closed. See <a href="data-model.html#rls">Data model → RLS</a>.</li>
 <li><strong>Storage:</strong> object keys are prefixed <code>tenants/{tenantId}/…</code>. Downloads use 5-minute signed URLs issued after a permission check.</li>
-<li><strong>Caches and jobs:</strong> every cache key and job payload includes the tenant ID. Jobs set the tenant context before touching data.</li>
+<li><strong>Caches and jobs:</strong> every cache key and job payload includes the tenant ID. Jobs set the tenant context before touching data. A cache names <code>keyGenerator = TenantCacheKeys.NAME</code>, which keys entries by the current shop plus the arguments; the architecture rule <code>cache-keys-carry-the-shop</code> refuses a cache with its own key (<a href="build-order.html#tnt-03">TNT-03</a>).</li>
 <li><strong>Tests:</strong> <code>TenantIsolationIT</code> runs in CI against every repository and every REST endpoint with a token from another tenant.</li>
 </ol>
 
@@ -253,7 +253,7 @@ SecurityFilterChain apiChain(HttpSecurity http, RateLimitFilter rateLimit,
 <tr><td>Support session</td><td>token, when support has the owner's approval</td><td>Audit shows support acted; the shop sees the banner</td></tr>
 </tbody>
 </table>
-<p>The manager who approved an override is not part of the context: it belongs to one action, so it travels in the command and is checked by the service. Event listeners and scheduled jobs run on other threads with no request, so they set a system context from the <code>tenantId</code> carried by the event or job before touching data: <code>RequestContext.forBackgroundWork(tenantId).run(…)</code>, with its own request id and trace and no user. Scheduled jobs get it from <code>TenantJobRunner</code>, once per shop, before the shop's transaction starts (<a href="build-order.html#core-13">CORE-13</a>).</p>
+<p>The manager who approved an override is not part of the context: it belongs to one action, so it travels in the command and is checked by the service. Event listeners and scheduled jobs run on other threads with no request, so they set a system context from the <code>tenantId</code> carried by the event or job before touching data, with no user. Scheduled jobs get it from <code>TenantJobRunner</code>, once per shop, before the shop's transaction starts: <code>RequestContext.forBackgroundWork(tenantId)</code>, with its own request id and trace (<a href="build-order.html#core-13">CORE-13</a>). Every domain event carries <code>tenantId()</code>, and <code>ListenerContext</code> wraps every <code>@ApplicationModuleListener</code> so it runs as the event's shop before its transaction starts: <code>RequestContext.forListener(tenantId)</code>, keeping the publisher's request and trace ids when the listener runs right after the commit (<a href="build-order.html#tnt-03">TNT-03</a>). The listener's code sets nothing.</p>
 
 <h2 id="register-security">Register and device security</h2>
 <table>
