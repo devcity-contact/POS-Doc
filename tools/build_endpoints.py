@@ -138,7 +138,7 @@ module("iam")
 E("POST", "/api/v1/auth/login", "Sign in with e-mail and password (+ TOTP code)", "public",
   req="email, password, totpCode?", res="accessToken (10 min), user, branches · sets the refresh cookie",
   err="401 wrong e-mail or password (same message for both) · 401 TOTP code needed · 429 locked out · 403 TEN-001",
-  notes="Rate limited (login group). Owner and admin must use two-step sign-in. Failures are audited.", screens="A-01 A-02", task="AUTN-07")
+  notes="Rate limited (login group). Owner and admin must use two-step sign-in. Failures are audited.", screens="A-01 A-02", task="AUTN-07", status="building")
 E("POST", "/api/v1/auth/refresh", "Get a new access token", "cookie",
   res="accessToken · a new refresh cookie (rotated)", err="401 expired, or an old token reused → the whole family is revoked",
   notes="Rate limited. CSRF-protected because it uses a cookie.", screens="A-01", task="AUTN-09")
