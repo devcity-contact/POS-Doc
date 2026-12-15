@@ -115,6 +115,7 @@ flowchart LR
 </tbody>
 </table>
 <p>Users can be scoped to branches (<code>user_role.branch_id</code>). A manager of branch A can't approve anything in branch B.</p>
+<p><strong>This table is tested.</strong> <code>shared/test-vectors/permission-matrix.json</code> in the code repository holds it cell for cell, and CI fails if the two differ (<code>infra/ci/permission-matrix.py</code>); <code>PermissionMatrixIT</code> then checks every built-in role, as sign-up seeds it, against every permission, in its branch and outside it (<a href="build-order.html#autz-08">AUTZ-08</a>). A change here needs the same change there.</p>
 <ul>
 <li><code>customer.edit</code> lets cashiers add a customer at the till; credit limits still need <code>customer.credit.manage</code>.</li>
 <li><code>exception.resolve</code> covers the sale exception queue and stock exceptions from receiving.</li>
