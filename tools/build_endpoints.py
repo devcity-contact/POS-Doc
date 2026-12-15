@@ -141,8 +141,8 @@ E("POST", "/api/v1/auth/login", "Sign in with e-mail and password (+ TOTP code)"
   notes="Rate limited (login group). Owner and admin must use two-step sign-in. Failures are audited.", screens="A-01 A-02", task="AUTN-07", status="building")
 E("POST", "/api/v1/auth/refresh", "Get a new access token", "cookie",
   res="accessToken · a new refresh cookie (rotated)", err="401 expired, or an old token reused → the whole family is revoked",
-  notes="Rate limited. CSRF-protected because it uses a cookie.", screens="A-01", task="AUTN-09", status="building")
-E("POST", "/api/v1/auth/logout", "Sign out", "user", res="204", notes="Revokes the refresh-token family. CSRF-protected.", screens="A-90", task="AUTN-11")
+  notes="Rate limited. Needs the admin app's Origin (403 AUTH-008) because it uses a cookie.", screens="A-01", task="AUTN-09", status="building")
+E("POST", "/api/v1/auth/logout", "Sign out", "user", res="204 · the refresh cookie removed", notes="Revokes this sign-in's refresh-token family. Needs the admin app's Origin (403 AUTH-008), like refresh.", screens="A-90", task="AUTN-11", status="building")
 E("POST", "/api/v1/auth/pin", "Staff sign-in with a PIN on a register (online)", "device",
   req="userId, pin", res="staff access token bound to this device",
   err="401 wrong PIN · 429 after 5 failures (5-minute lockout on this device)",
