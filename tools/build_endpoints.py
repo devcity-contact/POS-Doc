@@ -168,21 +168,21 @@ E("PUT", "/api/v1/me/password", "Change my password", "user",
   req="currentPassword, newPassword", res="204 · other sessions signed out", err="400 wrong current password · VAL-001", screens="A-90", task="ADMA-11")
 E("GET", "/api/v1/me/sessions", "My signed-in sessions", "user", res="device, browser, last used", screens="A-90", task="ADMA-11")
 E("DELETE", "/api/v1/me/sessions/{id}", "Sign out one of my sessions", "user", res="204", screens="A-90", task="ADMA-11")
-E("GET", "/api/v1/users", "List users", "user", perm="user.manage",
-  req="?branchId, status, q, cursor", res="users with roles and branch scope",
-  notes="A manager sees only the users of their branch.", screens="A-82", task="AUTZ-07")
-E("POST", "/api/v1/users", "Invite a user", "user", perm="user.manage",
-  req="name, email, language, roles [{roleId, branchId?}]", res="201 · user with status INVITED; an e-mail is sent",
-  err="409 e-mail already in this shop", notes="Audited.", screens="A-82", task="AUTZ-07")
-E("GET", "/api/v1/users/{id}", "One user", "user", perm="user.manage", res="user · ETag", screens="A-82", task="AUTZ-07")
-E("PUT", "/api/v1/users/{id}", "Change a user's name, roles or branch", "user", perm="user.manage",
-  req="name, roles · If-Match", res="user", err="412",
-  notes="Bumps the token version, so the user's old tokens stop working. Audited.", screens="A-82", task="AUTZ-07")
-E("POST", "/api/v1/users/{id}/deactivate", "Deactivate a user", "user", perm="user.manage",
-  res="204", notes="Signs the user out everywhere. Audited.", screens="A-82", task="AUTZ-07")
-E("PUT", "/api/v1/users/{id}/pin", "Set or reset a staff PIN", "user", perm="user.manage",
-  req="pin (4–6 digits)", res="204", err="VAL-001 too simple (e.g. 1111, 1234)",
-  notes="Registers get the new PIN hash in the users sync scope. Audited. The PIN rules and hashing are built (AUTN-16); the endpoint comes with the users API.", screens="A-82", task="AUTZ-07")
+E("GET", "/api/v1/users", "List users", "user", perm="user.manage (any branch)",
+  req="?branchId, status (INVITED, ACTIVE, DEACTIVATED), q (name or e-mail), limit, cursor, sort (fullName)", res="a page of users with their roles and branch scope",
+  err="403 AUTH-003 a branch the caller doesn't manage", notes="A branch manager sees only the people with a role in their branches.", screens="A-82", task="AUTZ-07", status="building")
+E("POST", "/api/v1/users", "Add and invite a user", "user", perm="user.manage (any branch)",
+  req="fullName, email?, language (en, si, ta), roles [{roleId, branchId?}] (at least one)", res="201 · user with status INVITED (with an e-mail; one is sent) or ACTIVE (PIN only), ETag, Location",
+  err="400 VAL-001 EMAIL_TAKEN · 403 AUTH-003 a role the caller may not give there", notes="The roles follow AUTZ-03's rules. Audited (AUDT-03).", screens="A-82", task="AUTZ-07", status="building")
+E("GET", "/api/v1/users/{id}", "One user", "user", perm="user.manage (any branch)", res="user · ETag", err="404 not the caller's to see", screens="A-82", task="AUTZ-07", status="building")
+E("PUT", "/api/v1/users/{id}", "Change a user's name and roles", "user", perm="user.manage (any branch)",
+  req="fullName, roles [{roleId, branchId?}] · If-Match", res="user · ETag", err="403 AUTH-003 · 404 · 409 AUTH-012 · 412 REQ-006",
+  notes="A change of roles raises the token version, so the user's old tokens stop working. A branch manager renames only people who work only in their branches. Audited (AUDT-03).", screens="A-82", task="AUTZ-07", status="building")
+E("POST", "/api/v1/users/{id}/deactivate", "Deactivate a user", "user", perm="user.manage (any branch)",
+  res="204", err="403 AUTH-003 · 404 · 409 AUTH-012 the last user manager", notes="Signs the user out everywhere: token version raised, refresh tokens revoked. Audited (AUDT-03).", screens="A-82", task="AUTZ-07", status="building")
+E("PUT", "/api/v1/users/{id}/pin", "Set or reset a staff PIN", "user", perm="user.manage (any branch)",
+  req="pin (4–6 digits)", res="204", err="VAL-001 PIN_FORMAT, PIN_TOO_SIMPLE (e.g. 1111, 1234) · 403 AUTH-003 · 404",
+  notes="No If-Match: a new PIN replaces the old one whole. Registers get the new PIN hash in the users sync scope. Audited (AUDT-03).", screens="A-82", task="AUTZ-07", status="building")
 E("GET", "/api/v1/permissions", "All permissions", "user",
   res="permission keys with their area and description, in the caller's language", notes="For the role editor. The keys are an enum in the OpenAPI document, so the apps get them as a type.", screens="A-82", task="AUTZ-01", status="building")
 E("GET", "/api/v1/roles", "List roles", "user", perm="user.manage (any branch)",
