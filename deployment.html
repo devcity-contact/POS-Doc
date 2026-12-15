@@ -50,6 +50,7 @@
 <tr><td><code>ADMIN_ORIGIN</code></td><td>Where the admin web app is served from, e.g. <code>https://admin.example.lk</code>; the only origin allowed to call the API</td><td>No</td></tr>
 <tr><td><code>JWT_SIGNING_KEY</code></td><td>The key that signs access tokens (<a href="build-order.html#autn-03">AUTN-03</a>): a P-256 private key as one line of base64 PKCS#8. Make one with <code>openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 | openssl pkcs8 -topk8 -nocrypt -outform DER | openssl base64 -A</code>. Rotate it every 90 days (<a href="security.html#tokens">Security › Tokens</a>).</td><td>Yes</td></tr>
 <tr><td><code>JWT_SIGNING_KEY_PREVIOUS</code></td><td>Optional: the key <code>JWT_SIGNING_KEY</code> replaced, in the same form. Its tokens still verify until they expire.</td><td>Yes</td></tr>
+<tr><td><code>MFA_ENCRYPTION_KEY</code></td><td>Encrypts each person's two-step sign-in secret in the database (AES-GCM, <a href="build-order.html#autn-08">AUTN-08</a>): 32 random bytes, base64, made with <code>openssl rand -base64 32</code>. Required in staging and production; <code>bootstrap.sh</code> writes one for a new staging VM, and an existing one needs it added to <code>.env</code>. Never change it once people use two-step sign-in: their setups would stop working.</td><td>Yes</td></tr>
 </tbody>
 </table>
 <p>Later tasks add their own variables here (storage keys, mail). If any is missing, the backend stops before it starts anything and names them all:</p>

@@ -238,7 +238,10 @@
 <tr><td><code>AUTH-001</code></td><td>401</td><td>Token missing or expired</td></tr>
 <tr><td><code>AUTH-002</code></td><td>401</td><td>Wrong e-mail or password at sign-in (one answer for both, so it doesn't tell which e-mails exist)</td></tr>
 <tr><td><code>AUTH-003</code></td><td>403</td><td>Permission denied (the permission name is in <code>detail</code>)</td></tr>
-<tr><td><code>AUTH-004</code></td><td>401</td><td>Two-step code needed: the account uses two-step sign-in</td></tr>
+<tr><td><code>AUTH-004</code></td><td>401</td><td>Two-step code needed, or the one sent is wrong or already used: the account uses two-step sign-in</td></tr>
+<tr><td><code>AUTH-005</code></td><td>400</td><td>Wrong code when turning two-step sign-in on</td></tr>
+<tr><td><code>AUTH-006</code></td><td>409</td><td>Two-step sign-in is already on</td></tr>
+<tr><td><code>AUTH-007</code></td><td>403</td><td>Set up two-step sign-in first: the token only sets it up, because the person's role requires it</td></tr>
 <tr><td><code>TEN-001</code></td><td>403</td><td>Tenant suspended</td></tr>
 <tr><td><code>PLAN-001</code></td><td>403</td><td>Not included in the shop's plan, or over a plan limit (<code>detail</code> says which; see <a href="plans.html#enforcement">Plans</a>)</td></tr>
 <tr><td><code>DEV-002</code></td><td>403</td><td>Device not enrolled or locked</td></tr>
