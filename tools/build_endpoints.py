@@ -148,10 +148,10 @@ E("POST", "/api/v1/auth/pin", "Staff sign-in with a PIN on a register (online)",
   err="401 wrong PIN · 429 after 5 failures (5-minute lockout on this device)",
   notes="Audited. Offline, the register checks the synced PIN hash instead.", screens="R-02", task="AUTN-16")
 E("POST", "/api/v1/auth/password-reset", "Ask for a password reset e-mail", "public",
-  req="email", res="202 always, so nobody can test which e-mails exist", notes="Rate limited.", screens="A-03", task="AUTN-14")
+  req="email", res="202 always, so nobody can test which e-mails exist", notes="Rate limited.", screens="A-03", task="AUTN-14", status="building")
 E("POST", "/api/v1/auth/password-reset/confirm", "Set a new password from the e-mail link", "token",
   req="token, newPassword", res="204 · every session is signed out",
-  err="400 link invalid or expired · VAL-001 password too short or on the breached list", screens="A-03", task="AUTN-14")
+  err="400 link invalid or expired · VAL-001 password too short or on the breached list", screens="A-03", task="AUTN-14", status="building")
 E("POST", "/api/v1/auth/invitations/accept", "Accept an invitation and set a password", "token",
   req="token, password", res="204", err="400 link invalid or expired · VAL-001",
   notes="If the role needs two-step sign-in, the first login asks to set it up.", screens="A-03", task="AUTN-15")
