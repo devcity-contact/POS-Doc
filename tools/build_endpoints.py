@@ -156,9 +156,9 @@ E("POST", "/api/v1/auth/invitations/accept", "Accept an invitation and set a pas
   req="token, password", res="204", err="400 link invalid or expired · VAL-001",
   notes="If the role needs two-step sign-in, the first login asks to set it up.", screens="A-03", task="AUTN-15")
 E("POST", "/api/v1/auth/mfa/setup", "Start setting up two-step sign-in", "user",
-  res="otpauth URI for the QR code", screens="A-02 A-90", task="AUTN-08")
+  res="otpauth URI for the QR code", screens="A-02 A-90", task="AUTN-08", status="building")
 E("POST", "/api/v1/auth/mfa/confirm", "Finish setting up two-step sign-in", "user",
-  req="code", res="recovery codes (shown once)", err="400 wrong code", notes="Audited.", screens="A-02 A-90", task="AUTN-08")
+  req="code", res="recovery codes (shown once)", err="400 wrong code", notes="Audited.", screens="A-02 A-90", task="AUTN-08", status="building")
 E("GET", "/api/v1/.well-known/jwks.json", "Public keys that verify access tokens", "public",
   res="the current and the previous signing key", task="AUTN-03", status="building")
 E("GET", "/api/v1/me", "The signed-in user", "user",
