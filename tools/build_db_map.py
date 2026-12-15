@@ -38,6 +38,7 @@ TABLES = {
     "sync_cursor": ("st", 6, 8, ["device_id FK", "scope", "last_seq"]),
     "sync_inbox": ("st", 5, 9, ["client_id PK (sale or return id)", "register_id FK", "kind", "result (stored reply)"]),
     "catalog_snapshot": ("st", 6, 9, ["id PK", "branch_id FK", "cursor", "file_url"]),
+    "account_link": ("st", 5, 10, ["id PK", "user_id FK", "purpose", "token_hash", "expires_at, used_at"]),
     # 2 Catalog (columns 0-1)
     "brand": ("ca", 0, 0, ["id PK", "name"]),
     "category": ("ca", 1, 0, ["id PK", "parent_id FK", "name", "sort_order, colour"]),
@@ -227,7 +228,9 @@ def table_svg(name):
 
 def build(standalone):
     width = col_x(6) + W + M + 20
-    height = row_y(9) + box_h("catalog_snapshot") + M
+    # Down to the lowest box: a table added in a new row makes the map taller.
+    last_row = max(row for _, _, row, _ in TABLES.values())
+    height = row_y(last_row) + max(box_h(n) for n, t in TABLES.items() if t[2] == last_row) + M
     lanes = [("ca", 0, 1), ("in", 2, 4), ("st", 5, 6)]
     labels = "".join(f'<text class="lane {k}" x="{col_x(a)}" y="{TOP - 16}">{html.escape(CATS[k].upper())}</text>' for k, a, b in lanes)
     labels += f'<text class="lane sa" x="{col_x(2)}" y="{row_y(4) - 16}">{html.escape(CATS["sa"].upper())}</text>'

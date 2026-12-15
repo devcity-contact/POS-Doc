@@ -243,6 +243,7 @@
 <tr><td><code>AUTH-006</code></td><td>409</td><td>Two-step sign-in is already on</td></tr>
 <tr><td><code>AUTH-007</code></td><td>403</td><td>Set up two-step sign-in first: the token only sets it up, because the person's role requires it</td></tr>
 <tr><td><code>AUTH-008</code></td><td>403</td><td>A cookie endpoint (refresh, logout) called from another site: no <code>Origin</code>, or not the admin web app's</td></tr>
+<tr><td><code>AUTH-009</code></td><td>400</td><td>An e-mailed link (password reset, invitation) that is unknown, already used, replaced or expired</td></tr>
 <tr><td><code>TEN-001</code></td><td>403</td><td>Tenant suspended</td></tr>
 <tr><td><code>PLAN-001</code></td><td>403</td><td>Not included in the shop's plan, or over a plan limit (<code>detail</code> says which; see <a href="plans.html#enforcement">Plans</a>)</td></tr>
 <tr><td><code>DEV-002</code></td><td>403</td><td>Device not enrolled or locked</td></tr>
