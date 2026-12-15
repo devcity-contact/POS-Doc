@@ -146,7 +146,7 @@ E("POST", "/api/v1/auth/logout", "Sign out", "user", res="204 · the refresh coo
 E("POST", "/api/v1/auth/pin", "Staff sign-in with a PIN on a register (online)", "device",
   req="userId, pin", res="staff access token bound to this device",
   err="401 wrong PIN · 429 after 5 failures (5-minute lockout on this device)",
-  notes="Audited. Offline, the register checks the synced PIN hash instead.", screens="R-02", task="AUTN-16")
+  notes="Audited. Offline, the register checks the synced PIN hash instead. The PIN check and lockout are built (AUTN-16); the endpoint comes with device tokens.", screens="R-02", task="DEVC-04")
 E("POST", "/api/v1/auth/password-reset", "Ask for a password reset e-mail", "public",
   req="email", res="202 always, so nobody can test which e-mails exist", notes="Rate limited.", screens="A-03", task="AUTN-14", status="building")
 E("POST", "/api/v1/auth/password-reset/confirm", "Set a new password from the e-mail link", "token",
@@ -182,7 +182,7 @@ E("POST", "/api/v1/users/{id}/deactivate", "Deactivate a user", "user", perm="us
   res="204", notes="Signs the user out everywhere. Audited.", screens="A-82", task="AUTZ-07")
 E("PUT", "/api/v1/users/{id}/pin", "Set or reset a staff PIN", "user", perm="user.manage",
   req="pin (4–6 digits)", res="204", err="VAL-001 too simple (e.g. 1111, 1234)",
-  notes="Registers get the new PIN hash in the users sync scope. Audited.", screens="A-82", task="AUTN-16")
+  notes="Registers get the new PIN hash in the users sync scope. Audited. The PIN rules and hashing are built (AUTN-16); the endpoint comes with the users API.", screens="A-82", task="AUTZ-07")
 E("GET", "/api/v1/permissions", "All permissions", "user",
   res="permission keys with descriptions", notes="For the role editor.", screens="A-82", task="AUTZ-01")
 E("GET", "/api/v1/roles", "List roles", "user", res="roles with their permissions", screens="A-82", task="AUTZ-02")
