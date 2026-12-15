@@ -185,12 +185,14 @@ E("PUT", "/api/v1/users/{id}/pin", "Set or reset a staff PIN", "user", perm="use
   notes="Registers get the new PIN hash in the users sync scope. Audited. The PIN rules and hashing are built (AUTN-16); the endpoint comes with the users API.", screens="A-82", task="AUTZ-07")
 E("GET", "/api/v1/permissions", "All permissions", "user",
   res="permission keys with their area and description, in the caller's language", notes="For the role editor. The keys are an enum in the OpenAPI document, so the apps get them as a type.", screens="A-82", task="AUTZ-01", status="building")
-E("GET", "/api/v1/roles", "List roles", "user", res="roles with their permissions", screens="A-82", task="AUTZ-02")
-E("POST", "/api/v1/roles", "Create a custom role", "user", perm="user.manage (owner)",
-  req="name, permissions", res="201 · role", notes="Audited.", screens="A-82", task="AUTZ-02")
-E("PUT", "/api/v1/roles/{id}", "Change a custom role", "user", perm="user.manage (owner)",
-  req="name, permissions · If-Match", res="role", err="409 system roles can't be changed · 412",
-  notes="Bumps the token version of everyone with this role. Audited.", screens="A-82", task="AUTZ-02")
+E("GET", "/api/v1/roles", "List roles", "user", perm="user.manage (any branch)",
+  res="the shop's roles, built-in first, each with its permissions and version", screens="A-82", task="AUTZ-02", status="building")
+E("POST", "/api/v1/roles", "Create a custom role", "user", perm="user.manage (every branch)",
+  req="name, permissions", res="201 · role, with ETag and Location", err="400 VAL-001 NAME_TAKEN · 403 AUTH-003 granting a permission the caller doesn't hold in every branch",
+  notes="Audited (AUDT-03).", screens="A-82", task="AUTZ-02", status="building")
+E("PUT", "/api/v1/roles/{id}", "Change a custom role", "user", perm="user.manage (every branch)",
+  req="name, permissions · If-Match", res="role, with ETag", err="409 AUTH-011 built-in roles can't be changed · 400 VAL-001 NAME_TAKEN · 403 AUTH-003 granting a permission the caller doesn't hold · 404 · 412 REQ-006",
+  notes="Bumps the token version of everyone with this role (V9 trigger). Audited (AUDT-03).", screens="A-82", task="AUTZ-02", status="building")
 
 module("devices")
 E("POST", "/api/v1/registers/{id}/enrollment-codes", "Create a one-time enrollment code", "user", perm="device.manage",
