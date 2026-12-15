@@ -43,7 +43,7 @@ DICT = {
         c=[("id", U, "Primary key.", None), ("branch_id", U, "Where the till is.", "branch"), ("code", T, "Such as R02.", None), ("last_receipt_seq", "bigint", "Last receipt number the server has seen from this register.", None)],
         r=["INV-06 and BR-10: receipt numbers are gap-free per register."], s="A-81, A-83, R-01"),
     "app_user": dict(p="A person who signs in: owner, manager, cashier, stock keeper, pharmacist or accountant.",
-        c=[("id", U, "Primary key.", None), ("tenant_id", U, "The business.", "tenant"), ("full_name", T, "The person's name, shown on receipts and in the admin app.", None), ("email", T, "Back-office login (managers, owner, accountant).", None), ("password_hash", T, "Never the password itself.", None),
+        c=[("id", U, "Primary key.", None), ("tenant_id", U, "The business.", "tenant"), ("full_name", T, "The person's name, shown on receipts and in the admin app.", None), ("email", T, "Back-office login (managers, owner, accountant). Unique across every shop, without case, so an e-mail signs in to one account (AUTN-07).", None), ("password_hash", T, "Never the password itself.", None),
            ("pin_hash", T, "Register PIN, hashed. Checked on the register so sign-in works offline.", None), ("mfa_enabled", B, "Two-step sign-in; always on for the owner.", None), ("active", B, "Off signs the person out everywhere.", None), ("token_version", "int", "Raised to make every token issued before it invalid (AUTN-12).", None)],
         r=["Turning an account off signs the person out everywhere.", "Five wrong PINs lock that person on that register for 5 minutes."], s="R-02, A-01–A-03, A-82, A-90"),
     "user_role": dict(p="Gives a person a role, optionally limited to one branch.",
