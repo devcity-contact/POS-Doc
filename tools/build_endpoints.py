@@ -193,6 +193,12 @@ E("POST", "/api/v1/roles", "Create a custom role", "user", perm="user.manage (ev
 E("PUT", "/api/v1/roles/{id}", "Change a custom role", "user", perm="user.manage (every branch)",
   req="name, permissions · If-Match", res="role, with ETag", err="409 AUTH-011 built-in roles can't be changed · 400 VAL-001 NAME_TAKEN · 403 AUTH-003 granting a permission the caller doesn't hold · 404 · 412 REQ-006",
   notes="Bumps the token version of everyone with this role (V9 trigger). Audited (AUDT-03).", screens="A-82", task="AUTZ-02", status="building")
+E("GET", "/api/v1/role-limits", "Limits per role", "user", perm="user.manage (any branch)",
+  res="per role: largest discount (percent, amount per line, PIN or NO above), largest refund, largest stock adjustment at cost, version; an absent amount has no limit",
+  notes="A role without limits stored has the strictest: nothing above zero without a manager.", screens="A-32", task="AUTZ-05", status="building")
+E("PUT", "/api/v1/role-limits/{roleId}", "Change a role's limits", "user", perm="user.manage (every branch)",
+  req="discountMaxPct, discountMaxAmount?, discountAbove, refundMaxAmount?, adjustMaxValue? · If-Match", res="the role's limits, with ETag",
+  err="400 VAL-001 · 404 · 412 REQ-006", notes="Built-in roles' limits can be changed too. Registers get them through sync. Audited (AUDT-03).", screens="A-32", task="AUTZ-05", status="building")
 
 module("devices")
 E("POST", "/api/v1/registers/{id}/enrollment-codes", "Create a one-time enrollment code", "user", perm="device.manage",
@@ -285,9 +291,6 @@ E("GET", "/api/v1/discount-rules", "List discount rules", "user", screens="A-32"
 E("POST", "/api/v1/discount-rules", "Add a discount rule", "user", perm="price.edit",
   req="line or bill, percent or amount, conditions", res="201 · rule", screens="A-32", task="PRCE-04")
 E("PUT", "/api/v1/discount-rules/{id}", "Change or archive a discount rule", "user", perm="price.edit", req="rule · If-Match", err="412", screens="A-32", task="PRCE-04")
-E("GET", "/api/v1/discount-limits", "Discount and refund limits per role", "user", res="per role: highest discount, highest refund", screens="A-32", task="AUTZ-05")
-E("PUT", "/api/v1/discount-limits", "Change the limits per role", "user", perm="user.manage (owner)",
-  req="limits per role · If-Match", res="limits", notes="Registers get them through sync. Audited.", screens="A-32", task="AUTZ-05")
 
 module("tax")
 E("GET", "/api/v1/tax-rates", "List tax rates", "user", res="code, name, rate, validFrom", screens="A-66 A-21", task="TAXR-01")
