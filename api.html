@@ -88,7 +88,7 @@ Content-Type: application/problem+json
 <tr><td>Exports and imports</td><td>5 concurrent jobs</td><td>tenant</td></tr>
 </tbody>
 </table>
-<p>Exceeding a limit returns <code>429</code> with <code>Retry-After</code>. The proxy also applies coarse per-IP limits.</p>
+<p>Exceeding a limit returns <code>429</code> with <code>Retry-After</code> (seconds) and the error <code>REQ-008</code>. After the sign-in limit the address is locked out for one minute, doubling each time the limit is hit again within the hour, up to an hour (<a href="build-order.html#autn-06">AUTN-06</a>). The counters live in each backend instance for now. The proxy also applies coarse per-IP limits.</p>
 
 <h2 id="openapi">OpenAPI and client generation</h2>
 <ul>
