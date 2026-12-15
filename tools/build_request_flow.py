@@ -27,7 +27,7 @@ STEPS = [
     ("srv", "3", "GzipRequestFilter", "unzips gzipped bodies on /sync/v1/push only", "ours", "400 · body is not valid gzip"),
     ("sec", "4", "HeaderWriterFilter", "adds HSTS, nosniff, frame-deny to every response", "spring", None),
     ("sec", "5", "CorsFilter", "only the admin web origin may call /api/v1", "spring", "403 · origin not allowed"),
-    ("sec", "6", "CsrfFilter", "refresh cookie on /api/v1/auth only; bearer APIs skip it", "spring", "403 · CSRF token missing"),
+    ("sec", "6", "Origin check", "refresh cookie on /api/v1/auth only: the admin app's Origin", "ours", "403 · AUTH-008"),
     ("sec", "7", "BearerTokenAuthenticationFilter", "JWT signature (JWKS), expiry, token version ver", "spring", "401 AUTH-001 · token missing or expired"),
     ("sec", "8", "RateLimitFilter", "Bucket4j: by IP (login, PIN), user (admin), device (sync)", "ours", "429 · with a Retry-After header"),
     ("sec", "9", "ContextFilter", "builds CurrentContext: tenant, user, branch, device", "ours", None),
