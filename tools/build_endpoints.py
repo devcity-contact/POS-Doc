@@ -9,6 +9,9 @@ HOW TO UPDATE (do this in the same pull request as the code):
   * Changed endpoint  -> edit its line (path, request, response, errors).
   * Removed endpoint  -> delete its line.
   Then run this script and commit the script and the generated pages.
+  CI checks this list against the code (CORE-15, retailos infra/ci/endpoint-list.sh): an endpoint in the
+  code must be listed here as "building" or "built", and one listed as "built" must be in the code. Push
+  the "building" line to this repository before or with the pull request that adds the endpoint.
 
 Fields of E(method, path, summary, access, perm=..., req=..., res=..., err=..., notes=..., screens=..., task=..., status=...):
   access  public | token (one-time e-mail link) | code (enrollment code) | cookie (refresh cookie)
