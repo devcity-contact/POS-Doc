@@ -184,7 +184,7 @@ E("PUT", "/api/v1/users/{id}/pin", "Set or reset a staff PIN", "user", perm="use
   req="pin (4–6 digits)", res="204", err="VAL-001 too simple (e.g. 1111, 1234)",
   notes="Registers get the new PIN hash in the users sync scope. Audited. The PIN rules and hashing are built (AUTN-16); the endpoint comes with the users API.", screens="A-82", task="AUTZ-07")
 E("GET", "/api/v1/permissions", "All permissions", "user",
-  res="permission keys with descriptions", notes="For the role editor.", screens="A-82", task="AUTZ-01")
+  res="permission keys with their area and description, in the caller's language", notes="For the role editor. The keys are an enum in the OpenAPI document, so the apps get them as a type.", screens="A-82", task="AUTZ-01", status="building")
 E("GET", "/api/v1/roles", "List roles", "user", res="roles with their permissions", screens="A-82", task="AUTZ-02")
 E("POST", "/api/v1/roles", "Create a custom role", "user", perm="user.manage (owner)",
   req="name, permissions", res="201 · role", notes="Audited.", screens="A-82", task="AUTZ-02")
