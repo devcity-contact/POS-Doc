@@ -39,6 +39,7 @@ TABLES = {
     "sync_inbox": ("st", 5, 9, ["client_id PK (sale or return id)", "register_id FK", "kind", "result (stored reply)"]),
     "catalog_snapshot": ("st", 6, 9, ["id PK", "branch_id FK", "cursor", "file_url"]),
     "account_link": ("st", 5, 10, ["id PK", "user_id FK", "purpose", "token_hash", "expires_at, used_at"]),
+    "role_limit": ("st", 6, 10, ["role_id PK FK", "discount_max_pct, _amount", "discount_above", "refund_max_amount", "adjust_max_value"]),
     # 2 Catalog (columns 0-1)
     "brand": ("ca", 0, 0, ["id PK", "name"]),
     "category": ("ca", 1, 0, ["id PK", "parent_id FK", "name", "sort_order, colour"]),
@@ -132,6 +133,7 @@ EDGES = [
     ("app_user", "B", 0, "user_role", "T", 0, "one", "many", []),
     ("role", "T", 0, "user_role", "B", 0, "one", "many", []),
     ("role", "B", 0, "role_permission", "T", 0, "one", "many", []),
+    ("role", "R", 14, "role_limit", "R", 0, "one", "zone", [("x", "rx+34")]),
     ("app_user", "R", 0, "refresh_token", "R", 0, "one", "many", [("x", "rx+18")]),
 ]
 
