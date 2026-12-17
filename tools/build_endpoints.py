@@ -225,8 +225,8 @@ E("POST", "/sync/v1/heartbeat", "Register status, every few minutes", "device",
 
 module("audit")
 E("GET", "/api/v1/audit", "Search the audit log", "user", perm="audit.view (every branch: the log is the whole shop's)",
-  req="?entity, entityId, actorId, action, from, to (occurred, ISO-8601; from inclusive, to exclusive), limit, cursor, sort (-seq newest first, or seq)",
-  res="a page of entries: seq, occurredAt, actorId, approverId, deviceId, action, entity, entityId, before/after (JSON), reason",
+  req="?entity, entityId, actorId, action, from, to (occurred, ISO-8601; from inclusive, to exclusive), limit, cursor, sort (-recordedAt newest first by default, recordedAt, occurredAt or -occurredAt; seq breaks ties)",
+  res="a page of entries: seq, recordedAt, occurredAt, actorId, approverId, deviceId, action, entity, entityId, before/after (JSON), reason",
   err="400 VAL-001 to before from", notes="Read-only. People are ids: the log never holds names. The hash chain is checked every night (AUDT-05).", screens="A-87", task="AUDT-04", status="building")
 
 module("catalog")
