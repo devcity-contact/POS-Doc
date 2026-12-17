@@ -207,9 +207,11 @@ E("POST", "/api/v1/registers/{id}/enrollment-codes", "Create a one-time enrollme
   res="201 · registerId, code (12 characters, e.g. K7QM-3XZP-9WTB), expiresAt (15 minutes); not cached", err="404 unknown or deactivated register",
   notes="Shown once in the admin app; only its hash is kept. A new code expires the register's unused ones. Audited, without the code.", screens="A-83", task="DEVC-02", status="building")
 E("POST", "/api/v1/devices/enroll", "Enroll a register with a code", "code",
-  req="code, publicKey, device info (OS, app version)", res="deviceId, device credential, register and branch",
-  err="400 code invalid, used or expired · 429", notes="Rate limited like login. The private key never leaves the device. Audited.",
-  screens="R-01", task="DEVC-03")
+  req="code, publicKey (EC P-256, base64 SubjectPublicKeyInfo), platform (WINDOWS, ANDROID), appVersion?",
+  res="201 · deviceId, tenantId, registerId and code, branchId and code, nextReceiptSeq",
+  err="400 DEV-001 code invalid, used or expired · 400 VAL-001 publicKey · 429",
+  notes="Rate limited like login. The device's key pair is its credential: the private key never leaves the device, and it signs for device tokens (DEVC-04). The code is used up; a register's earlier device is retired. Audited.",
+  screens="R-01", task="DEVC-03", status="building")
 E("POST", "/api/v1/devices/{id}/token", "Get a device access token", "device",
   req="a challenge signed with the device key", res="device access token (with the did claim)",
   err="401 bad signature · 403 DEV-002 device locked or retired", screens="sync", task="DEVC-04")
