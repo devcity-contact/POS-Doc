@@ -218,8 +218,11 @@ E("POST", "/api/v1/devices/{id}/token", "Get a device access token", "device",
   err="401 AUTH-001 bad or reused assertion, unknown device · 403 DEV-002 device locked or retired, or its register deactivated",
   notes="Rate limited like login. A device token is accepted only where a register works alone: PIN sign-in and sync; elsewhere 403 AUTH-013. A token bound to a device needs the same X-Device-Id.", screens="sync", task="DEVC-04", status="building")
 E("GET", "/api/v1/devices", "List devices", "user", perm="device.manage",
-  res="status, app version, last sync, queue depth, last heartbeat", screens="A-83", task="DEVC-08")
-E("GET", "/api/v1/devices/{id}", "One device with its recent heartbeats", "user", perm="device.manage", screens="A-83", task="DEVC-08")
+  res="per device: register (code, name, branch), platform, status, app version, online, last seen, enrolled, the last heartbeat (queue depth, blocked items, printer, free disk, last pull and push, clock skew), attention (LOCKED, OFFLINE_OVER_A_DAY, SALES_WAITING_OFFLINE, BLOCKED_ITEMS, BELOW_MINIMUM_VERSION, CLOCK_OFF)",
+  notes="Retired devices and those of deactivated registers are left out. Someone who manages devices in one branch sees only that branch's. Online: in touch within the last 5 minutes.", screens="A-83", task="DEVC-08", status="building")
+E("GET", "/api/v1/devices/{id}", "One device with its recent heartbeats", "user", perm="device.manage",
+  res="device (as in the list), recentHeartbeats (the last 60, newest first)", err="403 AUTH-003 not at the device's branch · 404 another shop's device, or one of a deactivated register",
+  notes="A retired device is still shown here.", screens="A-83", task="DEVC-08", status="building")
 E("POST", "/api/v1/devices/{id}/lock", "Lock a device", "user", perm="device.manage",
   req="reason", res="204", err="403 AUTH-003 not at the device's branch · 404 another shop's device, or one of a deactivated register",
   notes="Takes effect at once: the device's tokens, and anyone signed in on it, get 403 DEV-002 from their next request; it stops selling at its next contact. Locking a locked or retired device changes nothing. Audited (device.locked, with the reason).", screens="A-83", task="DEVC-06", status="building")
