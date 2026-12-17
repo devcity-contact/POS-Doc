@@ -221,9 +221,11 @@ E("GET", "/api/v1/devices", "List devices", "user", perm="device.manage",
   res="status, app version, last sync, queue depth, last heartbeat", screens="A-83", task="DEVC-08")
 E("GET", "/api/v1/devices/{id}", "One device with its recent heartbeats", "user", perm="device.manage", screens="A-83", task="DEVC-08")
 E("POST", "/api/v1/devices/{id}/lock", "Lock a device", "user", perm="device.manage",
-  req="reason", res="204", notes="Revokes its tokens; it stops selling at the next pull. Audited.", screens="A-83", task="DEVC-06")
+  req="reason", res="204", err="403 AUTH-003 not at the device's branch · 404 another shop's device, or one of a deactivated register",
+  notes="Takes effect at once: the device's tokens, and anyone signed in on it, get 403 DEV-002 from their next request; it stops selling at its next contact. Locking a locked or retired device changes nothing. Audited (device.locked, with the reason).", screens="A-83", task="DEVC-06", status="building")
 E("POST", "/api/v1/devices/{id}/unlock", "Unlock a device", "user", perm="device.manage",
-  req="reason", res="204", notes="Audited.", screens="A-83", task="DEVC-06")
+  req="reason", res="204", err="403 AUTH-003 not at the device's branch · 404 another shop's device · 409 DEV-003 retired (enroll the register again instead)",
+  notes="Unlocking an active device changes nothing. Audited (device.unlocked, with the reason).", screens="A-83", task="DEVC-06", status="building")
 E("POST", "/api/v1/devices/{id}/retire", "Retire a device that is being replaced", "user", perm="device.manage",
   res="204", notes="The replacement continues the register's receipt sequence. Audited.", screens="A-83", task="PUSH-09")
 E("POST", "/sync/v1/heartbeat", "Register status, every few minutes", "device",
