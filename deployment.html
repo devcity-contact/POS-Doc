@@ -231,7 +231,7 @@ ENTRYPOINT ["java", "-jar", "application.jar"]</code></pre>
 <tr><td>Updates</td><td>electron-updater from the bucket/CDN, with signature verification</td><td>Play staged rollout, or MDM push</td></tr>
 <tr><td>When</td><td colspan="2">Downloaded in the background, installed <strong>only when no cart is open and no unsynced sale is mid-flight</strong>, preferably at shift close or at night</td></tr>
 <tr><td>Rings</td><td colspan="2">internal → pilot shops → 10% of devices → 50% → 100%, at least 48 h per ring. Halt automatically if the error rate or crash rate rises.</td></tr>
-<tr><td>Compatibility</td><td colspan="2">The server supports register versions N and N-1. Older versions get <code>426 DEV-004</code> on pull but can still <em>push</em> sales, so no fact is ever stranded.</td></tr>
+<tr><td>Compatibility</td><td colspan="2">The server supports register versions N and N-1. Older versions get <code>426 DEV-004</code> on pull but can still <em>push</em> sales, so no fact is ever stranded. Built in <a href="build-order.html#devc-05">DEVC-05</a>: each release sets <code>MINIMUM_APP_VERSION</code> (<code>retailos.devices.minimum-app-version</code>) to N-1; empty refuses nothing. A register's request (one naming its device, or enrolling) below it gets <code>426 DEV-004</code> naming both versions, except getting its device token, push and heartbeat. Versions compare as semantic versions (<code>1.6.0-rc.1</code> is below <code>1.6.0</code>). The admin app, and a request without a version, are never refused: the version is for compatibility, not security.</td></tr>
 <tr><td>Local DB</td><td colspan="2">Local SQLite migrations run on app start inside a transaction, with a backup of the DB file kept before migrating</td></tr>
 </tbody>
 </table>

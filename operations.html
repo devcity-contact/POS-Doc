@@ -129,7 +129,7 @@ select * from sale_exception where sale_id = '&lt;sale-uuid&gt;';</code></pre>
 <details id="rb-sync"><summary>RB-01 · A register isn't syncing</summary>
 <ol>
 <li>Support console: last heartbeat. No heartbeat means a network or app problem in the shop. Ask the shop to open the register's status screen (it shows the connection test result).</li>
-<li>Heartbeat present but push failing: check <code>last_error</code>. A <code>401/403</code> means the device or user was locked, or the token was revoked (check the audit log). A <code>426</code> means the app is too old, so trigger an update. A <code>5xx</code> means a server problem (check the 5xx alert).</li>
+<li>Heartbeat present but push failing: check <code>last_error</code>. A <code>401/403</code> means the device or user was locked, or the token was revoked (check the audit log). An app below the minimum version can still push, so a <code>426</code> never blocks the queue; it shows on pull and PIN sign-in, and means the app needs an update. A <code>5xx</code> means a server problem (check the 5xx alert).</li>
 <li>Items <code>BLOCKED</code>: find the error code, fix the cause (often a bug, so ship a fix), then <em>Requeue</em>.</li>
 <li>Never delete outbox items. If a payload is truly corrupt, export it, attach it to a ticket and escalate.</li>
 </ol>
