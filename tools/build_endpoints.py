@@ -120,19 +120,21 @@ E("PUT", "/api/v1/tenant/modules/{key}", "Turn an industry module on or off", "u
 E("GET", "/api/v1/onboarding", "Onboarding wizard progress", "user", res="each step, done or not", screens="A-05", task="BIZ-04")
 E("PUT", "/api/v1/onboarding/{step}", "Save one onboarding step", "user", perm="tenant.settings",
   req="that step's data", res="progress", screens="A-05", task="BIZ-04")
-E("GET", "/api/v1/branches", "List branches", "user",
-  res="branches: code, name, address, time zone", notes="A user scoped to one branch sees only that branch.", screens="A-81", task="DEVC-01")
-E("POST", "/api/v1/branches", "Add a branch", "user", perm="tenant.settings",
-  req="code, name, address, phone", res="201 · branch", err="409 code already used",
-  notes="The branch code is part of every receipt number.", screens="A-81", task="DEVC-01")
-E("PUT", "/api/v1/branches/{id}", "Update a branch", "user", perm="tenant.settings",
-  req="name, address, phone · If-Match", res="branch", err="412 · 409 code can't change after the first sale", screens="A-81", task="DEVC-01")
-E("GET", "/api/v1/branches/{id}/registers", "List a branch's registers", "user",
-  res="registers with code, name and enrolled device", screens="A-81 A-83", task="DEVC-01")
-E("POST", "/api/v1/branches/{id}/registers", "Add a register", "user", perm="device.manage",
-  req="code, name", res="201 · register", err="409 code already used", screens="A-81", task="DEVC-01")
-E("PUT", "/api/v1/registers/{id}", "Rename or deactivate a register", "user", perm="device.manage",
-  req="name, active · If-Match", res="register", err="412", screens="A-81", task="DEVC-01")
+E("GET", "/api/v1/branches", "List branches", "user", perm="tenant.settings (every branch) or device.manage (any branch)",
+  res="branches: id, code, name, address, phone, the shop's time zone, version", notes="Someone who manages devices in one branch sees only that branch.", screens="A-81", task="DEVC-01", status="building")
+E("POST", "/api/v1/branches", "Add a branch", "user", perm="tenant.settings (every branch)",
+  req="code (2–12 capitals and digits), name, address?, phone?", res="201 · branch, ETag, Location", err="400 VAL-001 CODE_TAKEN",
+  notes="The branch code is part of every receipt number, so it never changes. Audited.", screens="A-81", task="DEVC-01", status="building")
+E("PUT", "/api/v1/branches/{id}", "Update a branch", "user", perm="tenant.settings (every branch)",
+  req="name, address?, phone? · If-Match", res="branch · ETag", err="404 · 412 REQ-006",
+  notes="The code isn't in the request: it never changes. Audited.", screens="A-81", task="DEVC-01", status="building")
+E("GET", "/api/v1/branches/{id}/registers", "List a branch's registers", "user", perm="tenant.settings (every branch) or device.manage (that branch)",
+  res="registers: id, code, name, active, version", err="404", notes="The enrolled device comes with the device list (DEVC-08).", screens="A-81 A-83", task="DEVC-01", status="building")
+E("POST", "/api/v1/branches/{id}/registers", "Add a register", "user", perm="device.manage (that branch)",
+  req="code (2–12 capitals and digits), name?", res="201 · register, ETag", err="400 VAL-001 CODE_TAKEN (in this branch) · 404",
+  notes="The register code is part of every receipt number, so it never changes. Audited.", screens="A-81", task="DEVC-01", status="building")
+E("PUT", "/api/v1/registers/{id}", "Rename or deactivate a register", "user", perm="device.manage (the register's branch)",
+  req="name?, active · If-Match", res="register · ETag", err="404 · 412 REQ-006", notes="Audited.", screens="A-81", task="DEVC-01", status="building")
 
 module("iam")
 E("POST", "/api/v1/auth/login", "Sign in with e-mail and password (+ TOTP code)", "public",
