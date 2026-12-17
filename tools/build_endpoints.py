@@ -203,8 +203,9 @@ E("PUT", "/api/v1/role-limits/{roleId}", "Change a role's limits", "user", perm=
   err="400 VAL-001 · 404 · 412 REQ-006", notes="Built-in roles' limits can be changed too. Registers get them through sync. Audited (AUDT-03).", screens="A-32", task="AUTZ-05", status="building")
 
 module("devices")
-E("POST", "/api/v1/registers/{id}/enrollment-codes", "Create a one-time enrollment code", "user", perm="device.manage",
-  res="code, expiresAt (short-lived)", notes="Shown once in the admin app. Audited.", screens="A-83", task="DEVC-02")
+E("POST", "/api/v1/registers/{id}/enrollment-codes", "Create a one-time enrollment code", "user", perm="device.manage (the register's branch)",
+  res="201 · registerId, code (12 characters, e.g. K7QM-3XZP-9WTB), expiresAt (15 minutes); not cached", err="404 unknown or deactivated register",
+  notes="Shown once in the admin app; only its hash is kept. A new code expires the register's unused ones. Audited, without the code.", screens="A-83", task="DEVC-02", status="building")
 E("POST", "/api/v1/devices/enroll", "Enroll a register with a code", "code",
   req="code, publicKey, device info (OS, app version)", res="deviceId, device credential, register and branch",
   err="400 code invalid, used or expired · 429", notes="Rate limited like login. The private key never leaves the device. Audited.",
