@@ -229,8 +229,10 @@ E("POST", "/api/v1/devices/{id}/unlock", "Unlock a device", "user", perm="device
 E("POST", "/api/v1/devices/{id}/retire", "Retire a device that is being replaced", "user", perm="device.manage",
   res="204", notes="The replacement continues the register's receipt sequence. Audited.", screens="A-83", task="PUSH-09")
 E("POST", "/sync/v1/heartbeat", "Register status, every few minutes", "device",
-  req="app version, queue depth, printer status, disk space, last sync", res="minimum app version, commands (re-sync, upload logs)",
-  notes="Commands are queued by the support console.", screens="R-19", task="DEVC-07")
+  req="queueDepth, blockedItems, printerStatus (OK, PAPER_LOW, OFFLINE; none without a printer), freeDiskMb, lastPullAt, lastPushAt, sentAt (the register's clock); the app version from X-App-Version",
+  res="minimumAppVersion (empty: none), serverTime, commands (re-sync, upload logs; empty until SUPP-04)",
+  err="403 the token isn't the register's own · 403 DEV-002 locked or retired device · 400 VAL-001",
+  notes="The register's own token only. Allowed below the minimum app version, so a too-old register still reports. Kept 7 days; the device row keeps the last contact and app version. Commands are queued by the support console.", screens="R-19", task="DEVC-07", status="building")
 
 module("audit")
 E("GET", "/api/v1/audit", "Search the audit log", "user", perm="audit.view (every branch: the log is the whole shop's)",
