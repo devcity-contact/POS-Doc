@@ -213,8 +213,10 @@ E("POST", "/api/v1/devices/enroll", "Enroll a register with a code", "code",
   notes="Rate limited like login. The device's key pair is its credential: the private key never leaves the device, and it signs for device tokens (DEVC-04). The code is used up; a register's earlier device is retired. Audited.",
   screens="R-01", task="DEVC-03", status="building")
 E("POST", "/api/v1/devices/{id}/token", "Get a device access token", "device",
-  req="a challenge signed with the device key", res="device access token (with the did claim)",
-  err="401 bad signature · 403 DEV-002 device locked or retired", screens="sync", task="DEVC-04")
+  req="assertion: a JWT the device signs with its key (ES256; iss = the device id, tid = its shop, aud = retailos, at most 5 minutes, a jti used once)",
+  res="accessToken (10 minutes; tid, bid, did and scp = device, no person), expiresAt; not cached",
+  err="401 AUTH-001 bad or reused assertion, unknown device · 403 DEV-002 device locked or retired, or its register deactivated",
+  notes="Rate limited like login. A device token is accepted only where a register works alone: PIN sign-in and sync; elsewhere 403 AUTH-013. A token bound to a device needs the same X-Device-Id.", screens="sync", task="DEVC-04", status="building")
 E("GET", "/api/v1/devices", "List devices", "user", perm="device.manage",
   res="status, app version, last sync, queue depth, last heartbeat", screens="A-83", task="DEVC-08")
 E("GET", "/api/v1/devices/{id}", "One device with its recent heartbeats", "user", perm="device.manage", screens="A-83", task="DEVC-08")

@@ -247,6 +247,7 @@
 <tr><td><code>AUTH-010</code></td><td>401</td><td>Wrong staff PIN, or the person has none; five in a row lock the register for five minutes (429)</td></tr>
 <tr><td><code>AUTH-011</code></td><td>409</td><td>Built-in roles can't be changed: copy the role and change the copy</td></tr>
 <tr><td><code>AUTH-012</code></td><td>409</td><td>The change would leave nobody who manages users in every branch</td></tr>
+<tr><td><code>AUTH-013</code></td><td>403</td><td>A register's own token, with no one signed in, where a person must be</td></tr>
 <tr><td><code>TEN-001</code></td><td>403</td><td>Tenant suspended</td></tr>
 <tr><td><code>PLAN-001</code></td><td>403</td><td>Not included in the shop's plan, or over a plan limit (<code>detail</code> says which; see <a href="plans.html#enforcement">Plans</a>)</td></tr>
 <tr><td><code>DEV-001</code></td><td>400</td><td>Enrollment code unknown, used or expired</td></tr>
