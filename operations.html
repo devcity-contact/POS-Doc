@@ -82,7 +82,7 @@ flowchart LR
 <h2 id="support-console">Support console</h2>
 <p>An internal page in the admin app, visible only to <code>PLATFORM_SUPPORT</code> with tenant consent. It shows:</p>
 <ul>
-<li>Per register: app version, last heartbeat, last successful pull and push, pending and blocked outbox counts, printer status, free disk space, clock skew.</li>
+<li>Per register: app version, last heartbeat, last successful pull and push, pending and blocked outbox counts, printer status, free disk space, clock skew. These come from the register's heartbeat (<a href="build-order.html#devc-07">DEVC-07</a>, <code>POST /sync/v1/heartbeat</code>, every minute or so with its own token, even below the minimum app version): each is kept 7 days in <code>device_heartbeat</code>, and the device row keeps the last contact and app version. The answer carries the minimum app version, the server's time, and the commands support queued (SUPP-04).</li>
 <li>Actions: request log upload, force full resync, requeue blocked items, lock device, reset receipt sequence (two-person approval).</li>
 <li>Per tenant: open sale exceptions, import job errors, fiscal submission status, enabled modules, plan.</li>
 </ul>
@@ -115,7 +115,7 @@ select * from sale_exception where sale_id = '&lt;sale-uuid&gt;';</code></pre>
 <thead><tr><th>Frequency</th><th>Task</th><th>Automated?</th></tr></thead>
 <tbody>
 <tr><td>Every 5 minutes</td><td>Outbox retry: failed domain events go to their listeners again (<code>platform.outbox-retry</code>). Events still unhandled after 15 minutes, e.g. lost by an instance that stopped, are marked failed and retried too</td><td>Yes (worker jobs)</td></tr>
-<tr><td>Nightly</td><td>Ledger check (rebuild balances, compare), audit chain check, expiry scan, catalog snapshot build, materialized view refresh, partition creation (3 months ahead)</td><td>Yes (worker jobs)</td></tr>
+<tr><td>Nightly</td><td>Ledger check (rebuild balances, compare), audit chain check, heartbeats older than 7 days deleted (03:15, DEVC-07), expiry scan, catalog snapshot build, materialized view refresh, partition creation (3 months ahead)</td><td>Yes (worker jobs)</td></tr>
 <tr><td>Daily</td><td>Review the alert digest: offline registers, open sale exceptions older than 3 days</td><td>Digest automated, review manual</td></tr>
 <tr><td>Weekly</td><td>Merge dependency update PRs (Renovate), check error-tracking top issues, check disk and DB growth</td><td>Partly</td></tr>
 <tr><td>Monthly</td><td>Cost review per tenant (see <a href="cost.html#monitoring-cost">Cost</a>), compact <code>sync_change_log</code>, archive old logs, verify the off-site backup exists</td><td>Partly</td></tr>
