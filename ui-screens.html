@@ -369,6 +369,9 @@ flowchart LR
 <pre><code>apps/admin/src/routes/                    (TanStack Router, file-based)
 ├─ _auth/login.tsx                        A-01
 ├─ _auth/mfa.tsx                          A-02
+├─ _auth/forgot-password.tsx              A-03 (ask for a reset link)
+├─ _auth/reset-password.tsx               A-03 (from the e-mailed link)
+├─ _auth/accept-invitation.tsx            A-03 (from the invitation link)
 ├─ _app/index.tsx                         A-10 Dashboard
 ├─ _app/catalog/products/index.tsx        A-20
 ├─ _app/catalog/products/$id.tsx          A-21

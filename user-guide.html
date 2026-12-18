@@ -17,7 +17,7 @@
 <h1>User guide</h1>
 <p class="lead">How to use RetailOS from its screens, and what happens behind each step. Each section starts with the user story it serves, then the steps on screen, then how the process works, with a diagram where it helps.</p>
 
-<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-in and its shell (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#web-06">WEB-06</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
+<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-in, password reset and invitations, and its shell (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#web-06">WEB-06</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
 
 <h2 id="apps">Who uses which app</h2>
 <p>RetailOS has two apps. People who run the shop use the <strong>admin web app</strong> in a browser; cashiers sell on the <strong>register app</strong> on a shop PC or tablet.</p>
@@ -38,6 +38,10 @@ flowchart LR
   LOGIN -->|"role needs it,&lt;br/&gt;not set up yet"| SETUP["A-02 Turn on&lt;br/&gt;two-step sign-in"]
   SETUP --> LOGIN
   LOGIN --> SHELL["Admin web app&lt;br/&gt;dashboard and menus"]
+  LOGIN -->|"Forgot password?"| FORGOT["A-03 Reset&lt;br/&gt;by e-mail link"]
+  FORGOT --> LOGIN
+  INVITE["Invitation e-mail"] --> ACCEPT["A-03 Choose&lt;br/&gt;a password"]
+  ACCEPT --> LOGIN
   CODE --> SHELL
   CASHIER["Cashier"] --> REG["Register app&lt;br/&gt;R-02 PIN sign-in"]
   REG --> SELL["Checkout"]
@@ -62,7 +66,7 @@ flowchart LR
 <table>
 <thead><tr><th>You see</th><th>Why</th><th>What to do</th></tr></thead>
 <tbody>
-<tr><td>Wrong e-mail or password <code>AUTH-002</code></td><td>The e-mail or the password doesn't match. The message is the same for both, so nobody can find out which e-mails have an account.</td><td>Check both and try again. "Forgot password" comes with <a href="build-order.html#adma-02">ADMA-02</a>.</td></tr>
+<tr><td>Wrong e-mail or password <code>AUTH-002</code></td><td>The e-mail or the password doesn't match. The message is the same for both, so nobody can find out which e-mails have an account.</td><td>Check both and try again, or use <strong>Forgot password?</strong> (<a href="#forgot">Forgot your password</a>).</td></tr>
 <tr><td>Too many requests <code>REQ-008</code></td><td>Too many failed tries: the account is paused for a few minutes.</td><td>Wait, then try again.</td></tr>
 <tr><td>Confirm your e-mail address <code>AUTH-015</code></td><td>A new shop's owner hasn't confirmed their e-mail yet. A new link has just been sent.</td><td>Open the link in the e-mail, then sign in again.</td></tr>
 <tr><td>Shop suspended <code>TEN-001</code></td><td>DevCity has suspended the shop.</td><td>Contact DevCity support.</td></tr>
@@ -175,6 +179,81 @@ sequenceDiagram
 <figcaption>Turning on two-step sign-in with the setup-only token.</figcaption>
 </figure>
 
+<h2 id="forgot">Forgot your password</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a manager who forgot my password, I want to set a new one from a link in my e-mail, so that I can get back in without calling anyone.</em></div>
+<h3 id="forgot-steps">On screen (A-03)</h3>
+<ol class="steps">
+<li>On sign-in, press <strong>Forgot password?</strong> under the password.</li>
+<li>Enter your <strong>Work e-mail</strong> and press <strong>Send reset link</strong>.</li>
+<li>The page says <strong>Check your e-mail</strong>. It says the same whether or not the address has an account, so nobody can use it to find out who works at a shop.</li>
+<li>Open the e-mail <em>Reset your RetailOS password</em> and its link, within 30 minutes. It opens <strong>Choose a new password</strong>.</li>
+<li>Type a new password twice. It needs at least 10 characters; a short sentence you'll remember works well. Tick <strong>Show passwords</strong> to check what you typed.</li>
+<li>Press <strong>Save new password</strong>. You're signed out everywhere, on every browser, and sign-in says <em>Your password is changed</em>. Sign in with the new password (and a code, if you have two-step sign-in: it stays on).</li>
+</ol>
+<table>
+<thead><tr><th>You see</th><th>Why</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>Use at least 10 characters · The two passwords don't match</td><td>Checked on the page before anything is sent.</td><td>Fix the field it is under.</td></tr>
+<tr><td>This password has appeared in a data breach</td><td>The server keeps a list of passwords known from leaks; people try those first.</td><td>Choose another one.</td></tr>
+<tr><td>This link no longer works</td><td>It has been used, a newer link replaced it, or 30 minutes have passed.</td><td>Press <strong>Ask for a new link</strong>. Only the newest e-mail's link works, and asking again within a minute sends nothing new.</td></tr>
+</tbody>
+</table>
+<h3 id="forgot-how">How it works</h3>
+<p>The link carries a one-time token after <code>#</code>, the part of an address a browser never sends to a server, so it never lands in a log. The page reads it, then takes it off the address bar, so it doesn't stay in the browser's history either. The server keeps only a hash of the token. Setting the new password uses it up and raises the account's token version, which ends every sign-in at once (<a href="security.html#tokens">Security › Tokens and sessions</a>).</p>
+<figure class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  actor U as Manager
+  participant A as Admin web app
+  participant S as API server
+  participant M as E-mail
+  U->>A: Forgot password, work e-mail
+  A->>S: POST /api/v1/auth/password-reset
+  S-->>A: 202, the same answer for any e-mail
+  S->>M: if the account exists, a link that works 30 minutes
+  A-->>U: Check your e-mail
+  U->>A: opens /reset-password#token=...
+  Note over A: reads the token, takes it off the address bar
+  U->>A: new password twice
+  A->>S: POST /api/v1/auth/password-reset/confirm
+  S-->>A: 204, the link used up, every sign-in ended, audited
+  A-->>U: sign in, with the note Your password is changed
+</pre>
+<figcaption>Resetting a password by e-mail (AUTN-14).</figcaption>
+</figure>
+
+<h2 id="invitation">Joining a shop from an invitation</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a new accountant the owner has invited, I want to choose my own password from the invitation e-mail, so that only I know it and I can start working the same day.</em></div>
+<h3 id="invitation-steps">On screen (A-03)</h3>
+<ol class="steps">
+<li>The owner or a manager adds you under Staff and sends the invitation. You get the e-mail <em>You're invited to … on RetailOS</em>, with your shop's name.</li>
+<li>Open its link within 7 days. It opens <strong>Join your shop on RetailOS</strong>.</li>
+<li>Choose a password and type it again (at least 10 characters), then press <strong>Accept invitation</strong>.</li>
+<li>Sign-in opens with <em>Welcome!</em>. Sign in with your work e-mail and the new password. If your role needs two-step sign-in, setting it up comes next: see <a href="#two-step-setup">Turning on two-step sign-in</a>.</li>
+</ol>
+<p>If the page says <strong>This link no longer works</strong>, the invitation was used, replaced by a newer one, or is more than 7 days old: ask the person who invited you to send it again. If someone else was signed in on this browser, accepting signs them out, so the new account signs in next.</p>
+<h3 id="invitation-how">How it works</h3>
+<p>The same as a reset link: a one-time token after <code>#</code>, a hash on the server, used up by <code>POST /api/v1/auth/invitations/accept</code>, which checks the password against the same rules and the breached list. The account's roles were set when it was invited (AUTZ-07), so it can sign in straight away.</p>
+<figure class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  actor O as Owner
+  actor N as New accountant
+  participant A as Admin web app
+  participant S as API server
+  O->>S: invite (Staff, A-82)
+  S->>N: e-mail with a link that works 7 days
+  N->>A: opens /accept-invitation#token=...
+  N->>A: chooses a password, twice
+  A->>S: POST /api/v1/auth/invitations/accept
+  S-->>A: 204, the link used up, the password set
+  A-->>N: sign in, with Welcome!
+  N->>A: e-mail and password
+  Note over N,S: then two-step setup, if the role needs it
+</pre>
+<figcaption>Accepting an invitation (AUTN-15).</figcaption>
+</figure>
+
 <h2 id="staying-signed-in">Staying signed in</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a manager who keeps the back office open all day, I want to stay signed in while I work and after a reload, so that I don't type my password and a code every few minutes.</em></div>
 <h3 id="staying-what">What you notice</h3>
@@ -267,7 +346,6 @@ flowchart LR
 <table>
 <thead><tr><th>Task</th><th>Screens</th><th>What you'll be able to do</th></tr></thead>
 <tbody>
-<tr><td><a href="build-order.html#adma-02">ADMA-02</a></td><td>A-03</td><td>Reset a forgotten password; accept an invitation and choose a password</td></tr>
 <tr><td><a href="build-order.html#adma-03">ADMA-03</a></td><td>A-05</td><td>Set up a new shop step by step: business, VAT, first branch, first register, products</td></tr>
 <tr><td><a href="build-order.html#adma-04">ADMA-04</a></td><td>—</td><td>See only the menus your role allows, and a friendly page when something isn't for you</td></tr>
 <tr><td><a href="build-order.html#adma-11">ADMA-11</a></td><td>A-90</td><td>My account: change your password, see your sessions and sign out of the others</td></tr>
