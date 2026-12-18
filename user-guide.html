@@ -17,7 +17,7 @@
 <h1>User guide</h1>
 <p class="lead">How to use RetailOS from its screens, and what happens behind each step. Each section starts with the user story it serves, then the steps on screen, then how the process works, with a diagram where it helps.</p>
 
-<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-in, password reset and invitations, and its shell (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#web-06">WEB-06</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
+<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#web-06">WEB-06</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
 
 <h2 id="apps">Who uses which app</h2>
 <p>RetailOS has two apps. People who run the shop use the <strong>admin web app</strong> in a browser; cashiers sell on the <strong>register app</strong> on a shop PC or tablet.</p>
@@ -32,11 +32,15 @@
 <figure class="diagram">
 <pre class="mermaid">
 flowchart LR
+  NEW["New shop owner"] --> SIGNUP["A-05 Create your shop&lt;br/&gt;then confirm the e-mail"]
+  SIGNUP --> LOGIN
   OWNER["Owner, manager,&lt;br/&gt;accountant"] --> BROWSER["Browser"]
   BROWSER --> LOGIN["A-01 Sign in&lt;br/&gt;e-mail and password"]
   LOGIN -->|"account has&lt;br/&gt;two-step sign-in"| CODE["A-02 Code from&lt;br/&gt;the authenticator app"]
   LOGIN -->|"role needs it,&lt;br/&gt;not set up yet"| SETUP["A-02 Turn on&lt;br/&gt;two-step sign-in"]
   SETUP --> LOGIN
+  LOGIN -->|"shop not set up yet"| WIZARD["A-05 Set-up wizard"]
+  WIZARD --> SHELL
   LOGIN --> SHELL["Admin web app&lt;br/&gt;dashboard and menus"]
   LOGIN -->|"Forgot password?"| FORGOT["A-03 Reset&lt;br/&gt;by e-mail link"]
   FORGOT --> LOGIN
@@ -49,6 +53,66 @@ flowchart LR
   class CASHIER,REG,SELL soon
 </pre>
 <figcaption>Where each person starts. Dashed boxes are not built yet.</figcaption>
+</figure>
+
+<h2 id="create-shop">Creating your shop</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop owner trying RetailOS, I want to create my shop myself in a few minutes, so that I can try it for 30 days without calling anyone or giving a card.</em></div>
+<h3 id="create-steps">On screen (A-05)</h3>
+<ol class="steps">
+<li>On sign-in, press <strong>Create your shop</strong>.</li>
+<li>Fill in <strong>Business name</strong>, <strong>Your name</strong>, <strong>Work e-mail</strong>, a password typed twice, and the <strong>First branch name</strong>, e.g. Colombo 03.</li>
+<li>Optionally give the branch a <strong>code</strong>: 2 to 12 capitals and digits, such as <code>CMB01</code>. It starts every receipt number and never changes, so choose with care; left empty, it is <code>MAIN</code>.</li>
+<li>Press <strong>Create my shop</strong>. The page says <strong>Check your e-mail</strong>; the e-mail comes in the language the page is in.</li>
+<li>Open the link in the e-mail within 2 days. It confirms your address at once and opens sign-in with <em>Your e-mail is confirmed</em>.</li>
+<li>Sign in. As the owner you turn on two-step sign-in first (<a href="#two-step-setup">Turning on two-step sign-in</a>); then the set-up wizard opens.</li>
+</ol>
+<table>
+<thead><tr><th>You see</th><th>Why</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>This e-mail already has an account</td><td>Each e-mail belongs to one account in RetailOS.</td><td>Sign in instead, or use another address.</td></tr>
+<tr><td>Confirm your e-mail address <code>AUTH-015</code>, at sign-in</td><td>The link hasn't been opened yet.</td><td>A new link was just sent: open it, then sign in.</td></tr>
+<tr><td>This link no longer works</td><td>It was used, replaced by a newer one, or is more than 2 days old.</td><td>Sign in: if the address still needs confirming, a new link is sent.</td></tr>
+</tbody>
+</table>
+<p><strong>How it works:</strong> <code>POST /api/v1/signup</code> makes the shop in one transaction: the shop on a 30-day trial, its roles, payment types, units and Sri Lanka's VAT rates, the first branch, and you as its owner in every branch (BIZ-01). The confirmation link works like a reset link: a one-time token after <code>#</code>, read by <code>/confirm-email</code> and sent once to <code>POST /api/v1/signup/verify</code>.</p>
+
+<h2 id="setup-wizard">Setting up your shop</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a new shop owner, I want to be walked through the first set-up, step by step, so that the shop is ready to sell without me knowing where every setting lives, and I can stop and come back.</em></div>
+<h3 id="setup-wizard-steps">On screen (A-05)</h3>
+<p>The wizard opens after sign-in until every step is done or skipped. The steps are on the left (at the top on a phone): press one to go back to it. <strong>Finish later</strong> goes to the dashboard, which shows <em>Finish setting up your shop</em> with <strong>Continue setup</strong> until you're done.</p>
+<table>
+<thead><tr><th>Step</th><th>What you do</th><th>Where it is kept</th></tr></thead>
+<tbody>
+<tr><td>1. Business</td><td>Check the business name; add a phone and address; say what you sell: general retail, pharmacy, or supermarket and grocery.</td><td>Business profile; what you sell turns on the pharmacy or grocery module (BIZ-05)</td></tr>
+<tr><td>2. VAT</td><td>Registered for VAT? If yes, the number: nine digits, a dash, four digits, e.g. <code>114128890-7000</code>.</td><td>Business profile; receipts show the number</td></tr>
+<tr><td>3. First branch</td><td>Add its address and phone. Its code is shown, fixed.</td><td>The branch</td></tr>
+<tr><td>4. First register</td><td>Add the till with a short code such as <code>R01</code>, then get its <strong>enrollment code</strong>, e.g. <code>K7QM-3XZP-9WTB</code>. On the register, open Register setup and type it within 15 minutes; it works once. <strong>Make a new code</strong> if it runs out.</td><td>The branch's registers (DEVC-01, DEVC-02)</td></tr>
+<tr><td>5. Products</td><td>Nothing yet: adding products opens with the catalogue. The step is recorded as left for later.</td><td>—</td></tr>
+<tr><td>6. Staff</td><td>Invite one person: name, e-mail, role (Manager first), and the language of their e-mail. Invite more later from Staff.</td><td>Staff; they get an invitation (<a href="#invitation">Joining a shop from an invitation</a>)</td></tr>
+</tbody>
+</table>
+<p>Register and Staff can be <strong>skipped</strong>. The last page says <em>Your shop is set up</em> and lists what was left for later.</p>
+<h3 id="setup-wizard-how">How it works</h3>
+<p>Each step saves through the screen's own endpoint, so the same rules apply as anywhere else: the profile with the version it read (<code>If-Match</code>), plan limits on registers and staff (<code>PLAN-001</code>), and an audit entry for each change. Only then does it record itself as done or skipped (<code>PUT /api/v1/onboarding/{step}</code>, BIZ-04), and the answer says which step is next. Only someone who may change the shop's settings sees the wizard; sign-in checks <code>GET /api/v1/onboarding</code> once, right after signing in.</p>
+<figure class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  actor O as Owner
+  participant A as Admin web app
+  participant S as API server
+  O->>A: signs in
+  A->>S: GET /api/v1/onboarding
+  S-->>A: steps, the next one is BUSINESS, not finished
+  A-->>O: opens the wizard at the next step
+  O->>A: Business, Continue
+  A->>S: PUT /api/v1/tenant (If-Match), module switch
+  A->>S: PUT /api/v1/onboarding/BUSINESS DONE
+  S-->>A: next is TAX
+  Note over O,S: the same for VAT, branch, register, products, staff
+  O->>A: Finish later
+  A-->>O: dashboard with Finish setting up your shop
+</pre>
+<figcaption>The wizard saves each step where it belongs, then records it.</figcaption>
 </figure>
 
 <h2 id="sign-in">Signing in to the back office</h2>
@@ -333,12 +397,12 @@ flowchart LR
 </figure>
 
 <h2 id="try">Try it on your computer</h2>
-<p>For developers and testers, until the demo shops have passwords (<code>infra/seed/README.md</code>). A new shop's owner needs two-step sign-in, so this walks through every sign-in screen.</p>
+<p>For developers and testers, until the demo shops have passwords (<code>infra/seed/README.md</code>). A new shop walks through every screen in this guide.</p>
 <ol class="steps">
 <li>Start the local stack, the backend and the admin app: <code>docker compose -f infra/docker-compose.yml up -d</code>, <code>./backend/gradlew -p backend bootRun</code>, <code>pnpm --filter admin dev</code> (<a href="dev-guide.html">Developer guide</a>).</li>
-<li>Create a shop with <code>POST http://localhost:8080/api/v1/signup</code> (business name, your name, an e-mail, a password of at least 10 characters, a branch name). The sign-up screen comes with <a href="build-order.html#adma-03">ADMA-03</a>.</li>
-<li>Open Mailpit at <code>http://localhost:8025</code>, copy the token from the confirmation e-mail, and send it to <code>POST /api/v1/signup/verify</code>.</li>
-<li>Open <code>http://localhost:5173</code>, sign in with that e-mail and password, and follow <a href="#two-step-setup">Turning on two-step sign-in</a> with an authenticator app on your phone.</li>
+<li>Open <code>http://localhost:5173</code>, press <strong>Create your shop</strong> and fill it in (<a href="#create-shop">Creating your shop</a>).</li>
+<li>Open Mailpit at <code>http://localhost:8025</code>, where every e-mail the backend sends lands, and open the confirmation link.</li>
+<li>Sign in, follow <a href="#two-step-setup">Turning on two-step sign-in</a> with an authenticator app on your phone, sign in again with a code, and the set-up wizard opens.</li>
 </ol>
 
 <h2 id="next">What comes next</h2>
@@ -346,7 +410,6 @@ flowchart LR
 <table>
 <thead><tr><th>Task</th><th>Screens</th><th>What you'll be able to do</th></tr></thead>
 <tbody>
-<tr><td><a href="build-order.html#adma-03">ADMA-03</a></td><td>A-05</td><td>Set up a new shop step by step: business, VAT, first branch, first register, products</td></tr>
 <tr><td><a href="build-order.html#adma-04">ADMA-04</a></td><td>—</td><td>See only the menus your role allows, and a friendly page when something isn't for you</td></tr>
 <tr><td><a href="build-order.html#adma-11">ADMA-11</a></td><td>A-90</td><td>My account: change your password, see your sessions and sign out of the others</td></tr>
 <tr><td>Register tasks</td><td>R-01, R-02</td><td>Enroll a register with a code from the back office; cashiers sign in with their PIN</td></tr>
