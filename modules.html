@@ -243,12 +243,13 @@
 <tr><td><code>AUTH-006</code></td><td>409</td><td>Two-step sign-in is already on</td></tr>
 <tr><td><code>AUTH-007</code></td><td>403</td><td>Set up two-step sign-in first: the token only sets it up, because the person's role requires it</td></tr>
 <tr><td><code>AUTH-008</code></td><td>403</td><td>A cookie endpoint (refresh, logout) called from another site: no <code>Origin</code>, or not the admin web app's</td></tr>
-<tr><td><code>AUTH-009</code></td><td>400</td><td>An e-mailed link (password reset, invitation) that is unknown, already used, replaced or expired</td></tr>
+<tr><td><code>AUTH-009</code></td><td>400</td><td>An e-mailed link (password reset, invitation, confirming a new shop's e-mail) that is unknown, already used, replaced or expired</td></tr>
 <tr><td><code>AUTH-010</code></td><td>401</td><td>Wrong staff PIN, or the person has none; five in a row lock the register for five minutes (429)</td></tr>
 <tr><td><code>AUTH-011</code></td><td>409</td><td>Built-in roles can't be changed: copy the role and change the copy</td></tr>
 <tr><td><code>AUTH-012</code></td><td>409</td><td>The change would leave nobody who manages users in every branch</td></tr>
 <tr><td><code>AUTH-013</code></td><td>403</td><td>A register's own token, with no one signed in, where a person must be</td></tr>
 <tr><td><code>AUTH-014</code></td><td>403</td><td>The person has no role at this register's branch</td></tr>
+<tr><td><code>AUTH-015</code></td><td>403</td><td>The owner of a new shop hasn't confirmed their e-mail address yet: the right password at sign-in sends a new link (at most one a minute)</td></tr>
 <tr><td><code>TEN-001</code></td><td>403</td><td>Tenant suspended</td></tr>
 <tr><td><code>PLAN-001</code></td><td>403</td><td>Not included in the shop's plan, or over a plan limit (<code>detail</code> says which; see <a href="plans.html#enforcement">Plans</a>)</td></tr>
 <tr><td><code>DEV-001</code></td><td>400</td><td>Enrollment code unknown, used or expired</td></tr>

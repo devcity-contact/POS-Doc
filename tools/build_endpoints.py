@@ -96,10 +96,12 @@ def E(method, path, summary, access, perm="", req="", res="", err="", notes="", 
 # ==============================================================================================
 module("tenancy")
 E("POST", "/api/v1/signup", "Create a new shop: tenant, owner and first branch", "public",
-  req="businessName, ownerName, email, password, branchName, language", res="201 · tenantId; a verification e-mail is sent",
-  err="409 e-mail already used · 429 too many tries", notes="One transaction. Rate limited like login.", screens="A-05", task="BIZ-01")
-E("POST", "/api/v1/signup/verify", "Confirm the owner's e-mail address", "token",
-  req="token", res="204", err="400 link invalid or expired", screens="A-05", task="BIZ-01")
+  req="businessName, ownerName, email, password, branchName, branchCode (optional, MAIN when left out)", res="201 · tenantId; a link to confirm the e-mail is sent, in the language of Accept-Language",
+  err="400 VAL-001: EMAIL_TAKEN on email, or a password the policy refuses · 429 too many tries",
+  notes="One transaction: the shop (TRIAL, plan LITE), its reference data (roles, payment types, units, VAT rates), the branch and the owner, who holds Owner in every branch. The owner can't sign in until they confirm the e-mail (AUTH-015, which sends a new link). Rate limited like login. Audited.", screens="A-05", task="BIZ-01", status="building")
+E("POST", "/api/v1/signup/verify", "Confirm the owner's e-mail address", "public",
+  req="token (from the e-mailed link, valid for 2 days)", res="204", err="400 AUTH-009 link unknown, used, replaced or expired · 429 too many tries",
+  notes="Rate limited like login. Audited.", screens="A-05", task="BIZ-01", status="building")
 E("GET", "/api/v1/tenant", "Business profile", "user",
   res="name, address, phone, VAT number, logo URL, enabled modules · ETag", screens="A-80", task="BIZ-02")
 E("PUT", "/api/v1/tenant", "Update the business profile", "user", perm="tenant.settings",
