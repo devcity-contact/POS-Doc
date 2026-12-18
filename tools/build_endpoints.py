@@ -103,19 +103,26 @@ E("POST", "/api/v1/signup/verify", "Confirm the owner's e-mail address", "public
   req="token (from the e-mailed link, valid for 2 days)", res="204", err="400 AUTH-009 link unknown, used, replaced or expired · 429 too many tries",
   notes="Rate limited like login. Audited.", screens="A-05", task="BIZ-01", status="building")
 E("GET", "/api/v1/tenant", "Business profile", "user",
-  res="name, address, phone, VAT number, time zone, status, plan, enabled modules · ETag (the logo URL comes with BIZ-03)",
+  res="name, address, phone, VAT number, time zone, status, plan, enabled modules, logo URL (empty without a logo, BIZ-03) · ETag",
   notes="Anyone signed in to the shop, a register too: receipts print the name, address and VAT number.", screens="A-80", task="BIZ-02", status="building")
 E("PUT", "/api/v1/tenant", "Update the business profile", "user", perm="tenant.settings (every branch)",
   req="name, address, phone, vatNumber (nine digits, a dash, four digits, e.g. 114128890-7000; empty for a shop not registered for VAT) · If-Match", res="profile + new ETag",
   err="400 VAL-001 · 403 AUTH-003 · 412 changed by someone else · 428 If-Match missing",
   notes="Audited (tenant.changed, before and after). Status, plan and time zone aren't changed here.", screens="A-80", task="BIZ-02", status="building")
-E("POST", "/api/v1/tenant/logo", "Upload the business logo", "user", perm="tenant.settings",
-  req="multipart: PNG, JPG or SVG, at most 500 KB", res="logo URL", err="400 wrong type or too large", screens="A-80 A-84", task="BIZ-03")
-E("GET", "/api/v1/tenant/settings", "Shop settings: receipts, languages, defaults", "user",
-  res="receipt header and footer, receipt languages, defaults · ETag", screens="A-84", task="BIZ-03")
-E("PUT", "/api/v1/tenant/settings", "Change shop settings", "user", perm="tenant.settings",
-  req="settings · If-Match", res="settings", err="412",
-  notes="Audited. Registers get the change through the settings sync scope.", screens="A-84", task="BIZ-03")
+E("POST", "/api/v1/tenant/logo", "Upload the business logo", "user", perm="tenant.settings (every branch)",
+  req="multipart, field file: PNG or JPEG, at most 500 KB and 4000 × 4000 pixels", res="logoUrl, contentType, sizeBytes",
+  err="400 VAL-001: IMAGE_TYPE or TOO_BIG on file · 403 AUTH-003 · 413 REQ-004 over 1 MB",
+  notes="The type comes from the file's first bytes, never its name. No SVG: it can carry scripts, and receipt printers need a bitmap. Kept in the database (tenant_logo), replacing the old one. Audited.", screens="A-80 A-84", task="BIZ-03", status="building")
+E("GET", "/api/v1/tenant/logo", "The business logo", "user",
+  res="the image, with its Content-Type, ETag and X-Content-Type-Options: nosniff", err="404 REQ-001 no logo",
+  notes="Anyone signed in to the shop, so the admin app and registers can show and print it.", screens="A-80 A-84", task="BIZ-03", status="building")
+E("GET", "/api/v1/tenant/settings", "Receipt settings", "user",
+  res="headerLine1, headerLine2, phone, returnPolicy, footer; printLogo, printCashier, printVatBreakdown, printBarcode, printQr; languages (EN, EN_SI, EN_TA, ALL); paperWidth (80 or 58); taxInvoicePaper (A4 or 80) · ETag",
+  notes="Defaults until an owner saves them, at version 0. Empty header lines print the business name and the branch's address.", screens="A-84", task="BIZ-03", status="building")
+E("PUT", "/api/v1/tenant/settings", "Change the receipt settings", "user", perm="tenant.settings (every branch)",
+  req="every setting · If-Match (\"0\" before the first save)", res="settings + new ETag",
+  err="400 VAL-001 · 403 AUTH-003 · 412 changed by someone else · 428 If-Match missing",
+  notes="Text lines at most 42 characters, a line of 80 mm paper. Audited (receipt_settings.changed, before and after). Registers will get the change through the settings sync scope (SYNC tasks).", screens="A-84", task="BIZ-03", status="building")
 E("GET", "/api/v1/tenant/plan", "The shop's plan, limits and current usage", "user",
   res="plan, add-ons, limits (branches, registers, users, products) with current usage, trial or grace end date",
   notes="The admin app uses it to show upgrade messages before a limit is hit.", screens="A-80", task="BIZ-06")
