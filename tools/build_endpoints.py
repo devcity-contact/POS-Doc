@@ -128,9 +128,12 @@ E("GET", "/api/v1/tenant/plan", "The shop's plan, limits and current usage", "us
   notes="The admin app uses it to show upgrade messages before a limit is hit.", screens="A-80", task="BIZ-06")
 E("PUT", "/api/v1/tenant/modules/{key}", "Turn an industry module on or off", "user", perm="tenant.modules",
   req="enabled: true or false", res="module state", notes="Keys: pharmacy, grocery (Release 2). Audited.", screens="A-80", task="BIZ-05")
-E("GET", "/api/v1/onboarding", "Onboarding wizard progress", "user", res="each step, done or not", screens="A-05", task="BIZ-04")
-E("PUT", "/api/v1/onboarding/{step}", "Save one onboarding step", "user", perm="tenant.settings",
-  req="that step's data", res="progress", screens="A-05", task="BIZ-04")
+E("GET", "/api/v1/onboarding", "Onboarding wizard progress", "user", perm="tenant.settings (every branch)",
+  res="steps in order (BUSINESS, TAX, BRANCH, REGISTER, PRODUCTS, STAFF), each PENDING, DONE or SKIPPED with when; the next pending step; whether all are done or skipped",
+  notes="The wizard opens at the next pending step, so the owner can stop and come back.", screens="A-05", task="BIZ-04", status="building")
+E("PUT", "/api/v1/onboarding/{step}", "Record one onboarding step as done or skipped", "user", perm="tenant.settings (every branch)",
+  req="status: DONE or SKIPPED", res="progress", err="400 VAL-001 unknown step or status · 403 AUTH-003",
+  notes="Only the progress: the wizard saves each step's data through its own endpoint first (PUT /tenant, PUT /branches/{id}, POST /branches/{id}/registers, the enrollment code, POST /users), so their rules apply once. Saving a step again replaces its status.", screens="A-05", task="BIZ-04", status="building")
 E("GET", "/api/v1/branches", "List branches", "user", perm="tenant.settings (every branch) or device.manage (any branch)",
   res="branches: id, code, name, address, phone, the shop's time zone, version", notes="Someone who manages devices in one branch sees only that branch.", screens="A-81", task="DEVC-01", status="building")
 E("POST", "/api/v1/branches", "Add a branch", "user", perm="tenant.settings (every branch)",

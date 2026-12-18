@@ -42,6 +42,7 @@ TABLES = {
     "role_limit": ("st", 6, 10, ["role_id PK FK", "discount_max_pct, _amount", "discount_above", "refund_max_amount", "adjust_max_value"]),
     "receipt_settings": ("st", 5, 11, ["id PK", "header_line1, _line2, phone", "return_policy, footer", "print_* (what to print)", "languages, paper_width"]),
     "tenant_logo": ("st", 6, 11, ["id PK", "content_type (PNG JPEG)", "content (bytea)", "size_bytes, sha256"]),
+    "onboarding_step": ("st", 5, 12, ["id PK", "step (BUSINESS … STAFF)", "status (DONE SKIPPED)"]),
     # 2 Catalog (columns 0-1)
     "brand": ("ca", 0, 0, ["id PK", "name"]),
     "category": ("ca", 1, 0, ["id PK", "parent_id FK", "name", "sort_order, colour"]),
