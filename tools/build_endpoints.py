@@ -123,12 +123,12 @@ E("PUT", "/api/v1/tenant/settings", "Change the receipt settings", "user", perm=
   req="every setting · If-Match (\"0\" before the first save)", res="settings + new ETag",
   err="400 VAL-001 · 403 AUTH-003 · 412 changed by someone else · 428 If-Match missing",
   notes="Text lines at most 42 characters, a line of 80 mm paper. Audited (receipt_settings.changed, before and after). Registers will get the change through the settings sync scope (SYNC tasks).", screens="A-84", task="BIZ-03", status="building")
-E("GET", "/api/v1/tenant/plan", "The shop's plan, limits and current usage", "user",
-  res="plan, add-ons, limits (branches, registers, users, products) with current usage, trial or grace end date",
-  notes="The admin app uses it to show upgrade messages before a limit is hit.", screens="A-80", task="BIZ-06")
+E("GET", "/api/v1/tenant/plan", "The shop's plan, limits and current usage", "user", perm="tenant.settings (every branch), user.manage or device.manage (any branch)",
+  res="plan (as paid for), effectivePlan (BUSINESS while on trial), status, paidUntil, modules (NONE, ADD_ON or INCLUDED), addOns, limits {branches, registers, users, products: allowed (absent = unlimited), used}, registersPerBranch, extraRegisters, features",
+  notes="The admin app uses it to show upgrade messages before a limit is hit. Products' usage comes with CATL-03.", screens="A-80", task="BIZ-06", status="building")
 E("PUT", "/api/v1/tenant/modules/{key}", "Turn an industry module on or off", "user", perm="tenant.modules (every branch)",
-  req="enabled: true or false", res="key, enabled", err="400 VAL-001 unknown key · 403 AUTH-003",
-  notes="Keys: PHARMACY, GROCERY (their features come in Release 2), as GET /api/v1/tenant lists them in enabledModules. Saving the state it already has changes nothing. Audited (tenant.module_enabled, tenant.module_disabled). Not versioned: the request is the whole state. The plan check (PLAN-001: add-ons aren't sold on Lite) comes with BIZ-06.", screens="A-80", task="BIZ-05", status="building")
+  req="enabled: true or false", res="key, enabled", err="400 VAL-001 unknown key · 403 AUTH-003 · 403 PLAN-001 switching one on, on the Lite plan (BIZ-06)",
+  notes="Keys: PHARMACY, GROCERY (their features come in Release 2), as GET /api/v1/tenant lists them in enabledModules. Saving the state it already has changes nothing. Audited (tenant.module_enabled, tenant.module_disabled). Not versioned: the request is the whole state.", screens="A-80", task="BIZ-05", status="building")
 E("GET", "/api/v1/onboarding", "Onboarding wizard progress", "user", perm="tenant.settings (every branch)",
   res="steps in order (BUSINESS, TAX, BRANCH, REGISTER, PRODUCTS, STAFF), each PENDING, DONE or SKIPPED with when; the next pending step; whether all are done or skipped",
   notes="The wizard opens at the next pending step, so the owner can stop and come back.", screens="A-05", task="BIZ-04", status="building")
@@ -138,7 +138,7 @@ E("PUT", "/api/v1/onboarding/{step}", "Record one onboarding step as done or ski
 E("GET", "/api/v1/branches", "List branches", "user", perm="tenant.settings (every branch) or device.manage (any branch)",
   res="branches: id, code, name, address, phone, the shop's time zone, version", notes="Someone who manages devices in one branch sees only that branch.", screens="A-81", task="DEVC-01", status="building")
 E("POST", "/api/v1/branches", "Add a branch", "user", perm="tenant.settings (every branch)",
-  req="code (2–12 capitals and digits), name, address?, phone?", res="201 · branch, ETag, Location", err="400 VAL-001 CODE_TAKEN",
+  req="code (2–12 capitals and digits), name, address?, phone?", res="201 · branch, ETag, Location", err="400 VAL-001 CODE_TAKEN · 403 PLAN-001 over the plan's branches (BIZ-06)",
   notes="The branch code is part of every receipt number, so it never changes. Audited.", screens="A-81", task="DEVC-01", status="building")
 E("PUT", "/api/v1/branches/{id}", "Update a branch", "user", perm="tenant.settings (every branch)",
   req="name, address?, phone? · If-Match", res="branch · ETag", err="404 · 412 REQ-006",
@@ -146,10 +146,10 @@ E("PUT", "/api/v1/branches/{id}", "Update a branch", "user", perm="tenant.settin
 E("GET", "/api/v1/branches/{id}/registers", "List a branch's registers", "user", perm="tenant.settings (every branch) or device.manage (that branch)",
   res="registers: id, code, name, active, version", err="404", notes="The enrolled device comes with the device list (DEVC-08).", screens="A-81 A-83", task="DEVC-01", status="building")
 E("POST", "/api/v1/branches/{id}/registers", "Add a register", "user", perm="device.manage (that branch)",
-  req="code (2–12 capitals and digits), name?", res="201 · register, ETag", err="400 VAL-001 CODE_TAKEN (in this branch) · 404",
+  req="code (2–12 capitals and digits), name?", res="201 · register, ETag", err="400 VAL-001 CODE_TAKEN (in this branch) · 403 PLAN-001 over the plan's registers (BIZ-06) · 404",
   notes="The register code is part of every receipt number, so it never changes. Audited.", screens="A-81", task="DEVC-01", status="building")
 E("PUT", "/api/v1/registers/{id}", "Rename or deactivate a register", "user", perm="device.manage (the register's branch)",
-  req="name?, active · If-Match", res="register · ETag", err="404 · 412 REQ-006", notes="Audited.", screens="A-81", task="DEVC-01", status="building")
+  req="name?, active · If-Match", res="register · ETag", err="403 PLAN-001 turning one on over the plan's registers (BIZ-06) · 404 · 412 REQ-006", notes="Audited.", screens="A-81", task="DEVC-01", status="building")
 
 module("iam")
 E("POST", "/api/v1/auth/login", "Sign in with e-mail and password (+ TOTP code)", "public",
@@ -190,7 +190,7 @@ E("GET", "/api/v1/users", "List users", "user", perm="user.manage (any branch)",
   err="403 AUTH-003 a branch the caller doesn't manage", notes="A branch manager sees only the people with a role in their branches.", screens="A-82", task="AUTZ-07", status="building")
 E("POST", "/api/v1/users", "Add and invite a user", "user", perm="user.manage (any branch)",
   req="fullName, email?, language (en, si, ta), roles [{roleId, branchId?}] (at least one)", res="201 · user with status INVITED (with an e-mail; one is sent) or ACTIVE (PIN only), ETag, Location",
-  err="400 VAL-001 EMAIL_TAKEN · 403 AUTH-003 a role the caller may not give there", notes="The roles follow AUTZ-03's rules. Audited (AUDT-03).", screens="A-82", task="AUTZ-07", status="building")
+  err="400 VAL-001 EMAIL_TAKEN · 403 AUTH-003 a role the caller may not give there · 403 PLAN-001 over the plan's users (BIZ-06)", notes="The roles follow AUTZ-03's rules. Audited (AUDT-03).", screens="A-82", task="AUTZ-07", status="building")
 E("GET", "/api/v1/users/{id}", "One user", "user", perm="user.manage (any branch)", res="user · ETag", err="404 not the caller's to see", screens="A-82", task="AUTZ-07", status="building")
 E("PUT", "/api/v1/users/{id}", "Change a user's name and roles", "user", perm="user.manage (any branch)",
   req="fullName, roles [{roleId, branchId?}] · If-Match", res="user · ETag", err="403 AUTH-003 · 404 · 409 AUTH-012 · 412 REQ-006",
