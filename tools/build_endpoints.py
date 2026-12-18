@@ -190,10 +190,10 @@ E("GET", "/api/v1/users", "List users", "user", perm="user.manage (any branch)",
   err="403 AUTH-003 a branch the caller doesn't manage", notes="A branch manager sees only the people with a role in their branches.", screens="A-82", task="AUTZ-07", status="building")
 E("POST", "/api/v1/users", "Add and invite a user", "user", perm="user.manage (any branch)",
   req="fullName, email?, language (en, si, ta), roles [{roleId, branchId?}] (at least one)", res="201 · user with status INVITED (with an e-mail; one is sent) or ACTIVE (PIN only), ETag, Location",
-  err="400 VAL-001 EMAIL_TAKEN · 403 AUTH-003 a role the caller may not give there · 403 PLAN-001 over the plan's users (BIZ-06)", notes="The roles follow AUTZ-03's rules. Audited (AUDT-03).", screens="A-82", task="AUTZ-07", status="building")
+  err="400 VAL-001 EMAIL_TAKEN · 403 AUTH-003 a role the caller may not give there · 403 PLAN-001 over the plan's users, or a role limited to one branch on a plan without branch managers (BIZ-06)", notes="The roles follow AUTZ-03's rules. Audited (AUDT-03).", screens="A-82", task="AUTZ-07", status="building")
 E("GET", "/api/v1/users/{id}", "One user", "user", perm="user.manage (any branch)", res="user · ETag", err="404 not the caller's to see", screens="A-82", task="AUTZ-07", status="building")
 E("PUT", "/api/v1/users/{id}", "Change a user's name and roles", "user", perm="user.manage (any branch)",
-  req="fullName, roles [{roleId, branchId?}] · If-Match", res="user · ETag", err="403 AUTH-003 · 404 · 409 AUTH-012 · 412 REQ-006",
+  req="fullName, roles [{roleId, branchId?}] · If-Match", res="user · ETag", err="403 AUTH-003 · 403 PLAN-001 a new role limited to one branch, on a plan without branch managers (BIZ-06) · 404 · 409 AUTH-012 · 412 REQ-006",
   notes="A change of roles raises the token version, so the user's old tokens stop working. A branch manager renames only people who work only in their branches. Audited (AUDT-03).", screens="A-82", task="AUTZ-07", status="building")
 E("POST", "/api/v1/users/{id}/deactivate", "Deactivate a user", "user", perm="user.manage (any branch)",
   res="204", err="403 AUTH-003 · 404 · 409 AUTH-012 the last user manager", notes="Signs the user out everywhere: token version raised, refresh tokens revoked. Audited (AUDT-03).", screens="A-82", task="AUTZ-07", status="building")
@@ -205,8 +205,8 @@ E("GET", "/api/v1/permissions", "All permissions", "user",
 E("GET", "/api/v1/roles", "List roles", "user", perm="user.manage (any branch)",
   res="the shop's roles, built-in first, each with its permissions and version", screens="A-82", task="AUTZ-02", status="building")
 E("POST", "/api/v1/roles", "Create a custom role", "user", perm="user.manage (every branch)",
-  req="name, permissions", res="201 · role, with ETag and Location", err="400 VAL-001 NAME_TAKEN · 403 AUTH-003 granting a permission the caller doesn't hold in every branch",
-  notes="Audited (AUDT-03).", screens="A-82", task="AUTZ-02", status="building")
+  req="name, permissions", res="201 · role, with ETag and Location", err="400 VAL-001 NAME_TAKEN · 403 AUTH-003 granting a permission the caller doesn't hold in every branch · 403 PLAN-001 custom roles start at Business (BIZ-06)",
+  notes="Audited (AUDT-03). Changing a custom role kept from a trial or a bigger plan stays allowed.", screens="A-82", task="AUTZ-02", status="building")
 E("PUT", "/api/v1/roles/{id}", "Change a custom role", "user", perm="user.manage (every branch)",
   req="name, permissions · If-Match", res="role, with ETag", err="409 AUTH-011 built-in roles can't be changed · 400 VAL-001 NAME_TAKEN · 403 AUTH-003 granting a permission the caller doesn't hold · 404 · 412 REQ-006",
   notes="Bumps the token version of everyone with this role (V9 trigger). Audited (AUDT-03).", screens="A-82", task="AUTZ-02", status="building")
@@ -224,7 +224,7 @@ E("POST", "/api/v1/registers/{id}/enrollment-codes", "Create a one-time enrollme
 E("POST", "/api/v1/devices/enroll", "Enroll a register with a code", "code",
   req="code, publicKey (EC P-256, base64 SubjectPublicKeyInfo), platform (WINDOWS, ANDROID), appVersion?",
   res="201 · deviceId, tenantId, registerId and code, branchId and code, nextReceiptSeq",
-  err="400 DEV-001 code invalid, used or expired · 400 VAL-001 publicKey · 429",
+  err="400 DEV-001 code invalid, used or expired · 400 VAL-001 publicKey · 403 PLAN-001 a Windows register on Lite (BIZ-06); the code still works for an Android one · 429",
   notes="Rate limited like login. The device's key pair is its credential: the private key never leaves the device, and it signs for device tokens (DEVC-04). The code is used up; a register's earlier device is retired. Audited.",
   screens="R-01", task="DEVC-03", status="building")
 E("POST", "/api/v1/devices/{id}/token", "Get a device access token", "device",
@@ -256,7 +256,7 @@ module("audit")
 E("GET", "/api/v1/audit", "Search the audit log", "user", perm="audit.view (every branch: the log is the whole shop's)",
   req="?entity, entityId, actorId, action, from, to (occurred, ISO-8601; from inclusive, to exclusive), limit, cursor, sort (-recordedAt newest first by default, recordedAt, occurredAt or -occurredAt; seq breaks ties)",
   res="a page of entries: seq, recordedAt, occurredAt, actorId, approverId, deviceId, action, entity, entityId, before/after (JSON), reason",
-  err="400 VAL-001 to before from", notes="Read-only. People are ids: the log never holds names. The hash chain is checked every night (AUDT-05).", screens="A-87", task="AUDT-04", status="building")
+  err="400 VAL-001 to before from · 403 PLAN-001 the viewer starts at Business; the log is recorded on every plan (BIZ-06)", notes="Read-only. People are ids: the log never holds names. The hash chain is checked every night (AUDT-05).", screens="A-87", task="AUDT-04", status="building")
 
 module("catalog")
 E("GET", "/api/v1/categories", "Category tree", "user", res="tree in display order", screens="A-22 A-21", task="CATL-01")
