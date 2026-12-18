@@ -251,6 +251,7 @@
 <tr><td><code>AUTH-014</code></td><td>403</td><td>The person has no role at this register's branch</td></tr>
 <tr><td><code>AUTH-015</code></td><td>403</td><td>The owner of a new shop hasn't confirmed their e-mail address yet: the right password at sign-in sends a new link (at most one a minute)</td></tr>
 <tr><td><code>TEN-001</code></td><td>403</td><td>Tenant suspended</td></tr>
+<tr><td><code>TEN-002</code></td><td>403</td><td>The shop's account is locked after the grace period: read-only until it is paid. Sign-in, register sync and device tokens still work; a register can't open a new shift (<a href="build-order.html#biz-07">BIZ-07</a>)</td></tr>
 <tr><td><code>PLAN-001</code></td><td>403</td><td>Not included in the shop's plan, or over a plan limit (<code>detail</code> says which; see <a href="plans.html#enforcement">Plans</a>)</td></tr>
 <tr><td><code>DEV-001</code></td><td>400</td><td>Enrollment code unknown, used or expired</td></tr>
 <tr><td><code>DEV-002</code></td><td>403</td><td>Device not enrolled or locked</td></tr>

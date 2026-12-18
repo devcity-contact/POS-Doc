@@ -98,7 +98,7 @@ module("tenancy")
 E("POST", "/api/v1/signup", "Create a new shop: tenant, owner and first branch", "public",
   req="businessName, ownerName, email, password, branchName, branchCode (optional, MAIN when left out)", res="201 · tenantId; a link to confirm the e-mail is sent, in the language of Accept-Language",
   err="400 VAL-001: EMAIL_TAKEN on email, or a password the policy refuses · 429 too many tries",
-  notes="One transaction: the shop (TRIAL, plan LITE), its reference data (roles, payment types, units, VAT rates), the branch and the owner, who holds Owner in every branch. The owner can't sign in until they confirm the e-mail (AUTH-015, which sends a new link). Rate limited like login. Audited.", screens="A-05", task="BIZ-01", status="building")
+  notes="One transaction: the shop (TRIAL, plan LITE, trial ending in 30 days: paid_until, BIZ-07), its reference data (roles, payment types, units, VAT rates), the branch and the owner, who holds Owner in every branch. The owner can't sign in until they confirm the e-mail (AUTH-015, which sends a new link). Rate limited like login. Audited.", screens="A-05", task="BIZ-01", status="building")
 E("POST", "/api/v1/signup/verify", "Confirm the owner's e-mail address", "public",
   req="token (from the e-mailed link, valid for 2 days)", res="204", err="400 AUTH-009 link unknown, used, replaced or expired · 429 too many tries",
   notes="Rate limited like login. Audited.", screens="A-05", task="BIZ-01", status="building")
@@ -124,8 +124,8 @@ E("PUT", "/api/v1/tenant/settings", "Change the receipt settings", "user", perm=
   err="400 VAL-001 · 403 AUTH-003 · 412 changed by someone else · 428 If-Match missing",
   notes="Text lines at most 42 characters, a line of 80 mm paper. Audited (receipt_settings.changed, before and after). Registers will get the change through the settings sync scope (SYNC tasks).", screens="A-84", task="BIZ-03", status="building")
 E("GET", "/api/v1/tenant/plan", "The shop's plan, limits and current usage", "user", perm="tenant.settings (every branch), user.manage or device.manage (any branch)",
-  res="plan (as paid for), effectivePlan (BUSINESS while on trial), status, paidUntil, modules (NONE, ADD_ON or INCLUDED), addOns, limits {branches, registers, users, products: allowed (absent = unlimited), used}, registersPerBranch, extraRegisters, features",
-  notes="The admin app uses it to show upgrade messages before a limit is hit. Products' usage comes with CATL-03.", screens="A-80", task="BIZ-06", status="building")
+  res="plan (as paid for), effectivePlan (BUSINESS while on trial), status, paidUntil, trialEndsOn (on trial), graceEndsOn (in grace: 14 days after paidUntil; BIZ-07), modules (NONE, ADD_ON or INCLUDED), addOns, limits {branches, registers, users, products: allowed (absent = unlimited), used}, registersPerBranch, extraRegisters, features",
+  notes="The admin app uses it to show upgrade messages before a limit is hit, and the grace banner (BIZ-07). Products' usage comes with CATL-03.", screens="A-80", task="BIZ-06", status="building")
 E("PUT", "/api/v1/tenant/modules/{key}", "Turn an industry module on or off", "user", perm="tenant.modules (every branch)",
   req="enabled: true or false", res="key, enabled", err="400 VAL-001 unknown key · 403 AUTH-003 · 403 PLAN-001 switching one on, on the Lite plan (BIZ-06)",
   notes="Keys: PHARMACY, GROCERY (their features come in Release 2), as GET /api/v1/tenant lists them in enabledModules. Saving the state it already has changes nothing. Audited (tenant.module_enabled, tenant.module_disabled). Not versioned: the request is the whole state.", screens="A-80", task="BIZ-05", status="building")
