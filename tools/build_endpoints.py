@@ -126,8 +126,9 @@ E("PUT", "/api/v1/tenant/settings", "Change the receipt settings", "user", perm=
 E("GET", "/api/v1/tenant/plan", "The shop's plan, limits and current usage", "user",
   res="plan, add-ons, limits (branches, registers, users, products) with current usage, trial or grace end date",
   notes="The admin app uses it to show upgrade messages before a limit is hit.", screens="A-80", task="BIZ-06")
-E("PUT", "/api/v1/tenant/modules/{key}", "Turn an industry module on or off", "user", perm="tenant.modules",
-  req="enabled: true or false", res="module state", notes="Keys: pharmacy, grocery (Release 2). Audited.", screens="A-80", task="BIZ-05")
+E("PUT", "/api/v1/tenant/modules/{key}", "Turn an industry module on or off", "user", perm="tenant.modules (every branch)",
+  req="enabled: true or false", res="key, enabled", err="400 VAL-001 unknown key · 403 AUTH-003",
+  notes="Keys: PHARMACY, GROCERY (their features come in Release 2), as GET /api/v1/tenant lists them in enabledModules. Saving the state it already has changes nothing. Audited (tenant.module_enabled, tenant.module_disabled). Not versioned: the request is the whole state. The plan check (PLAN-001: add-ons aren't sold on Lite) comes with BIZ-06.", screens="A-80", task="BIZ-05", status="building")
 E("GET", "/api/v1/onboarding", "Onboarding wizard progress", "user", perm="tenant.settings (every branch)",
   res="steps in order (BUSINESS, TAX, BRANCH, REGISTER, PRODUCTS, STAFF), each PENDING, DONE or SKIPPED with when; the next pending step; whether all are done or skipped",
   notes="The wizard opens at the next pending step, so the owner can stop and come back.", screens="A-05", task="BIZ-04", status="building")
