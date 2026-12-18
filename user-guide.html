@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User guide · RetailOS</title>
+<meta name="description" content="How to use RetailOS from its screens, as user stories with step-by-step instructions, and what happens behind each step, with diagrams: signing in to the back office, two-step sign-in and its setup, recovery codes, staying signed in, signing out, and finding your way around the admin web app.">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("retailos-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header id="topbar"></header>
+<div class="layout">
+<nav id="sidebar"></nav>
+<main class="content"><article>
+
+<h1>User guide</h1>
+<p class="lead">How to use RetailOS from its screens, and what happens behind each step. Each section starts with the user story it serves, then the steps on screen, then how the process works, with a diagram where it helps.</p>
+
+<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-in and its shell (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#web-06">WEB-06</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
+
+<h2 id="apps">Who uses which app</h2>
+<p>RetailOS has two apps. People who run the shop use the <strong>admin web app</strong> in a browser; cashiers sell on the <strong>register app</strong> on a shop PC or tablet.</p>
+<table>
+<thead><tr><th>Who</th><th>App</th><th>How they sign in</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Owner, manager, accountant, stock keeper, pharmacist</td><td>Admin web app</td><td>Work e-mail and password (A-01); owners and admins also a code from an authenticator app (A-02)</td><td><span class="badge b-mvp">Built</span></td></tr>
+<tr><td>Cashier (and anyone selling)</td><td>Register app</td><td>Their 4–6 digit PIN on an enrolled register (R-02)</td><td><span class="badge b-later">Coming</span> (register tasks)</td></tr>
+<tr><td>DevCity support</td><td>Support console</td><td>Separate DevCity accounts (P-01)</td><td><span class="badge b-later">Coming</span></td></tr>
+</tbody>
+</table>
+<figure class="diagram">
+<pre class="mermaid">
+flowchart LR
+  OWNER["Owner, manager,&lt;br/&gt;accountant"] --> BROWSER["Browser"]
+  BROWSER --> LOGIN["A-01 Sign in&lt;br/&gt;e-mail and password"]
+  LOGIN -->|"account has&lt;br/&gt;two-step sign-in"| CODE["A-02 Code from&lt;br/&gt;the authenticator app"]
+  LOGIN -->|"role needs it,&lt;br/&gt;not set up yet"| SETUP["A-02 Turn on&lt;br/&gt;two-step sign-in"]
+  SETUP --> LOGIN
+  LOGIN --> SHELL["Admin web app&lt;br/&gt;dashboard and menus"]
+  CODE --> SHELL
+  CASHIER["Cashier"] --> REG["Register app&lt;br/&gt;R-02 PIN sign-in"]
+  REG --> SELL["Checkout"]
+  classDef soon stroke-dasharray: 5 5
+  class CASHIER,REG,SELL soon
+</pre>
+<figcaption>Where each person starts. Dashed boxes are not built yet.</figcaption>
+</figure>
+
+<h2 id="sign-in">Signing in to the back office</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop owner or manager, I want to sign in to the back office with my work e-mail and password, so that I can see and manage my shop from any browser.</em></div>
+<h3 id="sign-in-steps">On screen (A-01)</h3>
+<ol class="steps">
+<li>Open the admin web app's address. If you aren't signed in, it shows <strong>Sign in to the back office</strong>. A link to any page inside the app brings you here first, and back to that page after signing in.</li>
+<li>Pick your language at the top right if you like: <strong>EN</strong>, <strong>සිං</strong> or <strong>தமி</strong>. The app remembers it on this device.</li>
+<li>Enter your <strong>Work e-mail</strong> and <strong>Password</strong>, then press <strong>Continue</strong> (or Enter).</li>
+<li>If your account has two-step sign-in, the next step asks for a code: see <a href="#two-step">Signing in with a code</a>. If your role needs two-step sign-in and it isn't on yet, the app takes you to set it up: see <a href="#two-step-setup">Turning on two-step sign-in</a>.</li>
+<li>Otherwise you're in: the dashboard opens, or the page you were heading for.</li>
+</ol>
+<h3 id="sign-in-errors">If it doesn't work</h3>
+<p>The message appears above the Continue button, with its error code and a <strong>Reference</strong> to quote to support (see <a href="#reference">When something goes wrong</a>). What you typed stays in the form.</p>
+<table>
+<thead><tr><th>You see</th><th>Why</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>Wrong e-mail or password <code>AUTH-002</code></td><td>The e-mail or the password doesn't match. The message is the same for both, so nobody can find out which e-mails have an account.</td><td>Check both and try again. "Forgot password" comes with <a href="build-order.html#adma-02">ADMA-02</a>.</td></tr>
+<tr><td>Too many requests <code>REQ-008</code></td><td>Too many failed tries: the account is paused for a few minutes.</td><td>Wait, then try again.</td></tr>
+<tr><td>Confirm your e-mail address <code>AUTH-015</code></td><td>A new shop's owner hasn't confirmed their e-mail yet. A new link has just been sent.</td><td>Open the link in the e-mail, then sign in again.</td></tr>
+<tr><td>Shop suspended <code>TEN-001</code></td><td>DevCity has suspended the shop.</td><td>Contact DevCity support.</td></tr>
+<tr><td>Can't reach the server</td><td>No internet, or the server is down.</td><td>Try again when you're online. Selling on the registers is not affected.</td></tr>
+</tbody>
+</table>
+<h3 id="sign-in-how">How it works</h3>
+<p>The app sends the e-mail and password to <code>POST /api/v1/auth/login</code> (<a href="endpoints.html">API endpoints</a>). The server checks the password against its hash, the account's lockout, two-step sign-in and the shop's state, then answers with a 10-minute <strong>access token</strong> and sets a 30-day <strong>refresh cookie</strong>. The app keeps the access token in memory only, never in the browser's storage, and sends it with every call. The refresh cookie is <code>HttpOnly</code>, so no script on the page can read it, and the browser sends it only to the sign-in addresses (<a href="security.html#tokens">Security › Tokens and sessions</a>).</p>
+<figure class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  actor U as Owner
+  participant A as Admin web app
+  participant S as API server
+  participant D as Database
+  U->>A: e-mail and password, Continue
+  A->>S: POST /api/v1/auth/login
+  S->>D: find the account, check password and lockout
+  alt two-step sign-in is on and no code was sent
+    S-->>A: 401 AUTH-004
+    A-->>U: shows the code step
+  else role needs two-step sign-in, not set up
+    S-->>A: token for setup only
+    A-->>U: opens Turn on two-step sign-in
+  else signed in
+    S->>D: read roles and branches, audit the sign-in
+    S-->>A: access token (10 min) + person and branches, sets the refresh cookie (30 days)
+    A-->>U: opens the dashboard, or the page they were heading for
+  end
+</pre>
+<figcaption>Signing in. The password is never stored by the app; it stays in the page's memory only while the code step may need it.</figcaption>
+</figure>
+
+<h2 id="two-step">Signing in with a code (two-step sign-in)</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop owner, I want a second step after my password, so that someone who learns my password still can't get into my shop.</em></div>
+<h3 id="two-step-steps">On screen (A-02)</h3>
+<ol class="steps">
+<li>After e-mail and password, the screen <strong>Two-step sign-in</strong> asks for the 6-digit code from your authenticator app (Google Authenticator, Microsoft Authenticator or similar).</li>
+<li>Open the app on your phone and type the code it shows now for RetailOS. Spaces don't matter: <code>123 456</code> works.</li>
+<li>Press <strong>Verify and sign in</strong>.</li>
+<li>If it says <em>the code doesn't match</em>, check that your phone's clock is right and enter the newest code. Each code works only once, and changes every 30 seconds.</li>
+<li><strong>Back</strong> returns to the e-mail and password, with your e-mail kept.</li>
+</ol>
+<h3 id="lost-phone">Lost your phone?</h3>
+<ol class="steps">
+<li>On the code step, press <strong>Lost your phone? Use a recovery code</strong>.</li>
+<li>Type one of the recovery codes you saved when you turned on two-step sign-in, and press <strong>Verify and sign in</strong>.</li>
+<li>Each recovery code works once. Cross it off your list. <strong>Use the app code instead</strong> goes back to the app's code.</li>
+</ol>
+<div class="callout warn"><span class="ct">No codes left?</span>There is no self-service reset of two-step sign-in yet. Ask DevCity support; resetting it from the support console comes with the support tasks.</div>
+<h3 id="two-step-how">How it works</h3>
+<p>The app sends the same sign-in again, now with the code (<code>totpCode</code>) or the recovery code (<code>recoveryCode</code>). The server checks the code against the account's secret, which it keeps encrypted, and refuses a code it has already accepted. A wrong code counts as a failed try, like a wrong password, so guessing codes runs into the same lockout.</p>
+<figure class="diagram">
+<pre class="mermaid">
+flowchart TD
+  START(["E-mail and password"]) --> PW{"Password right?"}
+  PW -- no --> ERR["AUTH-002&lt;br/&gt;counts as a failed try"]
+  PW -- yes --> HAS{"Two-step sign-in on?"}
+  HAS -- no --> NEED{"Does the role need it?&lt;br/&gt;owner, admin"}
+  NEED -- yes --> SETUP["Token for setup only:&lt;br/&gt;Turn on two-step sign-in"]
+  NEED -- no --> IN(["Signed in"])
+  HAS -- yes --> CODE{"Code sent?"}
+  CODE -- no --> ASK["AUTH-004:&lt;br/&gt;the app asks for the code"]
+  ASK --> CODE
+  CODE -- "app code or&lt;br/&gt;recovery code" --> OK{"Right and&lt;br/&gt;not used before?"}
+  OK -- no --> WRONG["The code doesn't match&lt;br/&gt;counts as a failed try"]
+  WRONG --> CODE
+  OK -- yes --> IN
+</pre>
+<figcaption>The decisions the server makes at sign-in (AUTN-07, AUTN-08).</figcaption>
+</figure>
+
+<h2 id="two-step-setup">Turning on two-step sign-in</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a new shop owner, I want the app to walk me through setting up two-step sign-in the first time, so that my shop is protected from the start without reading a manual.</em></div>
+<h3 id="setup-steps">On screen (A-02)</h3>
+<ol class="steps">
+<li>Sign in with your e-mail and password. Because your role needs two-step sign-in, the app opens <strong>Turn on two-step sign-in</strong>.</li>
+<li>On your phone, open an authenticator app and add an account by scanning the <strong>QR code</strong>. If the camera can't read it, choose to enter a key and type the key shown next to the code.</li>
+<li>Type the 6-digit code the app now shows into <strong>Code from the app</strong>, and press <strong>Verify</strong>.</li>
+<li><strong>Save your recovery codes.</strong> The app shows ten codes, once only. Press <strong>Download</strong> to save them as a text file, or write them down. Keep them somewhere safe, not on this computer's desktop.</li>
+<li>Tick <strong>I have saved these codes</strong>, then press <strong>Finish and sign in</strong>.</li>
+<li>Sign in again: your e-mail is filled in; enter your password, then a new code from the app. From now on every sign-in asks for a code.</li>
+</ol>
+<div class="callout"><span class="ct">If you reload or close the page during setup</span>Setup starts over: sign in again with your password. Nothing is turned on until a code from the app has been checked.</div>
+<h3 id="setup-how">How it works</h3>
+<p>Until two-step sign-in is on, sign-in gives this person a token that works for nothing but setting it up: every other request is refused with <code>AUTH-007</code>, and no refresh cookie is set. The setup page holds that token in its own memory only. The QR code is drawn in the page from the secret, so the secret never goes to an image service. Once a code from the app checks out, two-step sign-in is on, the recovery codes are created (the server keeps only their hashes), and the change is written to the audit log.</p>
+<figure class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  actor U as Owner
+  participant P as Phone app
+  participant A as Admin web app
+  participant S as API server
+  U->>A: e-mail and password
+  A->>S: POST /api/v1/auth/login
+  S-->>A: token for setup only (no cookie)
+  A->>S: POST /api/v1/auth/mfa/setup (setup token)
+  S-->>A: otpauth address and key (secret stored encrypted)
+  A-->>U: QR code and key
+  U->>P: scan the QR code
+  P-->>U: 6-digit code
+  U->>A: code, Verify
+  A->>S: POST /api/v1/auth/mfa/confirm (setup token)
+  S-->>A: ten recovery codes (only their hashes kept), audited
+  A-->>U: Save your recovery codes
+  U->>A: I have saved these codes, Finish
+  A-->>U: sign in again, e-mail filled in
+  Note over U,S: The next sign-in needs the password and a code
+</pre>
+<figcaption>Turning on two-step sign-in with the setup-only token.</figcaption>
+</figure>
+
+<h2 id="staying-signed-in">Staying signed in</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a manager who keeps the back office open all day, I want to stay signed in while I work and after a reload, so that I don't type my password and a code every few minutes.</em></div>
+<h3 id="staying-what">What you notice</h3>
+<ul>
+<li>Nothing, most of the time. The app keeps you signed in while you use it, also after reloading the page or opening it in a new tab.</li>
+<li>After 30 days without using the app on this browser, it asks you to sign in again.</li>
+<li>If the session ends by itself, for example because the owner turned off your account, the app shows sign-in with the note <em>You've been signed out. Sign in again to continue.</em></li>
+<li>If the internet drops, pages you open keep working for a few minutes; then they show <em>Can't reach the server</em> until you're online again. You stay signed in.</li>
+</ul>
+<h3 id="staying-how">How it works</h3>
+<p>The access token lasts 10 minutes. When the app is about to make a call in the token's last minute, it first trades the refresh cookie for a new token (<code>POST /api/v1/auth/refresh</code>). The server uses up the cookie and sets a new one each time. If an old cookie is ever sent again, the server takes it as a stolen copy and ends that whole sign-in, so the app makes sure two refreshes never send the same cookie: one at a time in a tab, and one at a time across the app's tabs. On a reload the app has no token in memory, so it refreshes first, then asks <code>GET /api/v1/me</code> who is signed in, and shows the shell.</p>
+<figure class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Starting: open or reload the app
+  Starting --> SignedIn: refresh cookie accepted, then GET /me
+  Starting --> SignedOut: no cookie, or it is refused
+  SignedOut --> SignedIn: sign in with A-01 and A-02
+  SignedIn --> SignedIn: last minute of the token, refresh
+  SignedIn --> SignedIn: offline, keep the token while it lasts
+  SignedIn --> SignedOut: refresh refused, signed-out note
+  SignedIn --> SignedOut: Sign out
+</pre>
+<figcaption>The admin app's session (apps/admin/src/auth).</figcaption>
+</figure>
+<figure class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  participant A as Admin web app
+  participant S as API server
+  Note over A: reload, no token in memory
+  A->>S: POST /api/v1/auth/refresh (cookie)
+  S-->>A: new access token, new cookie (old one used up)
+  A->>S: GET /api/v1/me (token)
+  S-->>A: name, e-mail, shop, branches
+  Note over A: shows the page, then 9 minutes later
+  A->>S: POST /api/v1/auth/refresh (the new cookie)
+  S-->>A: next token, next cookie
+</pre>
+<figcaption>A reload, then a silent refresh while working.</figcaption>
+</figure>
+
+<h2 id="sign-out">Signing out</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As an accountant using a shared office computer, I want to sign out when I leave, so that the next person can't use my account.</em></div>
+<ol class="steps">
+<li>Find your name at the bottom of the sidebar. On a phone, open the menu (☰) first.</li>
+<li>Press the <strong>Sign out</strong> button (the arrow pointing out) next to your name.</li>
+<li>The app shows sign-in. Pressing the browser's Back button doesn't bring the shop back.</li>
+</ol>
+<p><strong>How it works:</strong> the app calls <code>POST /api/v1/auth/logout</code>, which ends this sign-in's refresh cookie on the server and removes it from the browser, then forgets the token in memory. Your sign-ins on other browsers stay signed in; signing out everywhere comes with My account (<a href="build-order.html#adma-11">ADMA-11</a>).</p>
+
+<h2 id="shell">Finding your way around the admin web app</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As an owner with more than one branch, I want to switch between all branches and one branch, in my own language, on a laptop or on my phone, so that I can check the shop wherever I am.</em></div>
+<table>
+<thead><tr><th>To</th><th>Do this</th><th>Remembered</th></tr></thead>
+<tbody>
+<tr><td>Open a page</td><td>Pick it in the sidebar, grouped as Main, Inventory, Finance, Management and Setup. Pages not built yet say <em>Coming soon</em>.</td><td>—</td></tr>
+<tr><td>Look at one branch</td><td>Choose it in <strong>Branch</strong> in the top bar, or <strong>All branches</strong>. You see only the branches you work in.</td><td>In the page address (<code>?branch=KDY01</code>), so a link shows the same branch</td></tr>
+<tr><td>Change the language</td><td><strong>EN</strong>, <strong>සිං</strong> or <strong>தமி</strong> in the top bar, also on the sign-in page. Numbers and money stay in Western digits.</td><td>On this device</td></tr>
+<tr><td>Switch light or dark</td><td>The sun or moon button in the top bar.</td><td>On this device</td></tr>
+<tr><td>Make more room</td><td>Collapse the sidebar to icons with its collapse button. On a tablet it is icons only; on a phone it opens from the menu button (☰).</td><td>On this device</td></tr>
+</tbody>
+</table>
+
+<h2 id="reference">When something goes wrong</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop owner calling support about an error, I want to give them a reference from the screen, so that they can find exactly what happened without asking me to repeat it.</em></div>
+<p>Every error from the server shows its code, such as <code>AUTH-002</code>, and <strong>Reference: …</strong>, the request's id. Read or copy the reference to DevCity support. With it, support finds the request's log lines and its trace, and so what happened, without you sending screenshots or passwords (<a href="operations.html#tracing">Operations › Tracing</a>).</p>
+<figure class="diagram">
+<pre class="mermaid">
+flowchart LR
+  ERR["Error on screen&lt;br/&gt;code + Reference"] --> CALL["Owner tells support&lt;br/&gt;the reference"]
+  CALL --> LOGS["Support searches the logs&lt;br/&gt;requestId = reference"]
+  LOGS --> TRACE["...and the trace&lt;br/&gt;of the same request"]
+  TRACE --> FIX["Cause found"]
+</pre>
+<figcaption>From the reference on screen to the cause.</figcaption>
+</figure>
+
+<h2 id="try">Try it on your computer</h2>
+<p>For developers and testers, until the demo shops have passwords (<code>infra/seed/README.md</code>). A new shop's owner needs two-step sign-in, so this walks through every sign-in screen.</p>
+<ol class="steps">
+<li>Start the local stack, the backend and the admin app: <code>docker compose -f infra/docker-compose.yml up -d</code>, <code>./backend/gradlew -p backend bootRun</code>, <code>pnpm --filter admin dev</code> (<a href="dev-guide.html">Developer guide</a>).</li>
+<li>Create a shop with <code>POST http://localhost:8080/api/v1/signup</code> (business name, your name, an e-mail, a password of at least 10 characters, a branch name). The sign-up screen comes with <a href="build-order.html#adma-03">ADMA-03</a>.</li>
+<li>Open Mailpit at <code>http://localhost:8025</code>, copy the token from the confirmation e-mail, and send it to <code>POST /api/v1/signup/verify</code>.</li>
+<li>Open <code>http://localhost:5173</code>, sign in with that e-mail and password, and follow <a href="#two-step-setup">Turning on two-step sign-in</a> with an authenticator app on your phone.</li>
+</ol>
+
+<h2 id="next">What comes next</h2>
+<p>These screens add their sections to this guide when they are built (<a href="build-order.html">Build order</a>):</p>
+<table>
+<thead><tr><th>Task</th><th>Screens</th><th>What you'll be able to do</th></tr></thead>
+<tbody>
+<tr><td><a href="build-order.html#adma-02">ADMA-02</a></td><td>A-03</td><td>Reset a forgotten password; accept an invitation and choose a password</td></tr>
+<tr><td><a href="build-order.html#adma-03">ADMA-03</a></td><td>A-05</td><td>Set up a new shop step by step: business, VAT, first branch, first register, products</td></tr>
+<tr><td><a href="build-order.html#adma-04">ADMA-04</a></td><td>—</td><td>See only the menus your role allows, and a friendly page when something isn't for you</td></tr>
+<tr><td><a href="build-order.html#adma-11">ADMA-11</a></td><td>A-90</td><td>My account: change your password, see your sessions and sign out of the others</td></tr>
+<tr><td>Register tasks</td><td>R-01, R-02</td><td>Enroll a register with a code from the back office; cashiers sign in with their PIN</td></tr>
+</tbody>
+</table>
+
+</article></main>
+<aside id="toc"></aside>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

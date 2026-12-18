@@ -18,6 +18,7 @@
       ["build-order.html", "Build order"]
     ]},
     { group: "User interface", items: [
+      ["user-guide.html", "User guide"],
       ["ui-screens.html", "Screens & navigation"],
       ["ui-design.html", "UI design & wireframes"],
       ["stitch-prompts.html", "Google Stitch prompts"],
