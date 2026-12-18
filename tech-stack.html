@@ -137,6 +137,7 @@ flowchart TB
 <tr><td><strong>date-fns</strong> + <strong>@date-fns/tz</strong></td><td>4.x</td><td>Dates and business date in <code>Asia/Colombo</code></td><td>Tree-shakeable and time-zone aware.</td></tr>
 <tr><td><strong>uuid</strong></td><td>11.x</td><td>UUIDv7 creation on the register (<span class="inv">INV-05</span>)</td><td>Standard and well tested.</td></tr>
 <tr><td><strong>openapi-typescript</strong> + <strong>openapi-fetch</strong></td><td>7.x / 0.x</td><td>Typed API client generated from the backend's OpenAPI document</td><td>No hand-written request types, so front-end and back-end can't drift.</td></tr>
+<tr><td><strong>uqr</strong></td><td>0.1.x</td><td>The QR code for setting up two-step sign-in (A-02), in the admin web</td><td>Small, no dependencies, MIT; draws an SVG in the browser, so the secret never leaves the page (<a href="build-order.html#adma-01">ADMA-01</a>).</td></tr>
 <tr><td><strong>Inter</strong> (<code>@fontsource-variable/inter</code>)</td><td>5.x</td><td>Latin UI text</td><td>The prototype's font, bundled so it works offline; the browser loads only the subsets a page needs. Open font licence.</td></tr>
 <tr><td><strong>Noto Sans Sinhala / Tamil</strong> fonts (<code>@fontsource-variable/noto-sans-sinhala</code>, <code>-tamil</code> in the apps)</td><td>latest</td><td>UI and raster receipts</td><td>Open font licence, and good rendering of complex scripts (<a href="adr.html#adr-013">ADR-013</a>).</td></tr>
 </tbody>
