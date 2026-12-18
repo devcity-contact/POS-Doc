@@ -47,6 +47,20 @@ flowchart LR
 <li>Retention: 14 days hot, 90 days archived (compressed) for audit-related logs. The audit log itself lives in the database.</li>
 </ul>
 
+<h3 id="errors">Error reporting</h3>
+<p>The backend and the admin app send unexpected errors to Sentry, or to a self-hosted GlitchTip, which accepts the same SDKs (<a href="build-order.html#obs-01">OBS-01</a>). Registers join with their own tasks.</p>
+<ul>
+<li><strong>Off unless configured.</strong> The backend sends nothing without <code>SENTRY_DSN</code>; <code>SENTRY_ENVIRONMENT</code> names the environment (staging, production). The admin app sends nothing unless its build sets <code>VITE_SENTRY_DSN</code> (with <code>VITE_SENTRY_ENVIRONMENT</code> and <code>VITE_RELEASE</code>). Reports name the release: the backend image's version and commit.</li>
+<li><strong>Only unexpected errors.</strong> Backend: an exception no handler took (a 500), and every <code>ERROR</code> log line, such as a scheduled job failing for a shop; <code>INFO</code> lines become breadcrumbs. A refusal the caller caused is dropped: any 4xx, a failed sign-in or permission check. Admin: errors no error boundary caught. No tracing (that is OpenTelemetry, OBS-02), no session replay, no feedback widget.</li>
+<li><strong>No personal data.</strong> Before anything is sent (<code>platform.logging.ErrorReports</code>, <code>apps/admin/src/errorReporting.ts</code>):
+<ul>
+<li>Text is masked like log lines: e-mails, phone numbers, tokens and PINs. A database error's row values, such as <code>Key (email)=(…)</code>, are hidden.</li>
+<li>The request keeps only its method and path: no query string, headers, cookies or body.</li>
+<li>People are ids: the user is the signed-in id only, never an e-mail, name or IP. The shop, branch, device, app version and request id are tags, so a report leads to the logs (<code>requestId</code>).</li>
+<li>In the admin app, console output is never sent, and URLs lose their query strings.</li>
+</ul></li>
+</ul>
+
 <h2 id="metrics">Key metrics and alerts</h2>
 <table>
 <thead><tr><th>Metric</th><th>Why</th><th>Alert when</th><th>Severity</th></tr></thead>
