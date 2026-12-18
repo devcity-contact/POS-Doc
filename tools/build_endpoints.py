@@ -110,9 +110,9 @@ E("PUT", "/api/v1/tenant", "Update the business profile", "user", perm="tenant.s
   err="400 VAL-001 · 403 AUTH-003 · 412 changed by someone else · 428 If-Match missing",
   notes="Audited (tenant.changed, before and after). Status, plan and time zone aren't changed here.", screens="A-80", task="BIZ-02", status="building")
 E("POST", "/api/v1/tenant/logo", "Upload the business logo", "user", perm="tenant.settings (every branch)",
-  req="multipart, field file: PNG or JPEG, at most 500 KB and 4000 × 4000 pixels", res="logoUrl, contentType, sizeBytes",
+  req="multipart, field file: PNG or JPEG, at most 500 KB and 2000 × 2000 pixels", res="logoUrl, contentType, sizeBytes",
   err="400 VAL-001: IMAGE_TYPE or TOO_BIG on file · 403 AUTH-003 · 413 REQ-004 over 1 MB",
-  notes="The type comes from the file's first bytes, never its name. No SVG: it can carry scripts, and receipt printers need a bitmap. Kept in the database (tenant_logo), replacing the old one. Audited.", screens="A-80 A-84", task="BIZ-03", status="building")
+  notes="The type comes from the file's first bytes, never its name. The image is then decoded and re-encoded in the same format, so only its pixels are kept: no metadata, nothing hidden after the image. No SVG: it can carry scripts, and receipt printers need a bitmap. Kept in the database (tenant_logo), replacing the old one. Audited.", screens="A-80 A-84", task="BIZ-03", status="building")
 E("GET", "/api/v1/tenant/logo", "The business logo", "user",
   res="the image, with its Content-Type, ETag and X-Content-Type-Options: nosniff", err="404 REQ-001 no logo",
   notes="Anyone signed in to the shop, so the admin app and registers can show and print it.", screens="A-80 A-84", task="BIZ-03", status="building")
