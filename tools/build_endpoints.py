@@ -103,10 +103,12 @@ E("POST", "/api/v1/signup/verify", "Confirm the owner's e-mail address", "public
   req="token (from the e-mailed link, valid for 2 days)", res="204", err="400 AUTH-009 link unknown, used, replaced or expired · 429 too many tries",
   notes="Rate limited like login. Audited.", screens="A-05", task="BIZ-01", status="building")
 E("GET", "/api/v1/tenant", "Business profile", "user",
-  res="name, address, phone, VAT number, logo URL, enabled modules · ETag", screens="A-80", task="BIZ-02")
-E("PUT", "/api/v1/tenant", "Update the business profile", "user", perm="tenant.settings",
-  req="name, address, phone, vatNumber · If-Match", res="profile + new ETag", err="412 changed by someone else",
-  notes="Audited.", screens="A-80", task="BIZ-02")
+  res="name, address, phone, VAT number, time zone, status, plan, enabled modules · ETag (the logo URL comes with BIZ-03)",
+  notes="Anyone signed in to the shop, a register too: receipts print the name, address and VAT number.", screens="A-80", task="BIZ-02", status="building")
+E("PUT", "/api/v1/tenant", "Update the business profile", "user", perm="tenant.settings (every branch)",
+  req="name, address, phone, vatNumber (nine digits, a dash, four digits, e.g. 114128890-7000; empty for a shop not registered for VAT) · If-Match", res="profile + new ETag",
+  err="400 VAL-001 · 403 AUTH-003 · 412 changed by someone else · 428 If-Match missing",
+  notes="Audited (tenant.changed, before and after). Status, plan and time zone aren't changed here.", screens="A-80", task="BIZ-02", status="building")
 E("POST", "/api/v1/tenant/logo", "Upload the business logo", "user", perm="tenant.settings",
   req="multipart: PNG, JPG or SVG, at most 500 KB", res="logo URL", err="400 wrong type or too large", screens="A-80 A-84", task="BIZ-03")
 E("GET", "/api/v1/tenant/settings", "Shop settings: receipts, languages, defaults", "user",
