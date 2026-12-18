@@ -51,7 +51,7 @@ flowchart LR
 <p>The backend and the admin app send unexpected errors to Sentry, or to a self-hosted GlitchTip, which accepts the same SDKs (<a href="build-order.html#obs-01">OBS-01</a>). Registers join with their own tasks.</p>
 <ul>
 <li><strong>Off unless configured.</strong> The backend sends nothing without <code>SENTRY_DSN</code>; <code>SENTRY_ENVIRONMENT</code> names the environment (staging, production). The admin app sends nothing unless its build sets <code>VITE_SENTRY_DSN</code> (with <code>VITE_SENTRY_ENVIRONMENT</code> and <code>VITE_RELEASE</code>). Reports name the release: the backend image's version and commit.</li>
-<li><strong>Only unexpected errors.</strong> Backend: an exception no handler took (a 500), and every <code>ERROR</code> log line, such as a scheduled job failing for a shop; <code>INFO</code> lines become breadcrumbs. A refusal the caller caused is dropped: any 4xx, a failed sign-in or permission check. Admin: errors no error boundary caught. No tracing (that is OpenTelemetry, OBS-02), no session replay, no feedback widget.</li>
+<li><strong>Only unexpected errors.</strong> Backend: an exception no handler took (a 500), and every <code>ERROR</code> log line, such as a scheduled job failing for a shop; <code>INFO</code> lines become breadcrumbs. A refusal the caller caused is dropped: any 4xx, a failed sign-in or permission check. Admin: errors no error boundary caught. No tracing (that is OpenTelemetry: <a href="#tracing">Tracing</a>), no session replay, no feedback widget.</li>
 <li><strong>No personal data.</strong> Before anything is sent (<code>platform.logging.ErrorReports</code>, <code>apps/admin/src/errorReporting.ts</code>):
 <ul>
 <li>Text is masked like log lines: e-mails, phone numbers, tokens and PINs. A database error's row values, such as <code>Key (email)=(…)</code>, are hidden.</li>
@@ -59,6 +59,17 @@ flowchart LR
 <li>People are ids: the user is the signed-in id only, never an e-mail, name or IP. The shop, branch, device, app version and request id are tags, so a report leads to the logs (<code>requestId</code>).</li>
 <li>In the admin app, console output is never sent, and URLs lose their query strings.</li>
 </ul></li>
+</ul>
+
+<h3 id="tracing">Tracing</h3>
+<p>The backend traces requests and scheduled jobs with OpenTelemetry, through Spring Boot's own modules (Micrometer Tracing), and sends the spans over OTLP to any backend that takes it: Grafana Tempo, Grafana Cloud, or a collector (<a href="build-order.html#obs-02">OBS-02</a>).</p>
+<ul>
+<li><strong>What is a span.</strong> Every request, continuing the caller's <code>traceparent</code> (W3C only; B3 headers and <code>baggage</code> are ignored), so a register's sale is one trace from the register to the server. Every scheduled job run, and inside it one span per shop (<code>retailos.job.tenant</code>, with the job and the shop), so a trace shows which shop failed. Spring Security's own spans are off: the request's span shows a refusal by its status. Database calls and listeners are not spans yet.</li>
+<li><strong>Logs and traces match.</strong> A request's <code>traceId</code> and <code>spanId</code> in its log lines are its server span's, so a trace leads to its log lines and back. A span carries the request's ids as attributes: <code>requestId</code>, and once known <code>tenantId</code>, <code>branchId</code>, <code>deviceId</code>, <code>appVersion</code>, so the request id from a support ticket finds the trace.</li>
+<li><strong>Unexpected errors</strong> (a 500) mark the span as failed, with the exception. A refusal the caller caused (4xx) is a normal span with its status.</li>
+<li><strong>No personal data.</strong> Before a span leaves the server (<code>platform.tracing.PrivateSpans</code>), every text on it is masked like a log line, a path one segment at a time (<code>/customers/***567</code>), and a database error's row values are hidden; so is the error's message and stack trace. A span has the request's method, route and path, never its query string, headers or body.</li>
+<li><strong>Off unless configured.</strong> Spans leave the server only when <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> is set (OTLP over HTTP), with <code>OTEL_EXPORTER_OTLP_HEADERS</code> for the backend's key. <code>OTEL_TRACES_SAMPLER_ARG</code> is the share of traces kept, every trace by default; a caller's sampled <code>traceparent</code> is always kept. Spans name the service (<code>retailos</code>), its release and its environment. Logs are never sent over OTLP: they are collected from stdout, already masked.</li>
+<li><strong>The request id the user sees.</strong> Every error body carries <code>requestId</code> (<a href="api.html#errors">API › Errors</a>), and every error message the apps show for a server error shows it as "Reference: …" (the admin app's forms, from <code>@retailos/ui</code>; toasts read it with <code>errorReference()</code>). Support asks for it, and it finds the request's log lines and its trace.</li>
 </ul>
 
 <h2 id="metrics">Key metrics and alerts</h2>

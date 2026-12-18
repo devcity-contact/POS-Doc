@@ -185,7 +185,7 @@ flowchart LR
 <thead><tr><th>#</th><th>Filter</th><th>Who</th><th>What it does</th><th>Stops the request with</th></tr></thead>
 <tbody>
 <tr><td>1</td><td>Caddy reverse proxy</td><td>Proxy</td><td>Ends HTTPS, adds HSTS, limits body size and requests per IP. Outside the app.</td><td>413, 429</td></tr>
-<tr><td>2</td><td><code>RequestIdFilter</code></td><td>Ours</td><td>Takes <code>X-Request-Id</code> or creates one, continues the trace from <code>traceparent</code>, puts both in the log fields, returns the id in the response.</td><td>—</td></tr>
+<tr><td>2</td><td><code>RequestIdFilter</code></td><td>Ours</td><td>Takes <code>X-Request-Id</code> or creates one, takes the trace and span from the server span Spring's observation filter started just before it (which continues <code>traceparent</code>, <a href="operations.html#tracing">OBS-02</a>), puts them in the log fields and on the span, returns the id in the response.</td><td>—</td></tr>
 <tr><td>3</td><td><code>GzipRequestFilter</code></td><td>Ours</td><td>Unzips gzipped request bodies, only on <code>/sync/v1/push</code>.</td><td>400</td></tr>
 <tr><td>4</td><td><code>HeaderWriterFilter</code></td><td>Spring</td><td>Adds security headers to every response: HSTS, <code>nosniff</code>, frame-deny.</td><td>—</td></tr>
 <tr><td>5</td><td><code>CorsFilter</code></td><td>Spring</td><td>Only the admin web origin may call <code>/api/v1</code> from a browser.</td><td>403</td></tr>
@@ -290,6 +290,7 @@ SecurityFilterChain apiChain(HttpSecurity http, RateLimitFilter rateLimit,
 <li>so does a number after the word PIN or OTP.</li>
 </ul>
 Masking is a safety net: code still must not log these at all (<a href="operations.html#logging">logging rules</a>).</li>
+<li><strong>Error reports and traces (OBS-01, OBS-02):</strong> masked the same way before they leave the server, and a database error's row values (<code>Key (email)=(…)</code>) are hidden too: <code>platform.logging.ErrorReports</code> and <code>platform.tracing.PrivateSpans</code>. They carry people as ids only, and requests without query strings, headers or bodies (<a href="operations.html#errors">error reporting</a>, <a href="operations.html#tracing">tracing</a>).</li>
 <li><strong>Secrets:</strong> never in git. Injected as environment variables from the host's secret store (Docker secrets, cloud secret manager, or <code>sops</code>-encrypted files for a VPS). Rotated every 90 days or immediately after a staff change. CI uses short-lived OIDC credentials where the provider supports them.</li>
 </ul>
 

@@ -218,7 +218,7 @@ flowchart TB
 <table>
 <thead><tr><th>Technology</th><th>Role</th><th>Cost-efficient option</th></tr></thead>
 <tbody>
-<tr><td><strong>OpenTelemetry</strong> (Java agent or Spring Boot starter, collector)</td><td>Traces, metrics and logs in a vendor-neutral format</td><td>Free. Lets you switch backends without code changes.</td></tr>
+<tr><td><strong>OpenTelemetry</strong> (Spring Boot's OpenTelemetry modules with Micrometer Tracing, OTLP over the JDK's HTTP client; a collector)</td><td>Traces, metrics and logs in a vendor-neutral format. Traces since <a href="build-order.html#obs-02">OBS-02</a>; metrics with MON-01</td><td>Free. Lets you switch backends without code changes.</td></tr>
 <tr><td><strong>Micrometer</strong></td><td>Application and business metrics (sync lag, outbox backlog, exceptions)</td><td>Built into Spring Boot</td></tr>
 <tr><td><strong>Grafana</strong> + <strong>Prometheus/Mimir</strong>, <strong>Loki</strong>, <strong>Tempo</strong></td><td>Dashboards, metrics, logs, traces</td><td>Grafana Cloud free tier at Stage 1, or self-host on the same VM</td></tr>
 <tr><td><strong>Sentry SDKs</strong> (<code>sentry-java</code>, <code>@sentry/electron</code>, <code>@sentry/capacitor</code>, <code>@sentry/react</code>)</td><td>Crash and error reporting from the backend, admin and every register</td><td>Sentry free tier, or self-hosted GlitchTip (accepts Sentry SDKs)</td></tr>
