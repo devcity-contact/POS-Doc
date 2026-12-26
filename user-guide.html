@@ -17,7 +17,7 @@
 <h1>User guide</h1>
 <p class="lead">How to use RetailOS from its screens, and what happens behind each step. Each section starts with the user story it serves, then the steps on screen, then how the process works, with a diagram where it helps.</p>
 
-<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#web-06">WEB-06</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
+<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
 
 <h2 id="apps">Who uses which app</h2>
 <p>RetailOS has two apps. People who run the shop use the <strong>admin web app</strong> in a browser; cashiers sell on the <strong>register app</strong> on a shop PC or tablet.</p>
@@ -382,6 +382,29 @@ sequenceDiagram
 </tbody>
 </table>
 
+<h2 id="your-role">What you see depends on your role</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a manager, I want to see only the pages I can use, so that the menu is short and I never open a page only to be refused.</em></div>
+<ul>
+<li>The sidebar shows the pages your role is for, and your role under your name, e.g. <em>Manager</em>. A group with nothing for you is hidden. An owner sees everything; an accountant sees sales, returns, customers, stock, reports, tax and the audit log; a cashier sees only the dashboard, since cashiers work on the register. The full list is in <a href="ui-screens.html#menu-access">Screens › Who sees which menu item</a>.</li>
+<li>Some pages are about the whole shop, such as Business, Receipts and the Audit log: they need the permission in every branch, not just yours.</li>
+<li>Open a page your role doesn't include, from a typed or shared link, and it says <strong>This page isn't for you</strong>, names the permission it needs, and offers <strong>Back to the dashboard</strong>. If you need it, ask the shop's owner for a role that has it.</li>
+<li>When the owner changes your roles, reload the page to see the new menu.</li>
+</ul>
+<p><strong>How it works:</strong> right after sign-in, and after a reload, the app asks <code>GET /api/v1/me</code> for your roles and every permission you hold, each for every branch or for some (<a href="security.html#rbac">permission matrix</a>). It hides what you can't use; the server still checks every request, so hiding is for your sake, never the protection.</p>
+<figure class="diagram">
+<pre class="mermaid">
+flowchart LR
+  ME["GET /api/v1/me&lt;br/&gt;roles and permissions"] --> MENU{"Menu item:&lt;br/&gt;a permission it needs?"}
+  MENU -- "held" --> SHOW["Shown"]
+  MENU -- "not held" --> HIDE["Hidden"]
+  LINK["A typed or shared link"] --> PAGE{"The page checks again"}
+  PAGE -- "held" --> OPEN["The page opens"]
+  PAGE -- "not held" --> NOT["This page isn't for you"]
+  OPEN --> API["Each request:&lt;br/&gt;the server checks again"]
+</pre>
+<figcaption>The menu, the page and the server each check; only the server's check protects.</figcaption>
+</figure>
+
 <h2 id="reference">When something goes wrong</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop owner calling support about an error, I want to give them a reference from the screen, so that they can find exactly what happened without asking me to repeat it.</em></div>
 <p>Every error from the server shows its code, such as <code>AUTH-002</code>, and <strong>Reference: …</strong>, the request's id. Read or copy the reference to DevCity support. With it, support finds the request's log lines and its trace, and so what happened, without you sending screenshots or passwords (<a href="operations.html#tracing">Operations › Tracing</a>).</p>
@@ -410,7 +433,6 @@ flowchart LR
 <table>
 <thead><tr><th>Task</th><th>Screens</th><th>What you'll be able to do</th></tr></thead>
 <tbody>
-<tr><td><a href="build-order.html#adma-04">ADMA-04</a></td><td>—</td><td>See only the menus your role allows, and a friendly page when something isn't for you</td></tr>
 <tr><td><a href="build-order.html#adma-11">ADMA-11</a></td><td>A-90</td><td>My account: change your password, see your sessions and sign out of the others</td></tr>
 <tr><td>Register tasks</td><td>R-01, R-02</td><td>Enroll a register with a code from the back office; cashiers sign in with their PIN</td></tr>
 </tbody>

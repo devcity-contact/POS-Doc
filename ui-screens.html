@@ -218,6 +218,34 @@ flowchart LR
 <figcaption>The left sidebar covers these 10 sections in the prototype's five groups (<a href="build-order.html#web-06">WEB-06</a>): <b>Main</b> (Dashboard, Sales, Returns, Customers), <b>Inventory</b> (Products, Stock, Receiving, Expiry), <b>Finance</b> (Cash &amp; shifts, Exceptions, Reports, Tax), <b>Management</b> (Suppliers, Pricing, Staff) and <b>Setup</b> (Business, Branches, Receipts, Audit log). Pages inside a section, such as categories under Products or price lists under Pricing, open from that page. The list is <code>apps/admin/src/shell/nav.ts</code>; an entry shows dimmed until its screen is built. Menu items the user has no permission for are hidden, and the server checks again (<a href="security.html#rbac">RBAC</a>). The top bar holds the page title, the branch switcher (all branches or one, kept in the URL as <code>?branch=</code>), EN | සිං | தமி and the light/dark switch; on a phone the sidebar, branch and language move into a menu drawer.</figcaption>
 </figure>
 
+<h3 id="menu-access">Who sees which menu item</h3>
+<p>The sidebar shows each person only what their role is for (<a href="build-order.html#adma-04">ADMA-04</a>): an item shows when they hold one of its permissions, in any branch unless the row says every branch. The admin app reads them from <code>GET /api/v1/me</code> (<code>apps/admin/src/shell/nav.ts</code>). A page checks again when it opens (<code>requirePermission</code>) and shows <em>This page isn't for you</em> for a typed or shared link. Hiding is for the person's sake: the server checks every request (<a href="security.html#rbac">permission matrix</a>). A group with no item left is hidden too, so a cashier sees only the dashboard: cashiers work on the register.</p>
+<table>
+<thead><tr><th>Menu item</th><th>Needs any of</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Dashboard</td><td>—</td><td>everyone signed in</td></tr>
+<tr><td>Sales</td><td><code>report.view</code></td><td>in any branch</td></tr>
+<tr><td>Returns</td><td><code>report.view</code> or <code>refund.create.above_limit</code></td><td>in any branch</td></tr>
+<tr><td>Customers</td><td><code>customer.edit</code> or <code>customer.credit.manage</code></td><td>in any branch</td></tr>
+<tr><td>Products</td><td><code>catalog.edit</code> or <code>price.edit</code></td><td>in any branch</td></tr>
+<tr><td>Stock</td><td><code>stock.adjust</code>, <code>stock.receive</code> or <code>report.view</code></td><td>in any branch</td></tr>
+<tr><td>Receiving</td><td><code>stock.receive</code></td><td>in any branch</td></tr>
+<tr><td>Expiry</td><td><code>stock.adjust</code> or <code>batch.block</code></td><td>in any branch</td></tr>
+<tr><td>Cash &amp; shifts</td><td><code>shift.review_variance</code></td><td>in any branch</td></tr>
+<tr><td>Exceptions</td><td><code>exception.resolve</code></td><td>in any branch</td></tr>
+<tr><td>Reports</td><td><code>report.view</code></td><td>in any branch</td></tr>
+<tr><td>Tax</td><td><code>tax.documents.view</code></td><td>in any branch</td></tr>
+<tr><td>Suppliers</td><td><code>stock.receive</code></td><td>in any branch</td></tr>
+<tr><td>Pricing</td><td><code>price.edit</code></td><td>in any branch</td></tr>
+<tr><td>Staff</td><td><code>user.manage</code></td><td>in any branch</td></tr>
+<tr><td>Business</td><td><code>tenant.settings</code></td><td>in every branch</td></tr>
+<tr><td>Branches</td><td><code>tenant.settings</code> or <code>device.manage</code></td><td>in any branch</td></tr>
+<tr><td>Receipts</td><td><code>tenant.settings</code></td><td>in every branch</td></tr>
+<tr><td>Audit log</td><td><code>audit.view</code></td><td>in every branch</td></tr>
+<tr><td>Set-up wizard (A-05)</td><td><code>tenant.settings</code></td><td>in every branch</td></tr>
+</tbody>
+</table>
+
 <h3 id="admin-inventory">Admin screen inventory</h3>
 <table>
 <thead><tr><th>ID</th><th>Screen</th><th>Purpose / key elements</th><th>Main roles</th><th>Release</th></tr></thead>
