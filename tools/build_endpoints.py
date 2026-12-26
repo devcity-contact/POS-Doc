@@ -179,9 +179,9 @@ E("POST", "/api/v1/auth/mfa/confirm", "Finish setting up two-step sign-in", "use
 E("GET", "/api/v1/.well-known/jwks.json", "Public keys that verify access tokens", "public",
   res="the current and the previous signing key", task="AUTN-03", status="building")
 E("GET", "/api/v1/me", "The signed-in user", "user",
-  res="id, fullName, email, tenantId, branches (id, code, name) · ADMA-04 adds language, roles, permissions",
+  res="id, fullName, email, tenantId, branches (id, code, name), roles (id, name, branchId or none for every branch), permissions (each held one: allBranches, or the branchIds) · the language comes with ADMA-11",
   err="401 AUTH-001 · a register's own token and a token that only sets up two-step sign-in are refused",
-  notes="Any signed-in person, for themselves: no permission. The admin app calls it after a silent refresh, which returns only a token (ADMA-01); ADMA-04 uses the permissions to show only the menus the user may use.", screens="A-01 A-90", task="ADMA-01", status="building")
+  notes="Any signed-in person, for themselves: no permission. The admin app calls it after sign-in and after a silent refresh, which returns only a token (ADMA-01), and shows only the menus and pages the permissions allow (ADMA-04). The server still checks every request.", screens="A-01 A-90", task="ADMA-04", status="building")
 E("PUT", "/api/v1/me/password", "Change my password", "user",
   req="currentPassword, newPassword", res="204 · other sessions signed out", err="400 wrong current password · VAL-001", screens="A-90", task="ADMA-11")
 E("GET", "/api/v1/me/sessions", "My signed-in sessions", "user", res="device, browser, last used", screens="A-90", task="ADMA-11")
