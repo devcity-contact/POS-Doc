@@ -17,7 +17,7 @@
 <h1>User guide</h1>
 <p class="lead">How to use RetailOS from its screens, and what happens behind each step. Each section starts with the user story it serves, then the steps on screen, then how the process works, with a diagram where it helps.</p>
 
-<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
+<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the first settings page, the business profile (<a href="build-order.html#adma-05">ADMA-05</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
 
 <h2 id="apps">Who uses which app</h2>
 <p>RetailOS has two apps. People who run the shop use the <strong>admin web app</strong> in a browser; cashiers sell on the <strong>register app</strong> on a shop PC or tablet.</p>
@@ -404,6 +404,23 @@ flowchart LR
 </pre>
 <figcaption>The menu, the page and the server each check; only the server's check protects.</figcaption>
 </figure>
+
+<h2 id="business-profile">Your business profile</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop owner, I want to keep the shop's name, address, VAT number and logo right in one place, and see what my plan allows, so that receipts and tax invoices are correct and I know before I run out of room.</em></div>
+<h3 id="business-steps">On screen (A-80)</h3>
+<p>Open <strong>Business</strong> under Setup in the menu. It is for someone who may change the shop's settings in every branch, such as the owner.</p>
+<table>
+<thead><tr><th>Card</th><th>What you do</th></tr></thead>
+<tbody>
+<tr><td>Company</td><td>Change the business name, address, phone and VAT registration number (nine digits, a dash, four digits; empty if not registered). <strong>Save</strong> and <strong>Discard</strong> work once something has changed. Receipts and tax invoices print these.</td></tr>
+<tr><td>Plan</td><td>See your plan, its state (a free trial and when it ends, paid until, or a payment overdue and when the shop locks), and for branches, registers, staff and products what is used of what it allows. At a limit it says so: DevCity changes the plan.</td></tr>
+<tr><td>Logo</td><td><strong>Upload a logo</strong>: a PNG or JPG up to 500 KB. Receipts print it in black and white.</td></tr>
+<tr><td>Industry modules</td><td>Turn on Pharmacy or Supermarket and grocery. Only the owner can (permission <code>tenant.modules</code>); the Lite plan has none (<code>PLAN-001</code>). Their screens open in Release 2.</td></tr>
+<tr><td>Region</td><td>The currency (Sri Lankan rupee) and time zone (Asia/Colombo), which don't change.</td></tr>
+</tbody>
+</table>
+<p>If someone else saved the profile since you opened the page, saving says it changed meanwhile (<code>REQ-006</code>): reload the page and make your change again. The prototype's legal and trading names, company number, accounts e-mail, register languages and financial year are not in the app yet.</p>
+<p><strong>How it works:</strong> the page reads <code>GET /api/v1/tenant</code> and <code>GET /api/v1/tenant/plan</code>, saves with <code>PUT /api/v1/tenant</code> and the version it read (<code>If-Match</code>), uploads to <code>POST /api/v1/tenant/logo</code>, and switches modules with <code>PUT /api/v1/tenant/modules/{key}</code>. Each change is audited. The logo needs your sign-in to fetch, so the page fetches it itself and shows it from memory.</p>
 
 <h2 id="reference">When something goes wrong</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop owner calling support about an error, I want to give them a reference from the screen, so that they can find exactly what happened without asking me to repeat it.</em></div>
