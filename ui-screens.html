@@ -239,7 +239,7 @@ flowchart LR
 <tr><td>Pricing</td><td><code>price.edit</code></td><td>in any branch</td></tr>
 <tr><td>Staff</td><td><code>user.manage</code></td><td>in any branch</td></tr>
 <tr><td>Business</td><td><code>tenant.settings</code></td><td>in every branch</td></tr>
-<tr><td>Branches</td><td><code>tenant.settings</code> or <code>device.manage</code></td><td>in any branch</td></tr>
+<tr><td>Branches</td><td><code>tenant.settings</code> in every branch, or <code>device.manage</code></td><td>in any branch</td></tr>
 <tr><td>Receipts</td><td><code>tenant.settings</code></td><td>in every branch</td></tr>
 <tr><td>Audit log</td><td><code>audit.view</code></td><td>in every branch</td></tr>
 <tr><td>Set-up wizard (A-05)</td><td><code>tenant.settings</code></td><td>in every branch</td></tr>
@@ -405,6 +405,7 @@ flowchart LR
 ├─ onboarding.tsx                         A-05 set-up wizard (src/onboarding)
 ├─ _app/index.tsx                         A-10 Dashboard
 ├─ _app/settings/business.tsx             A-80 Business profile
+├─ _app/settings/branches.tsx             A-81 Branches & registers
 ├─ _app/catalog/products/index.tsx        A-20
 ├─ _app/catalog/products/$id.tsx          A-21
 ├─ _app/catalog/import.tsx                A-23

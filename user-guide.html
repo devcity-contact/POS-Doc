@@ -17,7 +17,7 @@
 <h1>User guide</h1>
 <p class="lead">How to use RetailOS from its screens, and what happens behind each step. Each section starts with the user story it serves, then the steps on screen, then how the process works, with a diagram where it helps.</p>
 
-<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the first settings page, the business profile (<a href="build-order.html#adma-05">ADMA-05</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
+<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) and branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
 
 <h2 id="apps">Who uses which app</h2>
 <p>RetailOS has two apps. People who run the shop use the <strong>admin web app</strong> in a browser; cashiers sell on the <strong>register app</strong> on a shop PC or tablet.</p>
@@ -421,6 +421,41 @@ flowchart LR
 </table>
 <p>If someone else saved the profile since you opened the page, saving says it changed meanwhile (<code>REQ-006</code>): reload the page and make your change again. The prototype's legal and trading names, company number, accounts e-mail, register languages and financial year are not in the app yet.</p>
 <p><strong>How it works:</strong> the page reads <code>GET /api/v1/tenant</code> and <code>GET /api/v1/tenant/plan</code>, saves with <code>PUT /api/v1/tenant</code> and the version it read (<code>If-Match</code>), uploads to <code>POST /api/v1/tenant/logo</code>, and switches modules with <code>PUT /api/v1/tenant/modules/{key}</code>. Each change is audited. The logo needs your sign-in to fetch, so the page fetches it itself and shows it from memory.</p>
+
+<h2 id="branches-registers">Branches and registers</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop owner opening a new branch or a new till, I want to add it in the back office and get a one-time code to type on the new register, so that it starts selling with the right branch and receipt numbers without anyone handling passwords or keys.</em></div>
+<h3 id="branches-steps">On screen (A-81)</h3>
+<p>Open <strong>Branches</strong> under Setup in the menu. It is for someone who may change the shop's settings in every branch, such as the owner, or who manages devices in a branch, such as a branch manager, who sees only their own branches.</p>
+<table>
+<thead><tr><th>Part</th><th>What you do</th></tr></thead>
+<tbody>
+<tr><td>Branches</td><td>The list of branches with how many registers each has, and the plan's room: e.g. <em>2 of 5 branches · up to 3 registers per branch</em>. Choose one to see it. <strong>Add a branch</strong> asks for its code (2 to 12 capitals and digits, e.g. <code>NEG01</code>), name, address and phone. At the plan's limit the server refuses it (<code>PLAN-001</code>): DevCity changes the plan.</td></tr>
+<tr><td>Branch details</td><td>Change the name, address and phone, then <strong>Save branch</strong>, or <strong>Discard</strong>. The code never changes: it is part of every receipt number (<code>CMB01-R01-000155</code>). Only someone with <code>tenant.settings</code> in every branch can change it; others see it read-only.</td></tr>
+<tr><td>Registers</td><td><strong>Add a register</strong> with its code (e.g. <code>R02</code>, unique in the branch) and an optional name such as <em>Front counter</em>; the page then shows its enrollment code. <strong>Rename</strong> changes the name. <strong>Turn off</strong> retires a register that is no longer used (it asks first); its code stays taken and its receipts stay. <strong>Turn on</strong> brings it back, within the plan's registers. These need <code>device.manage</code> in that branch.</td></tr>
+<tr><td>Enrollment code</td><td><strong>Enrollment code</strong> on an active register shows a one-time code such as <code>K7QM-3XZP-9WTB</code> and its QR code, valid for 15 minutes. Type it, or scan it, on the new register (R-01). A new code cancels the register's earlier unused ones. The code is shown once: the server keeps only its hash.</td></tr>
+</tbody>
+</table>
+<figure class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  actor Owner
+  participant Admin as Admin app (A-81)
+  participant API as Server
+  participant Reg as New register (R-01)
+  Owner->>Admin: Add a register R02
+  Admin->>API: POST /branches/{id}/registers
+  API-->>Admin: register (audited)
+  Admin->>API: POST /registers/{id}/enrollment-codes
+  API-->>Admin: one-time code, 15 minutes
+  Admin-->>Owner: code and QR
+  Owner->>Reg: types or scans the code
+  Reg->>API: POST /devices/enroll (code, public key)
+  API-->>Reg: branch, register, next receipt number
+</pre>
+<figcaption>Setting up a new register: the code is the only thing carried from the back office to the till.</figcaption>
+</figure>
+<p>A register's device, whether it is online and when it was last seen, and locking a lost one, are on the Devices page (<a href="build-order.html#adma-08">ADMA-08</a>). The prototype's branch manager and <em>E-mail code</em> are not in the app yet.</p>
+<p><strong>How it works:</strong> the page reads <code>GET /api/v1/branches</code>, <code>GET /api/v1/branches/{id}/registers</code> and <code>GET /api/v1/tenant/plan</code>. It adds with <code>POST /api/v1/branches</code> and <code>POST /api/v1/branches/{id}/registers</code>, saves with <code>PUT /api/v1/branches/{id}</code> and <code>PUT /api/v1/registers/{id}</code> and the version it read (<code>If-Match</code>; if someone else saved first it says so, <code>REQ-006</code>), and makes codes with <code>POST /api/v1/registers/{id}/enrollment-codes</code>. Each change is audited; the audit never holds the code.</p>
 
 <h2 id="reference">When something goes wrong</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop owner calling support about an error, I want to give them a reference from the screen, so that they can find exactly what happened without asking me to repeat it.</em></div>

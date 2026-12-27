@@ -221,7 +221,7 @@ E("PUT", "/api/v1/role-limits/{roleId}", "Change a role's limits", "user", perm=
 module("devices")
 E("POST", "/api/v1/registers/{id}/enrollment-codes", "Create a one-time enrollment code", "user", perm="device.manage (the register's branch)",
   res="201 · registerId, code (12 characters, e.g. K7QM-3XZP-9WTB), expiresAt (15 minutes); not cached", err="404 unknown or deactivated register",
-  notes="Shown once in the admin app; only its hash is kept. A new code expires the register's unused ones. Audited, without the code.", screens="A-83", task="DEVC-02", status="building")
+  notes="Shown once in the admin app; only its hash is kept. A new code expires the register's unused ones. Audited, without the code.", screens="A-81 A-83", task="DEVC-02", status="building")
 E("POST", "/api/v1/devices/enroll", "Enroll a register with a code", "code",
   req="code, publicKey (EC P-256, base64 SubjectPublicKeyInfo), platform (WINDOWS, ANDROID), appVersion?",
   res="201 · deviceId, tenantId, registerId and code, branchId and code, nextReceiptSeq",
