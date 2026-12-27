@@ -17,7 +17,7 @@
 <h1>User guide</h1>
 <p class="lead">How to use RetailOS from its screens, and what happens behind each step. Each section starts with the user story it serves, then the steps on screen, then how the process works, with a diagram where it helps.</p>
 
-<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>), and staff and roles (<a href="build-order.html#adma-07">ADMA-07</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
+<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>), devices (<a href="build-order.html#adma-08">ADMA-08</a>), and staff and roles (<a href="build-order.html#adma-07">ADMA-07</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
 
 <h2 id="apps">Who uses which app</h2>
 <p>RetailOS has two apps. People who run the shop use the <strong>admin web app</strong> in a browser; cashiers sell on the <strong>register app</strong> on a shop PC or tablet.</p>
@@ -454,8 +454,37 @@ sequenceDiagram
 </pre>
 <figcaption>Setting up a new register: the code is the only thing carried from the back office to the till.</figcaption>
 </figure>
-<p>A register's device, whether it is online and when it was last seen, and locking a lost one, are on the Devices page (<a href="build-order.html#adma-08">ADMA-08</a>). The prototype's branch manager and <em>E-mail code</em> are not in the app yet.</p>
+<p>A register's device, whether it is online and when it was last seen, and locking a lost one, are on the <a href="#devices">Devices</a> page (<strong>Devices</strong> on this page). The prototype's branch manager and <em>E-mail code</em> are not in the app yet.</p>
 <p><strong>How it works:</strong> the page reads <code>GET /api/v1/branches</code>, <code>GET /api/v1/branches/{id}/registers</code> and <code>GET /api/v1/tenant/plan</code>. It adds with <code>POST /api/v1/branches</code> and <code>POST /api/v1/branches/{id}/registers</code>, saves with <code>PUT /api/v1/branches/{id}</code> and <code>PUT /api/v1/registers/{id}</code> and the version it read (<code>If-Match</code>; if someone else saved first it says so, <code>REQ-006</code>), and makes codes with <code>POST /api/v1/registers/{id}/enrollment-codes</code>. Each change is audited; the audit never holds the code.</p>
+
+<h2 id="devices">Devices</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop owner or branch manager, I want to see at a glance which registers need help, and lock a lost or stolen one at once, so that a problem is found before the branch calls, and a missing tablet can't be used to sell or read our data.</em></div>
+<h3 id="devices-steps">On screen (A-83)</h3>
+<p>Open <strong>Branches</strong> under Setup, then <strong>Devices</strong>. It is for someone who manages devices (<code>device.manage</code>), who sees the devices of the branches they manage. A register shows here once a device is enrolled on it (<a href="#branches-registers">Branches and registers</a>).</p>
+<table>
+<thead><tr><th>Part</th><th>What you do</th></tr></thead>
+<tbody>
+<tr><td>Registers</td><td>Every enrolled register: its branch and code, Windows or Android, app version, when it was last in touch, the sales waiting on it to be sent, and its state. Show <strong>All</strong>, <strong>Needs help</strong>, <strong>Offline</strong> or <strong>Old version</strong>. The list refreshes every minute. <em>Online</em> means in touch within the last 5 minutes.</td></tr>
+<tr><td>Needs help</td><td>A register needs help when it is locked, offline for over a day, offline with sales still waiting, has items it stopped retrying (support looks), runs an app older than the server supports, or its clock is more than 5 minutes off.</td></tr>
+<tr><td>A register</td><td>Its checks: connection, sales waiting, blocked items, app version, clock and printer; free disk space; the last sales sent and data received; when it was enrolled; and its recent contacts.</td></tr>
+<tr><td>Lock</td><td>Type a reason, such as <em>tablet stolen</em>, and lock it. It stops at once: its sign-ins are refused from their next request, and it stops selling at its next contact. Sales already made on it are never lost.</td></tr>
+<tr><td>Unlock</td><td>Type a reason and unlock it: it works again from its next contact. A retired device (one replaced by another) can't be unlocked: enroll the register again instead.</td></tr>
+</tbody>
+</table>
+<figure class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Active: enrolled with a code (R-01)
+  Active --> Locked: Lock, with a reason
+  Locked --> Active: Unlock, with a reason
+  Active --> Retired: replaced by a new device
+  Locked --> Retired: replaced by a new device
+  Retired --> [*]
+</pre>
+<figcaption>A device's states. Locking takes effect at once; each change is audited with its reason.</figcaption>
+</figure>
+<p>The prototype's <em>Ping</em>, <em>Request logs</em>, <em>Update to</em> and battery level are not in the app yet: registers update themselves when they are online and idle.</p>
+<p><strong>How it works:</strong> registers send a heartbeat every few minutes (<code>POST /sync/v1/heartbeat</code>): sales waiting, blocked items, printer, free disk, last sync and their clock. The page reads <code>GET /api/v1/devices</code> and, for the chosen one, <code>GET /api/v1/devices/{id}</code> with its last heartbeats; it locks with <code>POST /api/v1/devices/{id}/lock</code> and unlocks with <code>POST /api/v1/devices/{id}/unlock</code>, each with the reason, which the audit log keeps (<code>device.locked</code>, <code>device.unlocked</code>).</p>
 
 <h2 id="staff-roles">Staff and roles</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop owner or branch manager, I want to add my staff, give each the role they need in the right branch, and set or reset a cashier's PIN, so that everyone can do their job and nobody can do more than their job.</em></div>
