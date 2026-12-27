@@ -17,7 +17,7 @@
 <h1>User guide</h1>
 <p class="lead">How to use RetailOS from its screens, and what happens behind each step. Each section starts with the user story it serves, then the steps on screen, then how the process works, with a diagram where it helps.</p>
 
-<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) and branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
+<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>), and staff and roles (<a href="build-order.html#adma-07">ADMA-07</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
 
 <h2 id="apps">Who uses which app</h2>
 <p>RetailOS has two apps. People who run the shop use the <strong>admin web app</strong> in a browser; cashiers sell on the <strong>register app</strong> on a shop PC or tablet.</p>
@@ -456,6 +456,38 @@ sequenceDiagram
 </figure>
 <p>A register's device, whether it is online and when it was last seen, and locking a lost one, are on the Devices page (<a href="build-order.html#adma-08">ADMA-08</a>). The prototype's branch manager and <em>E-mail code</em> are not in the app yet.</p>
 <p><strong>How it works:</strong> the page reads <code>GET /api/v1/branches</code>, <code>GET /api/v1/branches/{id}/registers</code> and <code>GET /api/v1/tenant/plan</code>. It adds with <code>POST /api/v1/branches</code> and <code>POST /api/v1/branches/{id}/registers</code>, saves with <code>PUT /api/v1/branches/{id}</code> and <code>PUT /api/v1/registers/{id}</code> and the version it read (<code>If-Match</code>; if someone else saved first it says so, <code>REQ-006</code>), and makes codes with <code>POST /api/v1/registers/{id}/enrollment-codes</code>. Each change is audited; the audit never holds the code.</p>
+
+<h2 id="staff-roles">Staff and roles</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop owner or branch manager, I want to add my staff, give each the role they need in the right branch, and set or reset a cashier's PIN, so that everyone can do their job and nobody can do more than their job.</em></div>
+<h3 id="staff-steps">On screen (A-82)</h3>
+<p>Open <strong>Staff</strong> under Management in the menu. It is for someone who may manage users (<code>user.manage</code>): the owner for the whole shop, a branch manager for their own branch, who sees only the people working there.</p>
+<table>
+<thead><tr><th>Part</th><th>What you do</th></tr></thead>
+<tbody>
+<tr><td>Users</td><td>Everyone with their roles, where each applies (a branch code, or <em>All branches</em>) and their state: <em>Invited</em>, <em>Active</em> or <em>Deactivated</em>. Search by name or e-mail, and show one state only. Choose a person to see and change them.</td></tr>
+<tr><td>Add staff</td><td>Full name, e-mail, language and a first role with its branch. With an e-mail they are <em>Invited</em> and get a link to choose a password for the admin app. Without one they are a register-only person, <em>Active</em> at once, and the page asks for their PIN next.</td></tr>
+<tr><td>A person</td><td>Change the name, and add or remove roles, each for one branch or every branch; then <strong>Save</strong>. A role you may not give, or a branch you don't manage, isn't offered: you give only roles whose permissions you hold there, and only someone who manages users in every branch gives a role for every branch. Roles in branches you don't manage show, locked.</td></tr>
+<tr><td>Set PIN</td><td>Type a new PIN of 4 to 6 digits for signing in on the register. Easy ones such as <code>1111</code> or <code>1234</code> are refused. Registers get it with their next sync. Tell the person in person: the PIN isn't shown again.</td></tr>
+<tr><td>Deactivate</td><td>Stops the person at once: they are signed out everywhere and can't sign in again (it asks first). Their sales, shifts and audit entries stay. The shop always keeps one person who manages users in every branch (<code>AUTH-012</code>). You can't deactivate yourself.</td></tr>
+<tr><td>Roles &amp; permissions</td><td>The permission matrix: every role, built-in first, against every permission, grouped by area. Built-in roles (Owner, Manager, Cashier and the others) are fixed. <strong>New role</strong> makes a custom role, starting from an existing one's permissions; <strong>Edit</strong> changes a custom role's name and permissions. Custom roles start at the Business plan (<code>PLAN-001</code>), and need <code>user.manage</code> in every branch.</td></tr>
+</tbody>
+</table>
+<figure class="diagram">
+<pre class="mermaid">
+flowchart TD
+  ADD["Add staff&lt;br/&gt;name, role, branch"] --> EM{"E-mail given?"}
+  EM -- yes --> INV["Invited&lt;br/&gt;link by e-mail (A-03)"]
+  INV --> PW["Chooses a password&lt;br/&gt;Active: admin app"]
+  EM -- no --> ACT["Active at once&lt;br/&gt;register only"]
+  ACT --> PIN["Set PIN&lt;br/&gt;4 to 6 digits"]
+  PW --> PIN2["Set PIN too&lt;br/&gt;if they also sell"]
+  PIN --> REG["Register gets it&lt;br/&gt;with its next sync"]
+  PIN2 --> REG
+</pre>
+<figcaption>From adding someone to their first sign-in, in the back office or on a register.</figcaption>
+</figure>
+<p>A change of roles takes effect at once: the person's old sign-ins stop working and they sign in again with the new roles. The prototype's last sign-in, <em>Sign out everywhere</em>, turning a deactivated account back on, deleting a custom role and the mobile number with a PIN by SMS are not in the app yet. Discount and refund limits per role are on the Discounts page (A-32).</p>
+<p><strong>How it works:</strong> the page reads <code>GET /api/v1/users</code> a page at a time, <code>GET /api/v1/roles</code> and <code>GET /api/v1/permissions</code> (described in your language). It adds with <code>POST /api/v1/users</code>, saves a person with <code>PUT /api/v1/users/{id}</code> and the version it read (<code>If-Match</code>), sets a PIN with <code>PUT /api/v1/users/{id}/pin</code>, deactivates with <code>POST /api/v1/users/{id}/deactivate</code>, and makes and changes roles with <code>POST /api/v1/roles</code> and <code>PUT /api/v1/roles/{id}</code>. The server checks every rule again and audits each change; the audit never holds the PIN.</p>
 
 <h2 id="reference">When something goes wrong</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop owner calling support about an error, I want to give them a reference from the screen, so that they can find exactly what happened without asking me to repeat it.</em></div>
