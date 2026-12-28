@@ -17,7 +17,7 @@
 <h1>User guide</h1>
 <p class="lead">How to use RetailOS from its screens, and what happens behind each step. Each section starts with the user story it serves, then the steps on screen, then how the process works, with a diagram where it helps.</p>
 
-<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>), devices (<a href="build-order.html#adma-08">ADMA-08</a>), receipts (<a href="build-order.html#adma-09">ADMA-09</a>), the audit log (<a href="build-order.html#adma-10">ADMA-10</a>), and staff and roles (<a href="build-order.html#adma-07">ADMA-07</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
+<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>), devices (<a href="build-order.html#adma-08">ADMA-08</a>), receipts (<a href="build-order.html#adma-09">ADMA-09</a>), the audit log (<a href="build-order.html#adma-10">ADMA-10</a>), staff and roles (<a href="build-order.html#adma-07">ADMA-07</a>), and your own profile (<a href="build-order.html#adma-11">ADMA-11</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
 
 <h2 id="apps">Who uses which app</h2>
 <p>RetailOS has two apps. People who run the shop use the <strong>admin web app</strong> in a browser; cashiers sell on the <strong>register app</strong> on a shop PC or tablet.</p>
@@ -549,6 +549,37 @@ flowchart TD
 <p>A change of roles takes effect at once: the person's old sign-ins stop working and they sign in again with the new roles. The prototype's last sign-in, <em>Sign out everywhere</em>, turning a deactivated account back on, deleting a custom role and the mobile number with a PIN by SMS are not in the app yet. Discount and refund limits per role are on the Discounts page (A-32).</p>
 <p><strong>How it works:</strong> the page reads <code>GET /api/v1/users</code> a page at a time, <code>GET /api/v1/roles</code> and <code>GET /api/v1/permissions</code> (described in your language). It adds with <code>POST /api/v1/users</code>, saves a person with <code>PUT /api/v1/users/{id}</code> and the version it read (<code>If-Match</code>), sets a PIN with <code>PUT /api/v1/users/{id}/pin</code>, deactivates with <code>POST /api/v1/users/{id}/deactivate</code>, and makes and changes roles with <code>POST /api/v1/roles</code> and <code>PUT /api/v1/roles/{id}</code>. The server checks every rule again and audits each change; the audit never holds the PIN.</p>
 
+<h2 id="my-profile">Your profile</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As anyone who uses the back office, I want to keep my own sign-in safe: change my password, turn on two-step sign-in, see where I am signed in and sign out a browser I no longer use, and use the app in my language wherever I sign in.</em></div>
+<h3 id="profile-steps">On screen (A-90)</h3>
+<p>Choose your name at the bottom of the menu. Everyone signed in has this page: it is always your own account.</p>
+<table>
+<thead><tr><th>Part</th><th>What you do</th></tr></thead>
+<tbody>
+<tr><td>You</td><td>Your name, e-mail and roles, and <strong>Sign out</strong>.</td></tr>
+<tr><td>Language</td><td>English, සිංහල or தமிழ். The choice is kept with your account, so the app opens in it on any browser after you sign in. The switch in the top bar keeps it too.</td></tr>
+<tr><td>Password</td><td>Type your current password, then the new one twice (at least 10 characters, not a common one). Saving signs you out on every other browser at once; you stay signed in here. A wrong current password counts as a failed sign-in (<code>AUTH-016</code>): after too many, the account waits, as at sign-in.</td></tr>
+<tr><td>Two-step sign-in</td><td>Whether it is on. If it is off, <strong>Set up</strong> shows a QR code for an authenticator app, asks for one of its codes, then shows ten recovery codes once: save them. When a role of yours needs it, such as the owner's, it is always on.</td></tr>
+<tr><td>Where you're signed in</td><td>Each browser you are signed in on, such as <em>Edge on Windows</em>, when you signed in and when it was last used; this one is marked. <strong>Sign out</strong> ends another one: it is signed out within 10 minutes, at its next refresh. <strong>Sign out everywhere else</strong> ends them all but this one.</td></tr>
+</tbody>
+</table>
+<figure class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  actor You
+  participant App as Admin app (A-90)
+  participant API as Server
+  You->>App: current and new password
+  App->>API: PUT /me/password
+  API-->>App: 204: other sign-ins ended, token version raised
+  App->>API: POST /auth/refresh (this browser's cookie)
+  API-->>App: a new access token: you go on here
+</pre>
+<figcaption>Changing your password keeps this browser signed in and ends every other.</figcaption>
+</figure>
+<p>The prototype's theme choice is the switch in the top bar; changing your own register PIN and your recent activity are not on this page yet: a manager sets PINs on <a href="#staff-roles">Staff</a>.</p>
+<p><strong>How it works:</strong> the page reads <code>GET /api/v1/me</code> and <code>GET /api/v1/me/sessions</code>. It saves with <code>PUT /api/v1/me/language</code> and <code>PUT /api/v1/me/password</code>, ends a sign-in with <code>DELETE /api/v1/me/sessions/{id}</code>, and sets up two-step sign-in with <code>POST /api/v1/auth/mfa/setup</code> and <code>/confirm</code>. A sign-in is a refresh-token family; your access token says which is this one (<code>sid</code>, <a href="security.html#tokens">Security › Tokens</a>).</p>
+
 <h2 id="reference">When something goes wrong</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop owner calling support about an error, I want to give them a reference from the screen, so that they can find exactly what happened without asking me to repeat it.</em></div>
 <p>Every error from the server shows its code, such as <code>AUTH-002</code>, and <strong>Reference: …</strong>, the request's id. Read or copy the reference to DevCity support. With it, support finds the request's log lines and its trace, and so what happened, without you sending screenshots or passwords (<a href="operations.html#tracing">Operations › Tracing</a>).</p>
@@ -577,7 +608,6 @@ flowchart LR
 <table>
 <thead><tr><th>Task</th><th>Screens</th><th>What you'll be able to do</th></tr></thead>
 <tbody>
-<tr><td><a href="build-order.html#adma-11">ADMA-11</a></td><td>A-90</td><td>My account: change your password, see your sessions and sign out of the others</td></tr>
 <tr><td>Register tasks</td><td>R-01, R-02</td><td>Enroll a register with a code from the back office; cashiers sign in with their PIN</td></tr>
 </tbody>
 </table>
