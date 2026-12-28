@@ -17,7 +17,7 @@
 <h1>User guide</h1>
 <p class="lead">How to use RetailOS from its screens, and what happens behind each step. Each section starts with the user story it serves, then the steps on screen, then how the process works, with a diagram where it helps.</p>
 
-<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>), devices (<a href="build-order.html#adma-08">ADMA-08</a>), and staff and roles (<a href="build-order.html#adma-07">ADMA-07</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
+<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>), devices (<a href="build-order.html#adma-08">ADMA-08</a>), receipts (<a href="build-order.html#adma-09">ADMA-09</a>), and staff and roles (<a href="build-order.html#adma-07">ADMA-07</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
 
 <h2 id="apps">Who uses which app</h2>
 <p>RetailOS has two apps. People who run the shop use the <strong>admin web app</strong> in a browser; cashiers sell on the <strong>register app</strong> on a shop PC or tablet.</p>
@@ -485,6 +485,22 @@ stateDiagram-v2
 </figure>
 <p>The prototype's <em>Ping</em>, <em>Request logs</em>, <em>Update to</em> and battery level are not in the app yet: registers update themselves when they are online and idle.</p>
 <p><strong>How it works:</strong> registers send a heartbeat every few minutes (<code>POST /sync/v1/heartbeat</code>): sales waiting, blocked items, printer, free disk, last sync and their clock. The page reads <code>GET /api/v1/devices</code> and, for the chosen one, <code>GET /api/v1/devices/{id}</code> with its last heartbeats; it locks with <code>POST /api/v1/devices/{id}/lock</code> and unlocks with <code>POST /api/v1/devices/{id}/unlock</code>, each with the reason, which the audit log keeps (<code>device.locked</code>, <code>device.unlocked</code>).</p>
+
+<h2 id="receipts">Receipts</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop owner, I want to choose what my receipts say and show, and see the result before I save, so that every register prints the same clear, correct receipt without anyone setting up each printer.</em></div>
+<h3 id="receipts-steps">On screen (A-84)</h3>
+<p>Open <strong>Receipts</strong> under Setup in the menu. It is for someone who may change the shop's settings in every branch, such as the owner. The preview beside the form changes as you type.</p>
+<table>
+<thead><tr><th>Part</th><th>What you do</th></tr></thead>
+<tbody>
+<tr><td>Header and footer</td><td>Line 1 (usually the business name), line 2 (the address), phone, return policy and the thank-you message. Each line holds 42 characters, a line of 80 mm paper; on 58 mm paper 32 fit and the rest is cut, which the counter says. Empty header lines print the business name and the branch's address.</td></tr>
+<tr><td>What to print</td><td>The logo (from <a href="#business-profile">Business</a>), the cashier's name, the VAT breakdown, a barcode of the receipt number for fast returns, and a QR code for an e-receipt.</td></tr>
+<tr><td>Language and paper</td><td>English, or English with Sinhala, Tamil, or both, for product names; 80 or 58 mm receipt paper; and whether tax invoices print on A4 or on the receipt printer.</td></tr>
+<tr><td>Save</td><td><strong>Save</strong> and <strong>Discard</strong> work once something has changed. Registers get the new template with their next sync.</td></tr>
+</tbody>
+</table>
+<p>The prototype's payment types and the tax invoice preview are not in the app yet (<a href="build-order.html#paym-01">PAYM-01</a>, the tax invoice tasks).</p>
+<p><strong>How it works:</strong> the page reads <code>GET /api/v1/tenant/settings</code> (defaults at version 0 until the first save) and saves every setting with <code>PUT /api/v1/tenant/settings</code> and the version it read (<code>If-Match</code>; if someone else saved first it says so, <code>REQ-006</code>). The change is audited with what it was before and after. The preview is drawn in the browser from the form; the register prints from the same settings.</p>
 
 <h2 id="staff-roles">Staff and roles</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop owner or branch manager, I want to add my staff, give each the role they need in the right branch, and set or reset a cashier's PIN, so that everyone can do their job and nobody can do more than their job.</em></div>
