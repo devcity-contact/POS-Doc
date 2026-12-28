@@ -17,7 +17,7 @@
 <h1>User guide</h1>
 <p class="lead">How to use RetailOS from its screens, and what happens behind each step. Each section starts with the user story it serves, then the steps on screen, then how the process works, with a diagram where it helps.</p>
 
-<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>), devices (<a href="build-order.html#adma-08">ADMA-08</a>), receipts (<a href="build-order.html#adma-09">ADMA-09</a>), and staff and roles (<a href="build-order.html#adma-07">ADMA-07</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
+<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>), devices (<a href="build-order.html#adma-08">ADMA-08</a>), receipts (<a href="build-order.html#adma-09">ADMA-09</a>), the audit log (<a href="build-order.html#adma-10">ADMA-10</a>), and staff and roles (<a href="build-order.html#adma-07">ADMA-07</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
 
 <h2 id="apps">Who uses which app</h2>
 <p>RetailOS has two apps. People who run the shop use the <strong>admin web app</strong> in a browser; cashiers sell on the <strong>register app</strong> on a shop PC or tablet.</p>
@@ -501,6 +501,21 @@ stateDiagram-v2
 </table>
 <p>The prototype's payment types and the tax invoice preview are not in the app yet (<a href="build-order.html#paym-01">PAYM-01</a>, the tax invoice tasks).</p>
 <p><strong>How it works:</strong> the page reads <code>GET /api/v1/tenant/settings</code> (defaults at version 0 until the first save) and saves every setting with <code>PUT /api/v1/tenant/settings</code> and the version it read (<code>If-Match</code>; if someone else saved first it says so, <code>REQ-006</code>). The change is audited with what it was before and after. The preview is drawn in the browser from the form; the register prints from the same settings.</p>
+
+<h2 id="audit-log">The audit log</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop owner or the accountant, I want to see who changed what and when, with what it was before and after, so that I can answer "who did this?" without guessing, and trust that nobody has hidden a change.</em></div>
+<h3 id="audit-steps">On screen (A-87)</h3>
+<p>Open <strong>Audit log</strong> under Setup in the menu. It is for someone who may see the audit log of the whole shop (<code>audit.view</code> in every branch), such as the owner or the accountant. The viewer starts at the Business plan (<code>PLAN-001</code>); the log is recorded on every plan.</p>
+<table>
+<thead><tr><th>Part</th><th>What you do</th></tr></thead>
+<tbody>
+<tr><td>Filters</td><td>A period (today, 7 days, 30 days or everything), an area (business, branches, registers, devices, people, roles) and a person. Newest first, 50 at a time, with <strong>Show more</strong>.</td></tr>
+<tr><td>An entry</td><td>When it happened, who did it (a person, a register, or the system), what they did in plain words, such as <em>Branch changed</em> or <em>Device locked</em>, and the reason when there is one. Open it to see each value before and after, who approved it, the device, when the server recorded it and its number in the chain.</td></tr>
+<tr><td>Names</td><td>The log keeps ids, never names. The page shows names it may read: people for someone who manages staff, registers for someone who manages devices, and you as <em>You</em>; others show a short id.</td></tr>
+</tbody>
+</table>
+<p>Entries can't be edited or deleted, by anyone. Each one carries the hash of the one before it, and the chain is checked every night (<a href="build-order.html#audt-05">AUDT-05</a>), so a change or a gap would be found. The prototype's free-text search, export and the chain check's result on the page are not in the app yet.</p>
+<p><strong>How it works:</strong> the page reads <code>GET /api/v1/audit</code> with the filters (<code>from</code>, <code>entity</code>, <code>actorId</code>, newest first) a page at a time, and the names from <code>GET /api/v1/users</code> and <code>GET /api/v1/devices</code> when the person may read them.</p>
 
 <h2 id="staff-roles">Staff and roles</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop owner or branch manager, I want to add my staff, give each the role they need in the right branch, and set or reset a cashier's PIN, so that everyone can do their job and nobody can do more than their job.</em></div>
