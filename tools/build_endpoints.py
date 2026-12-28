@@ -179,13 +179,21 @@ E("POST", "/api/v1/auth/mfa/confirm", "Finish setting up two-step sign-in", "use
 E("GET", "/api/v1/.well-known/jwks.json", "Public keys that verify access tokens", "public",
   res="the current and the previous signing key", task="AUTN-03", status="building")
 E("GET", "/api/v1/me", "The signed-in user", "user",
-  res="id, fullName, email, tenantId, branches (id, code, name), roles (id, name, branchId or none for every branch), permissions (each held one: allBranches, or the branchIds) · the language comes with ADMA-11",
+  res="id, fullName, email, tenantId, branches (id, code, name), roles (id, name, branchId or none for every branch), permissions (each held one: allBranches, or the branchIds), language (en, si, ta; none until chosen), twoStepEnabled, twoStepRequired",
   err="401 AUTH-001 · a register's own token and a token that only sets up two-step sign-in are refused",
   notes="Any signed-in person, for themselves: no permission. The admin app calls it after sign-in and after a silent refresh, which returns only a token (ADMA-01), and shows only the menus and pages the permissions allow (ADMA-04). The server still checks every request.", screens="A-01 A-90", task="ADMA-04", status="building")
 E("PUT", "/api/v1/me/password", "Change my password", "user",
-  req="currentPassword, newPassword", res="204 · other sessions signed out", err="400 wrong current password · VAL-001", screens="A-90", task="ADMA-11")
-E("GET", "/api/v1/me/sessions", "My signed-in sessions", "user", res="device, browser, last used", screens="A-90", task="ADMA-11")
-E("DELETE", "/api/v1/me/sessions/{id}", "Sign out one of my sessions", "user", res="204", screens="A-90", task="ADMA-11")
+  req="currentPassword, newPassword", res="204 · every other sign-in ended; this one refreshes to keep going",
+  err="400 AUTH-016 the current password is wrong · 400 VAL-001 a new password the policy refuses · 429 locked after failures, like sign-in",
+  notes="For a person, not a register's own token. Wrong current passwords count as failed sign-ins of the account (the same lockout). The token version is raised and every refresh-token family but this sign-in's is revoked, so other browsers are signed out at once; this one gets a new token with its next refresh. Audited (password.changed).", screens="A-90", task="ADMA-11", status="building")
+E("PUT", "/api/v1/me/language", "Choose my language", "user",
+  req="language: en, si or ta", res="204", err="400 VAL-001",
+  notes="The admin app shows itself in it after sign-in, on any browser; e-mails will follow (an invitation's language is kept as the first choice). Not audited: it changes nothing anyone else sees.", screens="A-90", task="ADMA-11", status="building")
+E("GET", "/api/v1/me/sessions", "My signed-in sessions", "user",
+  res="per sign-in still in use: id, userAgent (as the browser sent it, at most 300 characters), startedAt, lastUsedAt (its last refresh), current (this one)",
+  notes="A sign-in is a refresh-token family (AUTN-09); one that is signed out, revoked or expired isn't listed. The access token's sid claim says which is current. Newest first.", screens="A-90", task="ADMA-11", status="building")
+E("DELETE", "/api/v1/me/sessions/{id}", "Sign out one of my sessions", "user", res="204", err="404 not one of mine, or already ended",
+  notes="Revokes the family at once: that browser is signed out at its next refresh, within 10 minutes. Ending the current one is signing out here. Audited (session.ended).", screens="A-90", task="ADMA-11", status="building")
 E("GET", "/api/v1/users", "List users", "user", perm="user.manage (any branch)",
   req="?branchId, status (INVITED, ACTIVE, DEACTIVATED), q (name or e-mail), limit, cursor, sort (fullName)", res="a page of users with their roles and branch scope",
   err="403 AUTH-003 a branch the caller doesn't manage", notes="A branch manager sees only the people with a role in their branches.", screens="A-82", task="AUTZ-07", status="building")
