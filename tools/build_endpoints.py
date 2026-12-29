@@ -164,6 +164,10 @@ E("POST", "/api/v1/auth/pin", "Staff sign-in with a PIN on a register (online)",
   req="userId, pin (with the register's own token and X-Device-Id)", res="accessToken (the person's roles, bound to this device and branch), expiresAt, userId, fullName",
   err="401 AUTH-010 wrong PIN, or no such person · 429 after 5 failures (5-minute lockout on this device) · 403 AUTH-014 no role at this branch",
   notes="Only a register's own token may ask. Audited (sign_in.succeeded with the device; wrong PINs as pin.failed). Offline, the register checks the synced PIN hash instead.", screens="R-02", task="DEVC-04", status="building")
+E("GET", "/api/v1/auth/pin/staff", "Who can sign in with a PIN on this register (online)", "device",
+  res="people: userId, fullName, roles (names, at this branch or all branches); sorted by name; not cached",
+  err="403 AUTH-003 a person's token, not the register's",
+  notes="Only a register's own token may ask; its branch picks the people. Only active people with a PIN set and a role here. Names and roles only: no PIN hashes. Offline, the users sync scope (PULL-06) carries the same list.", screens="R-02", task="REGA-04", status="building")
 E("POST", "/api/v1/auth/password-reset", "Ask for a password reset e-mail", "public",
   req="email", res="202 always, so nobody can test which e-mails exist", notes="Rate limited.", screens="A-03", task="AUTN-14", status="building")
 E("POST", "/api/v1/auth/password-reset/confirm", "Set a new password from the e-mail link", "token",
