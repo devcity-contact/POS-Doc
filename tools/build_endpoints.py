@@ -263,7 +263,7 @@ E("POST", "/sync/v1/heartbeat", "Register status, every few minutes", "device",
   req="queueDepth, blockedItems, printerStatus (OK, PAPER_LOW, OFFLINE; none without a printer), freeDiskMb, lastPullAt, lastPushAt, sentAt (the register's clock); the app version from X-App-Version",
   res="minimumAppVersion (empty: none), serverTime, commands (re-sync, upload logs; empty until SUPP-04)",
   err="403 the token isn't the register's own · 403 DEV-002 locked or retired device · 400 VAL-001",
-  notes="The register's own token only. Allowed below the minimum app version, so a too-old register still reports. Kept 7 days; the device row keeps the last contact and app version. Commands are queued by the support console.", screens="R-19", task="DEVC-07", status="building")
+  notes="The register's own token only; the Windows register sends it every minute and on Test connection (REGA-05). Allowed below the minimum app version, so a too-old register still reports. Kept 7 days; the device row keeps the last contact and app version. Commands are queued by the support console.", screens="R-19", task="DEVC-07", status="building")
 
 module("audit")
 E("GET", "/api/v1/audit", "Search the audit log", "user", perm="audit.view (every branch: the log is the whole shop's)",

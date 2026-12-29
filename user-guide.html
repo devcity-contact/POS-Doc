@@ -677,7 +677,40 @@ sequenceDiagram
 </pre>
 <figcaption>The register signs in as itself with its own key, then checks each person's PIN with the server.</figcaption>
 </figure>
-<p><strong>How it works:</strong> the register proves who it is with the key it made at setup. It signs a one-minute assertion for its own token, which only works for PIN sign-in and sync. The staff list and the PIN check go through that token. The cashier's token, bound to this register and branch, stays inside the app's main process and is never shown on screen. A restart signs everyone out. <strong>Not built yet:</strong> signing in offline (the register will check PINs it synced, <a href="build-order.html#pull-06">PULL-06</a>), opening a shift after sign-in (R-03), and signing out after a while without use.</p>
+<p><strong>How it works:</strong> the register proves who it is with the key it made at setup. It signs a one-minute assertion for its own token, which only works for PIN sign-in and sync. The staff list and the PIN check go through that token. The cashier's token, bound to this register and branch, stays inside the app's main process and is never shown on screen. A restart signs everyone out. <strong>Not built yet:</strong> signing in offline (the register will check PINs it synced, <a href="build-order.html#pull-06">PULL-06</a>), opening a shift after sign-in (R-03), and signing out after a while without use. The register's status screen is in <a href="#register-status">R-19</a>.</p>
+<h3 id="register-status">The register's status (R-19)</h3>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop manager on the phone with DevCity support, I want one screen that shows whether this register reaches RetailOS, whether its clock and app are right and how much disk it has left, so that I can read it out and support can tell what's wrong.</em></div>
+<ol class="steps">
+<li>Press <strong>Register status</strong> at the foot of <strong>Who's working?</strong>, or on the signed-in screen. Nobody needs to sign in for it, so it works when no one can.</li>
+<li>Read the four cards: <strong>Connection</strong>, <strong>Clock</strong>, <strong>Storage</strong> and <strong>App</strong>. A card that needs attention is marked.</li>
+<li>Press <strong>Test connection</strong> to try the server now. The card says <strong>Online</strong> with how long the answer took, or why it isn't.</li>
+<li>Press <strong>Back</strong> to return.</li>
+</ol>
+<table>
+<thead><tr><th>Card</th><th>Shows</th><th>Needs attention when</th></tr></thead>
+<tbody>
+<tr><td>Connection</td><td>Online and the answer time, or offline and since when; when it last checked</td><td>Offline, locked, or the app is too old for the server</td></tr>
+<tr><td>Clock</td><td>How far this computer's clock is from the server's</td><td>More than 5 minutes off: fix the Windows date and time</td></tr>
+<tr><td>Storage</td><td>Free disk space, and the size of the register's own data</td><td>Under 1 GB free</td></tr>
+<tr><td>App</td><td>App version, the oldest version the server works with, the device id, branch and register</td><td>Below that oldest version: the register must be updated</td></tr>
+</tbody>
+</table>
+<figure class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  participant UI as Status screen (R-19)
+  participant Main as Register app (main process)
+  participant API as Server
+  loop every minute, and on Test connection
+    Main->>API: POST /sync/v1/heartbeat (free disk, waiting items, its clock)
+    API-->>Main: minimum app version, server time
+  end
+  UI->>Main: status()
+  Main-->>UI: connection, clock, storage, app
+</pre>
+<figcaption>The register reports to the server every minute; the status screen shows what it last learned.</figcaption>
+</figure>
+<p><strong>How it works:</strong> from the moment it is enrolled, the register sends a heartbeat every minute with its own token: its free disk space, its clock, and how many items wait to be sent. The server keeps it for the back office's <a href="#devices">Devices</a> list and for support, and answers with its own time and the oldest app version it works with. The register measures its clock against that answer and the time the call took. The screen asks the app for the latest result every few seconds while it's open. <strong>Not built yet:</strong> the sync queue and blocked items (nothing is queued until sales are sent, PUSH tasks), the last pull and push, the printer, drawer and scanner checks, <strong>Sync now</strong>, uploading logs, and a full resync with a manager PIN. Until then the heartbeat says nothing is waiting.</p>
 <h3 id="register-data">The register's data</h3>
 <p>The register keeps its data on the computer, so it can sell when the internet is down. That data is encrypted, with a key that only the Windows user who set up the register can unlock. A copied file, a stolen disk or another Windows account sees nothing readable.</p>
 <figure class="diagram">

@@ -186,6 +186,7 @@ flowchart TD
 <tbody>
 <tr><th>Shows</th><td>Online/offline, last pull and push times, pending/blocked outbox counts (with error codes), catalog cursor, app version, device ID, free disk space, clock skew, printer status, last error.</td></tr>
 <tr><th>Actions</th><td>Test connection · Sync now · Test print · Open drawer (audited) · Upload logs to support · Full resync (manager PIN).</td></tr>
+<tr><th>Built so far</th><td>Connection (with Test connection), clock, storage, app version and device (<a href="build-order.html#rega-05">REGA-05</a>). Opened from the PIN sign-in screen without signing in. The queue, printer, drawer and scanner, and the actions, come with their tasks.</td></tr>
 <tr><th>Why it matters</th><td>Support can ask a shop to read this screen over the phone. It cuts most remote-support calls short (<a href="operations.html#rb-sync">RB-01</a>).</td></tr>
 </tbody>
 </table>
@@ -422,6 +423,7 @@ flowchart LR
 apps/register/src/screens/
 ├─ setup/DeviceSetup.tsx                  R-01 (the code; enrolled since REGA-03)
 ├─ signin/PinSignIn.tsx                   R-02 (online since REGA-04)
+├─ status/Status.tsx                      R-19 (connection, clock, storage, app since REGA-05)
 ├─ shift/OpenShift.tsx · CloseShift.tsx   R-03, R-16
 ├─ checkout/Checkout.tsx                  R-04  (+ CartLine, QuickKeys, TotalsPanel)
 ├─ checkout/modals/*.tsx                  R-05..R-09
