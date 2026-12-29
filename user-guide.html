@@ -404,9 +404,6 @@ sequenceDiagram
 <p><strong>How it works:</strong> the app calls <code>POST /api/v1/auth/logout</code>, which ends this sign-in's refresh cookie on the server and removes it from the browser, then forgets the token in memory. Your sign-ins on other browsers stay signed in; signing out everywhere comes with My account (<a href="build-order.html#adma-11">ADMA-11</a>).</p>
 
 <h2 id="shell">Finding your way around the admin web app</h2>
-<div class="shots" aria-label="Screens, step by step">
-<figure><a href="assets/screens/admin/shell-1-dashboard.jpg"><img src="assets/screens/admin/shell-1-dashboard.jpg" alt="Sidebar, branch, language and theme" loading="lazy"></a><figcaption>1. Sidebar, branch, language and theme</figcaption></figure>
-</div>
 <div class="callout tip"><span class="ct">User story</span><em>As an owner with more than one branch, I want to switch between all branches and one branch, in my own language, on a laptop or on my phone, so that I can check the shop wherever I am.</em></div>
 <table>
 <thead><tr><th>To</th><th>Do this</th><th>Remembered</th></tr></thead>
@@ -419,10 +416,10 @@ sequenceDiagram
 </tbody>
 </table>
 
-<h2 id="your-role">What you see depends on your role</h2>
 <div class="shots" aria-label="Screens, step by step">
-<figure><a href="assets/screens/admin/shell-2-not-for-you.jpg"><img src="assets/screens/admin/shell-2-not-for-you.jpg" alt="A page your role doesn&#x27;t include" loading="lazy"></a><figcaption>1. A page your role doesn't include</figcaption></figure>
+<figure><a href="assets/screens/admin/shell-1-dashboard.jpg"><img src="assets/screens/admin/shell-1-dashboard.jpg" alt="Sidebar, branch, language and theme" loading="lazy"></a><figcaption>1. Sidebar, branch, language and theme</figcaption></figure>
 </div>
+<h2 id="your-role">What you see depends on your role</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a manager, I want to see only the pages I can use, so that the menu is short and I never open a page only to be refused.</em></div>
 <ul>
 <li>The sidebar shows the pages your role is for, and your role under your name, e.g. <em>Manager</em>. A group with nothing for you is hidden. An owner sees everything; an accountant sees sales, returns, customers, stock, reports, tax and the audit log; a cashier sees only the dashboard, since cashiers work on the register. The full list is in <a href="ui-screens.html#menu-access">Screens › Who sees which menu item</a>.</li>
@@ -430,6 +427,9 @@ sequenceDiagram
 <li>Open a page your role doesn't include, from a typed or shared link, and it says <strong>This page isn't for you</strong>, names the permission it needs, and offers <strong>Back to the dashboard</strong>. If you need it, ask the shop's owner for a role that has it.</li>
 <li>When the owner changes your roles, reload the page to see the new menu.</li>
 </ul>
+<div class="shots" aria-label="Screens, step by step">
+<figure><a href="assets/screens/admin/shell-2-not-for-you.jpg"><img src="assets/screens/admin/shell-2-not-for-you.jpg" alt="A page your role doesn&#x27;t include" loading="lazy"></a><figcaption>1. A page your role doesn't include</figcaption></figure>
+</div>
 <p><strong>How it works:</strong> right after sign-in, and after a reload, the app asks <code>GET /api/v1/me</code> for your roles and every permission you hold, each for every branch or for some (<a href="security.html#rbac">permission matrix</a>). It hides what you can't use; the server still checks every request, so hiding is for your sake, never the protection.</p>
 <figure class="diagram">
 <pre class="mermaid">
@@ -672,20 +672,18 @@ flowchart LR
 <figcaption>The screens reach the computer only through a short list of functions, and the network only to call the server.</figcaption>
 </figure>
 <h3 id="register-setup">Setting up a register (R-01)</h3>
-<div class="shots" aria-label="Screens, step by step">
-<figure><a href="assets/screens/register/r01-1-setup-code.jpg"><img src="assets/screens/register/r01-1-setup-code.jpg" alt="Register setup: type the enrollment code" loading="lazy"></a><figcaption>1. <b>Register setup</b>: type the enrollment code</figcaption></figure>
-<figure><a href="assets/screens/register/r02-1-whos-working.jpg"><img src="assets/screens/register/r02-1-whos-working.jpg" alt="Enrolled: Who&#x27;s working?" loading="lazy"></a><figcaption>2. Enrolled: <b>Who's working?</b></figcaption></figure>
-</div>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop owner setting up a new till, I want to type one short code from the back office into the register, so that it knows which shop, branch and register it is, without anyone handling passwords or keys.</em></div>
 <ol class="steps">
-<li>In the back office, open <a href="#branches-registers">Branches</a>, choose the branch and press <strong>Add a register</strong>, or pick an existing register for a new code. <strong>Enroll a device</strong> shows the code, such as <code>K7QM-3XZP-9WTB</code>. It works once, for 15 minutes.</li>
-<li>Start the register app on the counter PC. A new register opens on <strong>Set up this register</strong>.</li>
-<li>Type the code. Dashes, spaces and capitals don't matter. Then press <strong>Enroll this register</strong>. The register needs the internet this once.</li>
-<li>The register says <strong>GAL01-R01 is set up</strong>, with its own branch and register code. It shows as enrolled on the back office's <a href="#devices">Devices</a> page. It stays enrolled after a restart.</li>
+<li><strong>Get a code in the back office.</strong> Open <strong>Setup › Branches</strong> and choose the branch. For a new till press <strong>Add a register</strong>, keep or change its code (e.g. <code>R01</code>) and press <strong>Add a register</strong>; for one already there press <strong>Enrollment code</strong> on it. <strong>Enroll a device</strong> shows the code, such as <code>K7QM-3XZP-9WTB</code>, and its QR code. It works once, for 15 minutes; a new code cancels the old one. The set-up wizard's First register step shows one too, which has usually run out by the time the register is installed: make a new one.</li>
+<li><strong>Start the register app</strong> on the counter PC (<a href="#try-run">Try it on your computer</a> on a test PC). A new register opens on <strong>Set up this register</strong>.</li>
+<li><strong>Type the code</strong> into <strong>Enrollment code</strong>: dashes, spaces and capitals don't matter. Press <strong>Enroll this register</strong>. The register needs the internet this once.</li>
+<li><strong>Done:</strong> it opens <strong>Who's working?</strong> with a line saying <code>GAL01-R01</code> is set up, with its own branch and register code. It shows as enrolled, and online, on the back office's <a href="#devices">Devices</a> page. It stays enrolled after a restart.</li>
+<li><strong>Let someone sign in on it.</strong> Only people with a PIN and a role at its branch are listed. In <a href="#staff-roles">Staff</a>, set a PIN for each cashier (a cashier needs no e-mail), then close the register and start it again to load the list, and they sign in (<a href="#register-signin">R-02</a>).</li>
 </ol>
 <table>
 <thead><tr><th>If the register says</th><th>What to do</th></tr></thead>
 <tbody>
+<tr><td>The code has 12 letters and numbers</td><td>A character is missing or extra. Check it against the back office.</td></tr>
 <tr><td>That code doesn't work</td><td>It was mistyped, used already or expired, or its register was turned off. Make a new code in Branches.</td></tr>
 <tr><td>The shop's plan has no Windows registers</td><td>The Lite plan runs on one Android device. Change the plan, or set up an Android tablet.</td></tr>
 <tr><td>Too many tries</td><td>Wait a few minutes, then try again.</td></tr>
@@ -693,6 +691,10 @@ flowchart LR
 <tr><td>This version of the register is too old</td><td>Install the latest version, then enroll.</td></tr>
 </tbody>
 </table>
+<div class="shots" aria-label="Screens, step by step">
+<figure><a href="assets/screens/register/r01-1-setup-code.jpg"><img src="assets/screens/register/r01-1-setup-code.jpg" alt="Register setup: type the enrollment code" loading="lazy"></a><figcaption>1. <b>Register setup</b>: type the enrollment code</figcaption></figure>
+<figure><a href="assets/screens/register/r02-1-whos-working.jpg"><img src="assets/screens/register/r02-1-whos-working.jpg" alt="Enrolled: Who&#x27;s working?" loading="lazy"></a><figcaption>2. Enrolled: <b>Who's working?</b></figcaption></figure>
+</div>
 <figure class="diagram">
 <pre class="mermaid">
 sequenceDiagram
@@ -713,11 +715,6 @@ sequenceDiagram
 </figure>
 <p><strong>How it works:</strong> the register makes its own key pair. Only the public half goes to the server, with the code. The private half stays in the encrypted local database and never reaches the screen or the network. From then on the register signs for its device tokens with it (<code>POST /api/v1/devices/{id}/token</code>, <a href="security.html#register-security">Security</a>). Receipt numbers start where the server says. <strong>Not built yet:</strong> downloading products, prices and staff; testing the printer, drawer and scanner; scanning the code with a tablet's camera; and enrolling a register again on the same PC. Staff then sign in with their PIN (<a href="#register-signin">R-02</a>).</p>
 <h3 id="register-signin">Signing in on the register (R-02)</h3>
-<div class="shots" aria-label="Screens, step by step">
-<figure><a href="assets/screens/register/r02-2-wrong-pin.jpg"><img src="assets/screens/register/r02-2-wrong-pin.jpg" alt="A wrong PIN" loading="lazy"></a><figcaption>1. A wrong PIN</figcaption></figure>
-<figure><a href="assets/screens/register/r02-3-pin-typed.jpg"><img src="assets/screens/register/r02-3-pin-typed.jpg" alt="Your name, then your PIN" loading="lazy"></a><figcaption>2. Your name, then your PIN</figcaption></figure>
-<figure><a href="assets/screens/register/r02-4-signed-in.jpg"><img src="assets/screens/register/r02-4-signed-in.jpg" alt="Signed in" loading="lazy"></a><figcaption>3. Signed in</figcaption></figure>
-</div>
 <div class="callout tip"><span class="ct">User story</span><em>As a cashier starting work, I want to tap my name and type my short PIN, so that I'm signed in on the till in seconds, as myself, without a password.</em></div>
 <ol class="steps">
 <li>An enrolled register opens on <strong>Who's working?</strong>, with the staff of its branch: everyone with a PIN and a role there, or in every branch, with their roles. A manager sets PINs in the back office, in <a href="#staff-roles">Staff</a>.</li>
@@ -734,6 +731,11 @@ sequenceDiagram
 <tr><td>Can't reach RetailOS</td><td>For now, sign-in needs the internet. Check the connection, then press <strong>Try again</strong>.</td></tr>
 </tbody>
 </table>
+<div class="shots" aria-label="Screens, step by step">
+<figure><a href="assets/screens/register/r02-2-wrong-pin.jpg"><img src="assets/screens/register/r02-2-wrong-pin.jpg" alt="A wrong PIN" loading="lazy"></a><figcaption>1. A wrong PIN</figcaption></figure>
+<figure><a href="assets/screens/register/r02-3-pin-typed.jpg"><img src="assets/screens/register/r02-3-pin-typed.jpg" alt="Your name, then your PIN" loading="lazy"></a><figcaption>2. Your name, then your PIN</figcaption></figure>
+<figure><a href="assets/screens/register/r02-4-signed-in.jpg"><img src="assets/screens/register/r02-4-signed-in.jpg" alt="Signed in" loading="lazy"></a><figcaption>3. Signed in</figcaption></figure>
+</div>
 <figure class="diagram">
 <pre class="mermaid">
 sequenceDiagram
@@ -756,9 +758,6 @@ sequenceDiagram
 </figure>
 <p><strong>How it works:</strong> the register proves who it is with the key it made at setup. It signs a one-minute assertion for its own token, which only works for PIN sign-in and sync. The staff list and the PIN check go through that token. The cashier's token, bound to this register and branch, stays inside the app's main process and is never shown on screen. A restart signs everyone out. <strong>Not built yet:</strong> signing in offline (the register will check PINs it synced, <a href="build-order.html#pull-06">PULL-06</a>), opening a shift after sign-in (R-03), and signing out after a while without use. The register's status screen is in <a href="#register-status">R-19</a>.</p>
 <h3 id="register-status">The register's status (R-19)</h3>
-<div class="shots" aria-label="Screens, step by step">
-<figure><a href="assets/screens/register/r19-1-status.jpg"><img src="assets/screens/register/r19-1-status.jpg" alt="Register status after Test connection" loading="lazy"></a><figcaption>1. <b>Register status</b> after <b>Test connection</b></figcaption></figure>
-</div>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop manager on the phone with DevCity support, I want one screen that shows whether this register reaches RetailOS, whether its clock and app are right and how much disk it has left, so that I can read it out and support can tell what's wrong.</em></div>
 <ol class="steps">
 <li>Press <strong>Register status</strong> at the top of <strong>Who's working?</strong>, or on the signed-in screen. Nobody needs to sign in for it, so it works when no one can.</li>
@@ -775,6 +774,9 @@ sequenceDiagram
 <tr><td>App</td><td>App version, the oldest version the server works with, the device id, branch and register</td><td>Below that oldest version: the register must be updated</td></tr>
 </tbody>
 </table>
+<div class="shots" aria-label="Screens, step by step">
+<figure><a href="assets/screens/register/r19-1-status.jpg"><img src="assets/screens/register/r19-1-status.jpg" alt="Register status after Test connection" loading="lazy"></a><figcaption>1. <b>Register status</b> after <b>Test connection</b></figcaption></figure>
+</div>
 <figure class="diagram">
 <pre class="mermaid">
 sequenceDiagram
@@ -792,13 +794,6 @@ sequenceDiagram
 </figure>
 <p><strong>How it works:</strong> from the moment it is enrolled, the register sends a heartbeat every minute with its own token: its free disk space, its clock, and how many items wait to be sent. The server keeps it for the back office's <a href="#devices">Devices</a> list and for support, and answers with its own time and the oldest app version it works with. The register measures its clock against that answer and the time the call took. The screen asks the app for the latest result every few seconds while it's open. <strong>Not built yet:</strong> the sync queue and blocked items (nothing is queued until sales are sent, PUSH tasks), the last pull and push, the printer, drawer and scanner checks, <strong>Sync now</strong>, uploading logs, and a full resync with a manager PIN. Until then the heartbeat says nothing is waiting.</p>
 <h3 id="register-settings">Device settings (R-20)</h3>
-<div class="shots" aria-label="Screens, step by step">
-<figure><a href="assets/screens/register/r20-1-manager-signed-in.jpg"><img src="assets/screens/register/r20-1-manager-signed-in.jpg" alt="A manager sees Device settings" loading="lazy"></a><figcaption>1. A manager sees <b>Device settings</b></figcaption></figure>
-<figure><a href="assets/screens/register/r20-2-printer.jpg"><img src="assets/screens/register/r20-2-printer.jpg" alt="Printer: network, address and port" loading="lazy"></a><figcaption>2. Printer: network, address and port</figcaption></figure>
-<figure><a href="assets/screens/register/r20-3-scanner.jpg"><img src="assets/screens/register/r20-3-scanner.jpg" alt="Scanner, with the scanner test" loading="lazy"></a><figcaption>3. Scanner, with the scanner test</figcaption></figure>
-<figure><a href="assets/screens/register/r20-4-display.jpg"><img src="assets/screens/register/r20-4-display.jpg" alt="Display &amp; language" loading="lazy"></a><figcaption>4. Display &amp; language</figcaption></figure>
-<figure><a href="assets/screens/register/r20-5-saved.jpg"><img src="assets/screens/register/r20-5-saved.jpg" alt="Saved on this register" loading="lazy"></a><figcaption>5. <b>Saved on this register</b></figcaption></figure>
-</div>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop manager setting up a till, I want to tell the register which printer and paper it has, how the scanner ends a code, and which language and theme to show, so that it works with this counter's hardware without calling support.</em></div>
 <ol class="steps">
 <li>Sign in with your PIN. Owners and managers (anyone with <code>device.manage</code> at this branch) see <strong>Device settings</strong>; cashiers don't.</li>
@@ -820,6 +815,13 @@ sequenceDiagram
 <tr><td>Language</td><td>English, සිංහල or தமிழ்: the register's screens from the next screen on</td></tr>
 </tbody>
 </table>
+<div class="shots" aria-label="Screens, step by step">
+<figure><a href="assets/screens/register/r20-1-manager-signed-in.jpg"><img src="assets/screens/register/r20-1-manager-signed-in.jpg" alt="A manager sees Device settings" loading="lazy"></a><figcaption>1. A manager sees <b>Device settings</b></figcaption></figure>
+<figure><a href="assets/screens/register/r20-2-printer.jpg"><img src="assets/screens/register/r20-2-printer.jpg" alt="Printer: network, address and port" loading="lazy"></a><figcaption>2. Printer: network, address and port</figcaption></figure>
+<figure><a href="assets/screens/register/r20-3-scanner.jpg"><img src="assets/screens/register/r20-3-scanner.jpg" alt="Scanner, with the scanner test" loading="lazy"></a><figcaption>3. Scanner, with the scanner test</figcaption></figure>
+<figure><a href="assets/screens/register/r20-4-display.jpg"><img src="assets/screens/register/r20-4-display.jpg" alt="Display &amp; language" loading="lazy"></a><figcaption>4. Display &amp; language</figcaption></figure>
+<figure><a href="assets/screens/register/r20-5-saved.jpg"><img src="assets/screens/register/r20-5-saved.jpg" alt="Saved on this register" loading="lazy"></a><figcaption>5. <b>Saved on this register</b></figcaption></figure>
+</div>
 <figure class="diagram">
 <pre class="mermaid">
 sequenceDiagram
@@ -838,9 +840,6 @@ sequenceDiagram
 </figure>
 <p><strong>How it works:</strong> the settings belong to this register and are kept in its encrypted database, so they work offline and survive a restart. At PIN sign-in the register reads the person's permissions with their token (<code>GET /api/v1/me</code>) and keeps those held at its branch. Saving checks <code>device.manage</code> there and every value's shape, in the main process. Each save writes an audit entry on the register (<code>device.settings_changed</code>, before and after), which goes to the server's audit log when sync sends facts (PUSH tasks). Language and theme apply as soon as they are saved, before anyone signs in too. <strong>Not built yet:</strong> printing, the test print and opening the drawer (<a href="build-order.html#regx-10">REGX-10</a>), reading scans in a sale (<a href="build-order.html#regc-04">REGC-04</a>), the receipt preview, Bluetooth printers (Android), touch mode and training mode. The receipt's header, footer and logo are the shop's, set in the back office (<a href="#receipts">Receipts</a>).</p>
 <h3 id="register-locked">A locked register</h3>
-<div class="shots" aria-label="Screens, step by step">
-<figure><a href="assets/screens/register/rlock-1-locked.jpg"><img src="assets/screens/register/rlock-1-locked.jpg" alt="This register is locked, after Check again" loading="lazy"></a><figcaption>1. <b>This register is locked</b>, after <b>Check again</b></figcaption></figure>
-</div>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop owner whose tablet was stolen, I want the register to stop working as soon as I lock it in the back office, and to stay stopped without the internet, so that nobody can sell or sign in on it.</em></div>
 <ol class="steps">
 <li>The owner locks the register in the back office, in <a href="#devices">Devices</a>, with a reason.</li>
@@ -854,6 +853,9 @@ sequenceDiagram
 <tr><td>Register status</td><td>The status screen (<a href="#register-status">R-19</a>), for support.</td></tr>
 </tbody>
 </table>
+<div class="shots" aria-label="Screens, step by step">
+<figure><a href="assets/screens/register/rlock-1-locked.jpg"><img src="assets/screens/register/rlock-1-locked.jpg" alt="This register is locked, after Check again" loading="lazy"></a><figcaption>1. <b>This register is locked</b>, after <b>Check again</b></figcaption></figure>
+</div>
 <figure class="diagram">
 <pre class="mermaid">
 stateDiagram-v2
