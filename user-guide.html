@@ -653,7 +653,7 @@ sequenceDiagram
 <tr><td>Wrong PIN</td><td>Type it again. After 5 wrong PINs the register waits 5 minutes before anyone can try again.</td></tr>
 <tr><td>Too many wrong PINs. Try again in 5 minutes</td><td>Wait, or ask a manager to check your PIN in Staff.</td></tr>
 <tr><td>You have no role at this branch</td><td>A manager gives you a role at this branch, in Staff.</td></tr>
-<tr><td>This register is locked</td><td>The owner unlocks it in <a href="#devices">Devices</a>, if it was locked by mistake.</td></tr>
+<tr><td>This register is locked</td><td>The owner unlocks it in <a href="#devices">Devices</a>, if it was locked by mistake (<a href="#register-locked">A locked register</a>).</td></tr>
 <tr><td>Can't reach RetailOS</td><td>For now, sign-in needs the internet. Check the connection, then press <strong>Try again</strong>.</td></tr>
 </tbody>
 </table>
@@ -750,6 +750,31 @@ sequenceDiagram
 <figcaption>The app's main process checks the permission and the values; the page only asks.</figcaption>
 </figure>
 <p><strong>How it works:</strong> the settings belong to this register and are kept in its encrypted database, so they work offline and survive a restart. At PIN sign-in the register reads the person's permissions with their token (<code>GET /api/v1/me</code>) and keeps those held at its branch. Saving checks <code>device.manage</code> there and every value's shape, in the main process. Each save writes an audit entry on the register (<code>device.settings_changed</code>, before and after), which goes to the server's audit log when sync sends facts (PUSH tasks). Language and theme apply as soon as they are saved, before anyone signs in too. <strong>Not built yet:</strong> printing, the test print and opening the drawer (<a href="build-order.html#regx-10">REGX-10</a>), reading scans in a sale (<a href="build-order.html#regc-04">REGC-04</a>), the receipt preview, Bluetooth printers (Android), touch mode and training mode. The receipt's header, footer and logo are the shop's, set in the back office (<a href="#receipts">Receipts</a>).</p>
+<h3 id="register-locked">A locked register</h3>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop owner whose tablet was stolen, I want the register to stop working as soon as I lock it in the back office, and to stay stopped without the internet, so that nobody can sell or sign in on it.</em></div>
+<ol class="steps">
+<li>The owner locks the register in the back office, in <a href="#devices">Devices</a>, with a reason.</li>
+<li>At its next contact with RetailOS, within a minute while it is online, the register signs out whoever is on it and shows <strong>This register is locked</strong>. It stays there after a restart, and offline too.</li>
+<li>To use it again, the owner unlocks it in Devices. Then press <strong>Check again</strong> on the register, or wait up to a minute, and it opens on <strong>Who's working?</strong>.</li>
+</ol>
+<table>
+<thead><tr><th>On the lock screen</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Check again</td><td>Asks RetailOS now. It opens only if RetailOS lets the register in again.</td></tr>
+<tr><td>Register status</td><td>The status screen (<a href="#register-status">R-19</a>), for support.</td></tr>
+</tbody>
+</table>
+<figure class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> InUse: enrolled
+  InUse --> Locked: RetailOS answers DEV-002 (heartbeat, sign-in, any call)
+  Locked --> Locked: restart, offline, Check again refused
+  Locked --> InUse: RetailOS gives the register a token again
+</pre>
+<figcaption>The lock is the server's decision; the register only remembers it.</figcaption>
+</figure>
+<p><strong>How it works:</strong> a locked, replaced or turned-off register is refused by the server on every call with <code>403 DEV-002</code>, its own token included (<a href="security.html#register-security">Security</a>). The register notes when it was first refused in its encrypted database, forgets its token and signs the person out. A restart or a lost connection doesn't open it: only the server giving it a new token again does. Its data stays on it, and nothing is deleted. <strong>Not built yet:</strong> sending the sales made before the lock (PUSH tasks), and telling a lock from a replaced register on screen: both say how to go on.</p>
 <h3 id="register-data">The register's data</h3>
 <p>The register keeps its data on the computer, so it can sell when the internet is down. That data is encrypted, with a key that only the Windows user who set up the register can unlock. A copied file, a stolen disk or another Windows account sees nothing readable.</p>
 <figure class="diagram">
