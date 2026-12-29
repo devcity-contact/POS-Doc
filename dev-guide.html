@@ -115,6 +115,16 @@ flowchart TB
 <p><strong>Database tests</strong> (<a href="build-order.html#test-01">TEST-01</a>) extend <code>IntegrationTest</code>: the application without a web server, against one PostgreSQL 18 container started once for the whole test run, so Spring starts once and every class reuses it. The database is shared, so a test makes its own shops with <code>newShop()</code> and asserts only on them. What it checks runs in <code>asApp(shop, work)</code> or <code>asUser(shop, user, work)</code>: as <code>retailos_app</code>, the production role, with the shop set the way a request sets it, in a transaction that is rolled back. A test that changes the schema, needs a web server or starts its own application keeps its own setup. Build test data with the builders in <code>testdata</code> (<a href="build-order.html#test-02">TEST-02</a>), so the test reads like the business: <code>aShop("City Pharmacy &amp; Mart")</code>, then the shop's <code>product(…)</code>, <code>batch(…)</code>, <code>openShift(…)</code> and <code>sale()</code>. Add a builder there when a new area needs data, rather than writing inserts in each test.</p>
 <p><strong>Coverage target:</strong> at least 80% lines on <code>sales</code>, <code>inventory</code>, <code>pricing</code>, <code>tax</code>, <code>sync</code> and <code>register-core</code>. Other modules are covered by meaningful tests, not a number.</p>
 
+<h3 id="screenshots">Screenshots for the User guide</h3>
+<p>Every built screen has pictures of its steps in the <a href="user-guide.html">User guide</a>, beside its user story. They are taken from the real app by a screenshot run, not drawn, so they stay true. When a feature with a screen is built or changed, take them again, and add the new ones to its User guide section in the same Doc change:</p>
+<table>
+<thead><tr><th>App</th><th>Run</th><th>Writes</th></tr></thead>
+<tbody>
+<tr><td>Admin web</td><td><code>pnpm --filter admin build</code>, then <code>PLAYWRIGHT_CHANNEL=chrome pnpm --filter admin screenshots</code> (<code>apps/admin/screenshots/tour.spec.ts</code>, on the e2e tests' made-up API)</td><td><code>../Doc/assets/screens/admin/&lt;screen&gt;-&lt;step&gt;-&lt;what&gt;.jpg</code></td></tr>
+<tr><td>Windows register</td><td><code>pnpm --filter register build</code> and <code>pnpm --filter @retailos/register-electron build</code>, then <code>pnpm --filter @retailos/register-electron screenshots</code> (<code>screenshots/tour.spec.ts</code>, on the e2e stand-in server)</td><td><code>../Doc/assets/screens/register/</code></td></tr>
+</tbody>
+</table>
+<p>Each test in a tour is one user story, and each <code>shot()</code> is one numbered step. Pictures are 1280×800 JPEGs, light theme, English; set <code>SCREENSHOTS_DIR</code> to write elsewhere. The runs aren't part of CI: they need the Doc folder beside the app repository, and pictures change with every style change.</p>
 <h2 id="git">Git workflow</h2>
 <ul>
 <li>Trunk-based, no <code>develop</code> branch: short-lived branches named <code>&lt;type&gt;/&lt;module&gt;/&lt;ticket&gt;-&lt;short-name&gt;</code> (e.g. <code>feat/iam/AUTN-09-refresh-rotation</code>), merged to <code>main</code> by PR within a few days. Unfinished work goes behind a feature flag. See <a href="branches.html">Branches &amp; naming</a>.</li>
