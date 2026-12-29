@@ -639,7 +639,45 @@ sequenceDiagram
 </pre>
 <figcaption>The code links the register to its shop once; its key pair is its credential from then on.</figcaption>
 </figure>
-<p><strong>How it works:</strong> the register makes its own key pair. Only the public half goes to the server, with the code. The private half stays in the encrypted local database and never reaches the screen or the network. From then on the register signs for its device tokens with it (<code>POST /api/v1/devices/{id}/token</code>, <a href="security.html#register-security">Security</a>). Receipt numbers start where the server says. <strong>Not built yet:</strong> downloading products, prices and staff; testing the printer, drawer and scanner; scanning the code with a tablet's camera; and enrolling a register again on the same PC. Staff PIN sign-in comes next (R-02).</p>
+<p><strong>How it works:</strong> the register makes its own key pair. Only the public half goes to the server, with the code. The private half stays in the encrypted local database and never reaches the screen or the network. From then on the register signs for its device tokens with it (<code>POST /api/v1/devices/{id}/token</code>, <a href="security.html#register-security">Security</a>). Receipt numbers start where the server says. <strong>Not built yet:</strong> downloading products, prices and staff; testing the printer, drawer and scanner; scanning the code with a tablet's camera; and enrolling a register again on the same PC. Staff then sign in with their PIN (<a href="#register-signin">R-02</a>).</p>
+<h3 id="register-signin">Signing in on the register (R-02)</h3>
+<div class="callout tip"><span class="ct">User story</span><em>As a cashier starting work, I want to tap my name and type my short PIN, so that I'm signed in on the till in seconds, as myself, without a password.</em></div>
+<ol class="steps">
+<li>An enrolled register opens on <strong>Who's working?</strong>, with the staff of its branch: everyone with a PIN and a role there, or in every branch, with their roles. A manager sets PINs in the back office, in <a href="#staff-roles">Staff</a>.</li>
+<li>Tap your name, then type your PIN (4 to 6 digits) on the keypad or the keyboard, and press <strong>Sign in</strong>.</li>
+<li>The register says <strong>Hello, Sachini Kumari</strong>. <strong>Sign out</strong> takes it back to the staff list for the next person.</li>
+</ol>
+<table>
+<thead><tr><th>If the register says</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>Wrong PIN</td><td>Type it again. After 5 wrong PINs the register waits 5 minutes before anyone can try again.</td></tr>
+<tr><td>Too many wrong PINs. Try again in 5 minutes</td><td>Wait, or ask a manager to check your PIN in Staff.</td></tr>
+<tr><td>You have no role at this branch</td><td>A manager gives you a role at this branch, in Staff.</td></tr>
+<tr><td>This register is locked</td><td>The owner unlocks it in <a href="#devices">Devices</a>, if it was locked by mistake.</td></tr>
+<tr><td>Can't reach RetailOS</td><td>For now, sign-in needs the internet. Check the connection, then press <strong>Try again</strong>.</td></tr>
+</tbody>
+</table>
+<figure class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  actor Cashier
+  participant UI as Register screen (R-02)
+  participant Main as Register app (main process)
+  participant API as Server
+  Main->>API: POST /devices/{id}/token (an assertion signed with the register's key)
+  API-->>Main: the register's own token (10 minutes)
+  Main->>API: GET /auth/pin/staff
+  API-->>Main: who can sign in at this branch
+  Main-->>UI: names and roles
+  Cashier->>UI: name and PIN
+  UI->>Main: signIn(person, PIN)
+  Main->>API: POST /auth/pin
+  API-->>Main: the cashier's token, bound to this register
+  Main-->>UI: Hello, Sachini Kumari (no token)
+</pre>
+<figcaption>The register signs in as itself with its own key, then checks each person's PIN with the server.</figcaption>
+</figure>
+<p><strong>How it works:</strong> the register proves who it is with the key it made at setup. It signs a one-minute assertion for its own token, which only works for PIN sign-in and sync. The staff list and the PIN check go through that token. The cashier's token, bound to this register and branch, stays inside the app's main process and is never shown on screen. A restart signs everyone out. <strong>Not built yet:</strong> signing in offline (the register will check PINs it synced, <a href="build-order.html#pull-06">PULL-06</a>), opening a shift after sign-in (R-03), and signing out after a while without use.</p>
 <h3 id="register-data">The register's data</h3>
 <p>The register keeps its data on the computer, so it can sell when the internet is down. That data is encrypted, with a key that only the Windows user who set up the register can unlock. A copied file, a stolen disk or another Windows account sees nothing readable.</p>
 <figure class="diagram">
@@ -686,7 +724,7 @@ flowchart LR
 <table>
 <thead><tr><th>Task</th><th>Screens</th><th>What you'll be able to do</th></tr></thead>
 <tbody>
-<tr><td>Register tasks</td><td>R-02</td><td>Cashiers sign in with their PIN</td></tr>
+<tr><td>Register tasks</td><td>R-03, R-04</td><td>Open a shift and sell</td></tr>
 </tbody>
 </table>
 
