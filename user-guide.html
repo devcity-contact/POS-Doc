@@ -776,7 +776,7 @@ stateDiagram-v2
 </figure>
 <p><strong>How it works:</strong> a locked, replaced or turned-off register is refused by the server on every call with <code>403 DEV-002</code>, its own token included (<a href="security.html#register-security">Security</a>). The register notes when it was first refused in its encrypted database, forgets its token and signs the person out. A restart or a lost connection doesn't open it: only the server giving it a new token again does. Its data stays on it, and nothing is deleted. <strong>Not built yet:</strong> sending the sales made before the lock (PUSH tasks), and telling a lock from a replaced register on screen: both say how to go on.</p>
 <h3 id="register-data">The register's data</h3>
-<p>The register keeps its data on the computer, so it can sell when the internet is down. That data is encrypted, with a key that only the Windows user who set up the register can unlock. A copied file, a stolen disk or another Windows account sees nothing readable.</p>
+<p>The register keeps its data on the computer or tablet, so it can sell when the internet is down. That data is encrypted, with a key that only the Windows user who set up the register can unlock. A copied file, a stolen disk or another Windows account sees nothing readable. On an Android tablet or phone the key is kept by Android's own secure key store, and the data is never copied to a backup or a new device (<a href="build-order.html#rega-09">REGA-09</a>).</p>
 <figure class="diagram">
 <pre class="mermaid">
 flowchart TD
