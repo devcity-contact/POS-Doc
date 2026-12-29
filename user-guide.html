@@ -603,6 +603,43 @@ flowchart LR
 </pre>
 <figcaption>The screens reach the computer only through a short list of functions, and the network only to call the server.</figcaption>
 </figure>
+<h3 id="register-setup">Setting up a register (R-01)</h3>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop owner setting up a new till, I want to type one short code from the back office into the register, so that it knows which shop, branch and register it is, without anyone handling passwords or keys.</em></div>
+<ol class="steps">
+<li>In the back office, open <a href="#branches-registers">Branches</a>, choose the branch and press <strong>Add a register</strong>, or pick an existing register for a new code. <strong>Enroll a device</strong> shows the code, such as <code>K7QM-3XZP-9WTB</code>. It works once, for 15 minutes.</li>
+<li>Start the register app on the counter PC. A new register opens on <strong>Set up this register</strong>.</li>
+<li>Type the code. Dashes, spaces and capitals don't matter. Then press <strong>Enroll this register</strong>. The register needs the internet this once.</li>
+<li>The register says <strong>GAL01-R01 is set up</strong>, with its own branch and register code. It shows as enrolled on the back office's <a href="#devices">Devices</a> page. It stays enrolled after a restart.</li>
+</ol>
+<table>
+<thead><tr><th>If the register says</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>That code doesn't work</td><td>It was mistyped, used already or expired, or its register was turned off. Make a new code in Branches.</td></tr>
+<tr><td>The shop's plan has no Windows registers</td><td>The Lite plan runs on one Android device. Change the plan, or set up an Android tablet.</td></tr>
+<tr><td>Too many tries</td><td>Wait a few minutes, then try again.</td></tr>
+<tr><td>Can't reach RetailOS</td><td>Check the internet connection, then try again.</td></tr>
+<tr><td>This version of the register is too old</td><td>Install the latest version, then enroll.</td></tr>
+</tbody>
+</table>
+<figure class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  actor Owner
+  participant UI as Register screen (R-01)
+  participant Main as Register app (main process)
+  participant DB as Encrypted local database
+  participant API as Server
+  Owner->>UI: the code from Branches
+  UI->>Main: enroll(code), the code only
+  Main->>Main: make an EC P-256 key pair
+  Main->>API: POST /devices/enroll (code, public key, WINDOWS, app version)
+  API-->>Main: 201: device, shop, branch, register, next receipt number
+  Main->>DB: keep the enrollment and the private key
+  Main-->>UI: GAL01-R01
+</pre>
+<figcaption>The code links the register to its shop once; its key pair is its credential from then on.</figcaption>
+</figure>
+<p><strong>How it works:</strong> the register makes its own key pair. Only the public half goes to the server, with the code. The private half stays in the encrypted local database and never reaches the screen or the network. From then on the register signs for its device tokens with it (<code>POST /api/v1/devices/{id}/token</code>, <a href="security.html#register-security">Security</a>). Receipt numbers start where the server says. <strong>Not built yet:</strong> downloading products, prices and staff; testing the printer, drawer and scanner; scanning the code with a tablet's camera; and enrolling a register again on the same PC. Staff PIN sign-in comes next (R-02).</p>
 <h3 id="register-data">The register's data</h3>
 <p>The register keeps its data on the computer, so it can sell when the internet is down. That data is encrypted, with a key that only the Windows user who set up the register can unlock. A copied file, a stolen disk or another Windows account sees nothing readable.</p>
 <figure class="diagram">
@@ -649,7 +686,7 @@ flowchart LR
 <table>
 <thead><tr><th>Task</th><th>Screens</th><th>What you'll be able to do</th></tr></thead>
 <tbody>
-<tr><td>Register tasks</td><td>R-01, R-02</td><td>Enroll a register with a code from the back office; cashiers sign in with their PIN</td></tr>
+<tr><td>Register tasks</td><td>R-02</td><td>Cashiers sign in with their PIN</td></tr>
 </tbody>
 </table>
 
