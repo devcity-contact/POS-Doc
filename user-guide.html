@@ -603,7 +603,23 @@ flowchart LR
 </pre>
 <figcaption>The screens reach the computer only through a short list of functions, and the network only to call the server.</figcaption>
 </figure>
-<p><strong>How it works:</strong> the Windows app is Electron, a Chromium window run by a Node process. The screens are the same build as on Android, served from inside the app. They run in Chromium's sandbox, without Node, and with a strict CSP. They reach the rest of the app only through <code>window.retailos</code>, a short typed list of functions that grows as tasks need it (<a href="security.html#register-security">Security › Register and device security</a>). <strong>Not built yet:</strong> the installer and automatic updates, device setup and the PIN sign-in.</p>
+<h3 id="register-data">The register's data</h3>
+<p>The register keeps its data on the computer, so it can sell when the internet is down. That data is encrypted, with a key that only the Windows user who set up the register can unlock. A copied file, a stolen disk or another Windows account sees nothing readable.</p>
+<figure class="diagram">
+<pre class="mermaid">
+flowchart TD
+  START["Register starts"] --> KEY{"register.key there?"}
+  KEY -- "no, first start" --> NEW["Make a 32-byte key,&lt;br/&gt;save it wrapped by Windows (DPAPI)"]
+  KEY -- yes --> UNWRAP{"Windows unwraps it?"}
+  UNWRAP -- "no: another user or computer" --> STOP["Screen: data can't be opened,&lt;br/&gt;what to do, code for support"]
+  NEW --> OPEN["Open register.db with SQLCipher"]
+  UNWRAP -- yes --> OPEN
+  OPEN --> MIG["Run new migrations"] --> READY["Start screen"]
+</pre>
+<figcaption>Every start unwraps the key with Windows, opens the encrypted database and brings its schema up to date.</figcaption>
+</figure>
+<p>If the data can't be opened, the register shows <strong>This register's data can't be opened</strong> instead of the start screen. It says what to do, and gives a code for support, such as <code>KEY_UNREADABLE</code>, which means another Windows user or computer. Don't delete the register's files: they may hold sales that haven't reached the server yet. Call DevCity support.</p>
+<p><strong>How it works:</strong> the Windows app is Electron, a Chromium window run by a Node process. The screens are the same build as on Android, served from inside the app. They run in Chromium's sandbox, without Node, and with a strict CSP. They reach the rest of the app only through <code>window.retailos</code>, a short typed list of functions that grows as tasks need it (<a href="security.html#register-security">Security › Register and device security</a>). <strong>Not built yet:</strong> the installer and automatic updates, device setup and the PIN sign-in. A way for support to move a register's data to a new computer is not built either.</p>
 
 <h2 id="reference">When something goes wrong</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop owner calling support about an error, I want to give them a reference from the screen, so that they can find exactly what happened without asking me to repeat it.</em></div>

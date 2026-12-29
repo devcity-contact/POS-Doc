@@ -268,7 +268,7 @@ SecurityFilterChain apiChain(HttpSecurity http, RateLimitFilter rateLimit,
 <table>
 <thead><tr><th>Control</th><th>Windows (Electron)</th><th>Android (Capacitor)</th></tr></thead>
 <tbody>
-<tr><td>Local DB encryption</td><td>SQLCipher (AES-256). Key wrapped with DPAPI (machine + user scope).</td><td>SQLCipher via the community plugin. Key in the Android Keystore.</td></tr>
+<tr><td>Local DB encryption</td><td>SQLCipher (AES-256). Key wrapped with DPAPI for the signed-in Windows user (Electron <code>safeStorage</code>).</td><td>SQLCipher via the community plugin. Key in the Android Keystore.</td></tr>
 <tr><td>App integrity</td><td>Code-signed installer and updates (Authenticode). The updater verifies signatures.</td><td>Play-signed or MDM-distributed APK. Play Integrity check in R3.</td></tr>
 <tr><td>Process hardening</td><td><code>contextIsolation</code>, <code>sandbox</code>, no <code>nodeIntegration</code>, typed IPC allowlist, strict CSP, <code>webSecurity</code> on, no remote content loaded in the window</td><td>No cleartext traffic, WebView debugging off in release builds, exported components minimised</td></tr>
 <tr><td>Transport</td><td colspan="2">TLS 1.2+ only. Certificate pinning to the issuing CA's intermediate (with a backup pin) from R2.</td></tr>
@@ -286,7 +286,13 @@ SecurityFilterChain apiChain(HttpSecurity http, RateLimitFilter rateLimit,
 <li><strong>What the page can reach:</strong> it can't navigate away, follow a redirect elsewhere, or open a window. Every request outside the app and its server is cancelled. The server is <code>RETAILOS_API_URL</code>, and HTTPS only once installed. Every permission (camera, location, USB, serial…) is refused: devices are the main process's job, through the DeviceBridge.</li>
 <li><strong>One copy:</strong> a second start brings the window forward. Packaged, the app has no menu.</li>
 </ul>
-<p><strong>Not built yet:</strong> the signed installer, auto-update and Electron's fuses (no <code>RunAsNode</code>, no <code>NODE_OPTIONS</code> or inspector flags, an ASAR integrity check) come with the release pipeline. The encrypted database is REGA-02. A CI job, <strong>Windows register</strong>, starts the shell on Windows and checks each rule above.</p>
+<p><strong>The local database, as built</strong> (<a href="build-order.html#rega-02">REGA-02</a>):</p>
+<ul>
+<li><strong>Encryption:</strong> SQLite with SQLCipher (AES-256, <code>better-sqlite3-multiple-ciphers</code>), opened only in the main process; the page never sees the database or its key. WAL with <code>synchronous = FULL</code>, so a sale is on disk before the screen says so.</li>
+<li><strong>Key:</strong> 32 random bytes made on the first start. They are kept in <code>register.key</code> only wrapped by DPAPI for the signed-in Windows user, never in clear, and wiped from memory once the database is open. Copied to another computer or read by another Windows user, the key can't be unwrapped, so the data can't be read.</li>
+<li><strong>Refusals:</strong> no key is stored if Windows can't protect it (<code>NOT_PROTECTED</code>). A database whose key file is gone is never given a new key, because that would hide unsynced sales for good (<code>KEY_MISSING</code>). The other refusals are a key that can't be unwrapped (<code>KEY_UNREADABLE</code>), a key that doesn't open the file (<code>WRONG_KEY</code>), a database from a newer app (<code>TOO_NEW</code>) and a migration that was edited after it ran (<code>MIGRATION_CHANGED</code>). In each case the register opens no sale screen and says what to do, with the code to quote to support.</li>
+</ul>
+<p><strong>Not built yet:</strong> the signed installer, auto-update and Electron's fuses (no <code>RunAsNode</code>, no <code>NODE_OPTIONS</code> or inspector flags, an ASAR integrity check) come with the release pipeline. A CI job, <strong>Windows register</strong>, starts the shell on Windows and checks each rule above.</p>
 
 <h2 id="data-protection">Encryption and secrets</h2>
 <ul>

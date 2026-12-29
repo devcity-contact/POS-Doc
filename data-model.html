@@ -523,6 +523,7 @@ select set_config('app.tenant_id', :tenantId, true);   -- true = local to transa
 <tr><td>Search</td><td>FTS5 virtual table over product names (en/si/ta), generic names, SKU codes</td><td>Built locally from pulled data</td></tr>
 </tbody>
 </table>
+<p>Each table comes with the task that needs it. The schema is a list of numbered migrations run in order when the app starts (<a href="build-order.html#rega-02">REGA-02</a>, <code>apps/register-electron/src/db/migrations.ts</code>). Like the server's Flyway scripts they are expand-only and never edited once released: <code>schema_migration(version, name, checksum, applied_at)</code> keeps each one's SHA-256, and the register refuses to start if one changed or the database is newer than the app. Version 1 adds <code>local_meta(key, value)</code>, facts about the database itself.</p>
 <p>The local database is encrypted (SQLCipher). The key is protected by Windows DPAPI or the Android Keystore. See <a href="security.html#register-security">Register security</a>.</p>
 
 </article></main>
