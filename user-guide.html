@@ -901,13 +901,62 @@ flowchart LR
 </figure>
 
 <h2 id="try">Try it on your computer</h2>
-<p>For developers and testers, until the demo shops have passwords (<code>infra/seed/README.md</code>). A new shop walks through every screen in this guide.</p>
+<p>For developers, testers and trainers: everything in this guide runs on one Windows PC, the backend, the admin web app and the Windows register. A new shop walks through every screen. The demo shops (<code>infra/seed/README.md</code>) have no passwords or PINs yet, so create your own.</p>
+
+<h3 id="try-needs">What you need</h3>
+<table>
+<thead><tr><th>Need</th><th>Why</th><th>How</th></tr></thead>
+<tbody>
+<tr><td>Node 24.11 or newer, with Corepack</td><td>The apps and their tools; the repository asks for it</td><td>Node 24 LTS from nodejs.org, or <code>winget install OpenJS.NodeJS.LTS</code>. Use <code>corepack pnpm</code>, which runs the pnpm version the repository pins.</td></tr>
+<tr><td>Docker Desktop, running</td><td>PostgreSQL 18, the file storage (SeaweedFS) and Mailpit, which catches the e-mails</td><td>Start it before step 1. The first start downloads the images.</td></tr>
+<tr><td>Git, and both repositories side by side</td><td><code>retailos</code> and <code>Doc</code> in the same folder</td><td>—</td></tr>
+<tr><td>A phone with an authenticator app</td><td>The owner turns on two-step sign-in (<a href="#two-step-setup">Turning on two-step sign-in</a>)</td><td>Google or Microsoft Authenticator, or similar</td></tr>
+<tr><td>JDK 25 and Electron</td><td>The backend and the Windows register</td><td>Nothing to do: Gradle fetches JDK 25 itself, and <code>corepack pnpm install</code> gets Electron.</td></tr>
+</tbody>
+</table>
+<p>No <code>.env</code> file or secrets are needed: the backend's local profile has safe defaults for the local stack, and every port listens on this PC only.</p>
+
+<h3 id="try-run">Start it</h3>
+<p>One terminal for each, from the <code>retailos</code> folder:</p>
 <ol class="steps">
-<li>Start the local stack, the backend and the admin app: <code>docker compose -f infra/docker-compose.yml up -d</code>, <code>./backend/gradlew -p backend bootRun</code>, <code>pnpm --filter admin dev</code> (<a href="dev-guide.html">Developer guide</a>).</li>
-<li>Open <code>http://localhost:5173</code>, press <strong>Create your shop</strong> and fill it in (<a href="#create-shop">Creating your shop</a>).</li>
-<li>Open Mailpit at <code>http://localhost:8025</code>, where every e-mail the backend sends lands, and open the confirmation link.</li>
-<li>Sign in, follow <a href="#two-step-setup">Turning on two-step sign-in</a> with an authenticator app on your phone, sign in again with a code, and the set-up wizard opens.</li>
+<li><strong>The local stack:</strong> <code>docker compose -f infra/docker-compose.yml up -d</code>. <em>Check:</em> <code>docker compose -f infra/docker-compose.yml ps</code> shows them healthy.</li>
+<li><strong>The backend:</strong> <code>./backend/gradlew -p backend bootRun</code>, and keep it running. It migrates the database on start and listens on <code>http://localhost:8080</code> (API reference: <code>http://localhost:8080/swagger-ui.html</code>).</li>
+<li><strong>The packages, once:</strong> <code>corepack pnpm install</code>.</li>
+<li><strong>The admin web app:</strong> <code>corepack pnpm --filter admin dev</code>, then open <code>http://localhost:5173</code>.</li>
+<li><strong>The Windows register:</strong> <code>corepack pnpm --filter @retailos/register build</code>, then <code>corepack pnpm --filter @retailos/register-electron dev</code>. It talks to <code>http://localhost:8080</code>; set <code>RETAILOS_API_URL</code> for another server.</li>
 </ol>
+
+<h3 id="try-walk">Walk through it</h3>
+<ol class="steps">
+<li>In the admin app press <strong>Create your shop</strong> and fill it in (<a href="#create-shop">Creating your shop</a>).</li>
+<li>Open Mailpit at <code>http://localhost:8025</code>, where every e-mail the backend sends lands, and open the confirmation link.</li>
+<li>Sign in, turn on two-step sign-in with your phone, and sign in again with a code. The set-up wizard opens (<a href="#setup-wizard">Setting up your shop</a>).</li>
+<li>In the wizard add a register <code>R01</code> and write down its enrollment code: it works once, for 15 minutes. Make a new one in <a href="#branches-registers">Branches</a> if it runs out.</li>
+<li>In <a href="#staff-roles">Staff</a>, add a cashier without an e-mail and set their PIN. Set a PIN for yourself too, to see <a href="#register-settings">Device settings</a> as the owner.</li>
+<li>On the register, type the enrollment code (<a href="#register-setup">Setting up a register</a>), then sign in with the cashier's PIN (<a href="#register-signin">Signing in on the register</a>).</li>
+<li>Try <a href="#register-status">Register status</a>, then lock the register from <a href="#devices">Devices</a> and watch it stop (<a href="#register-locked">A locked register</a>).</li>
+</ol>
+<p>The full script, with what to expect at each step, is the walkthrough in <a href="training.html#walkthrough">Business purpose &amp; training</a>.</p>
+
+<h3 id="try-stop">Stop, or start again</h3>
+<ul>
+<li><strong>Stop:</strong> close the terminals, then <code>docker compose -f infra/docker-compose.yml down</code>. The data stays for next time.</li>
+<li><strong>Start from empty:</strong> <code>docker compose -f infra/docker-compose.yml down -v</code> deletes the local database, files and e-mails. To set the register up again too, delete its folder <code>%APPDATA%\@retailos\register-electron</code>. It holds the register's encrypted data and key; delete it only on a test PC.</li>
+</ul>
+
+<h3 id="try-problems">If it doesn't work</h3>
+<table>
+<thead><tr><th>You see</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td><code>docker</code> commands hang</td><td>Restart Docker Desktop. If its engine still doesn't start, restart Windows.</td></tr>
+<tr><td>The backend can't download libraries</td><td>Some routers' DNS refuse Maven Central (<code>repo.maven.apache.org</code>). Set the PC's DNS to 1.1.1.1 or 8.8.8.8.</td></tr>
+<tr><td>The backend can't connect to the database</td><td>The local stack isn't up, or another PostgreSQL uses port 5432: see step 1.</td></tr>
+<tr><td>Can't reach the server, in the admin app or on the register</td><td>The backend isn't running, or hasn't finished starting: see step 2.</td></tr>
+<tr><td>No e-mail arrives</td><td>It is in Mailpit at <code>http://localhost:8025</code>, never a real inbox.</td></tr>
+<tr><td>The register shows only the RetailOS start screen</td><td>It was opened in a browser, not started as the Windows app (step 5).</td></tr>
+</tbody>
+</table>
+<p><strong>Not here yet:</strong> selling (the register stops after PIN sign-in), and the register on Android. The Android CI job's debug APK installs on a phone, but it only opens its encrypted database and shows the start screen until the Android side of the register's bridge is built.</p>
 
 <h2 id="next">What comes next</h2>
 <p>These screens add their sections to this guide when they are built (<a href="build-order.html">Build order</a>):</p>
