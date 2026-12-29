@@ -19,6 +19,7 @@
     ]},
     { group: "User interface", items: [
       ["user-guide.html", "User guide"],
+      ["training.html", "Business purpose & training"],
       ["ui-screens.html", "Screens & navigation"],
       ["ui-design.html", "UI design & wireframes"],
       ["stitch-prompts.html", "Google Stitch prompts"],

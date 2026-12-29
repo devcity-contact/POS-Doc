@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business purpose & training · RetailOS</title>
+<meta name="description" content="Why each built step of RetailOS exists, from ADMA-01 to REGA-09, and how to go through the system step by step: one end-to-end walkthrough, and training plans for shop owners and managers, cashiers, new customer shops, QA testers and new software engineers.">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("retailos-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header id="topbar"></header>
+<div class="layout">
+<nav id="sidebar"></nav>
+<main class="content"><article>
+
+<h1>Business purpose & training</h1>
+<p class="lead">Why each built step of RetailOS exists, and how to go through the system step by step. Use it to train a shop's staff, to set up a new customer shop, to test a release, and to bring a new engineer up to speed.</p>
+
+<div class="callout"><span class="ct">What this page covers</span>The back office tasks <a href="build-order.html#adma-01">ADMA-01</a> to <a href="build-order.html#adma-12">ADMA-12</a> and the register app tasks <a href="build-order.html#rega-01">REGA-01</a> to <a href="build-order.html#rega-09">REGA-09</a>, as built today. The <a href="user-guide.html">User guide</a> has the detail of every screen and how each process works; this page links to it instead of repeating it. Selling is not built yet: the register stops after PIN sign-in, and on Android after its database opens (<a href="#not-yet">What you can't train yet</a>).</div>
+
+<h2 id="how-to-use">How to use this page</h2>
+<table>
+<thead><tr><th>You are</th><th>Read</th><th>Time</th><th>You're done when</th></tr></thead>
+<tbody>
+<tr><td>Shop owner or manager</td><td><a href="#purpose">Business purpose</a> (back office rows), then <a href="#train-managers">Training owners and managers</a></td><td>2 sessions of 45 minutes</td><td>You can set up a branch, a register, a cashier and their PIN alone, and lock a lost register</td></tr>
+<tr><td>Cashier</td><td><a href="#train-cashiers">Training cashiers</a></td><td>20 minutes at the till</td><td>You sign in with your PIN, sign out, and know what to do on each message</td></tr>
+<tr><td>DevCity staff setting up a new customer</td><td><a href="#onboard-customers">Setting up a new customer shop</a></td><td>One visit of about 2 hours</td><td>The shop's checklist is ticked and the owner has signed in with two-step sign-in</td></tr>
+<tr><td>QA tester</td><td><a href="#walkthrough">The walkthrough</a>, then <a href="#qa">Testing guide for QA</a></td><td>Half a day for a full pass</td><td>Every check in the QA table passes on staging, or has a bug report</td></tr>
+<tr><td>New software engineer</td><td><a href="#walkthrough">The walkthrough</a> on your own machine, then <a href="#new-engineers">Guide for new software engineers</a></td><td>Your first week</td><td>You have run everything locally, read each flow's code, and merged a small change</td></tr>
+</tbody>
+</table>
+
+<h2 id="journey">The journey, end to end</h2>
+<p>Everything built so far serves one journey: a new shop signs up, sets itself up, and its first cashier signs in on its first register. Each box names the task that built it.</p>
+<figure class="diagram">
+<pre class="mermaid">
+flowchart TD
+  A["Owner creates the shop&lt;br/&gt;and confirms the e-mail&lt;br/&gt;(ADMA-03)"] --> B["Owner signs in and&lt;br/&gt;turns on two-step sign-in&lt;br/&gt;(ADMA-01)"]
+  B --> C["Set-up wizard: business, VAT,&lt;br/&gt;branch, register, staff&lt;br/&gt;(ADMA-03)"]
+  C --> D["Business profile, branches,&lt;br/&gt;registers, receipts&lt;br/&gt;(ADMA-05, 06, 09)"]
+  C --> E["Staff and roles, PINs;&lt;br/&gt;invited staff join&lt;br/&gt;(ADMA-07, ADMA-02)"]
+  D --> F["Enrollment code for a register&lt;br/&gt;(ADMA-06, ADMA-08)"]
+  F --> G["Register app installed&lt;br/&gt;on Windows or Android&lt;br/&gt;(REGA-01, REGA-08)"]
+  G --> H["Encrypted local database&lt;br/&gt;(REGA-02, REGA-09)"]
+  H --> I["Device setup with the code&lt;br/&gt;(REGA-03)"]
+  E --> J
+  I --> J["Cashier signs in with a PIN&lt;br/&gt;(REGA-04)"]
+  J --> K["Heartbeat and status&lt;br/&gt;(REGA-05)"]
+  J --> L["Device settings for a manager&lt;br/&gt;(REGA-06)"]
+  K --> M["Devices page in the back office&lt;br/&gt;lock a lost register&lt;br/&gt;(ADMA-08, REGA-07)"]
+  B -.-> N["Menus follow the role (ADMA-04),&lt;br/&gt;own profile (ADMA-11),&lt;br/&gt;audit log of every change (ADMA-10)"]
+</pre>
+<figcaption>From sign-up to the first PIN sign-in. Dotted: what applies on every page.</figcaption>
+</figure>
+
+<h2 id="purpose">Business purpose of each step</h2>
+<p>For each task: what it gives the shop, why a shop needs it, and who uses it. Read the <strong>Why it matters</strong> column when you explain a screen to a customer: it is the answer to "why do I have to do this?".</p>
+
+<h3 id="purpose-back-office">Back office (admin web app)</h3>
+<table>
+<thead><tr><th>Task</th><th>What it gives the shop</th><th>Why it matters to the business</th><th>Who uses it</th><th>Guide</th></tr></thead>
+<tbody>
+<tr><td><a href="build-order.html#adma-01">ADMA-01</a> Sign-in and two-step sign-in (A-01, A-02)</td><td>Sign-in with work e-mail and password, a code from an authenticator app for owners and admins, ten recovery codes, staying signed in, signing out.</td><td>The back office holds the shop's prices, staff, money and tax data. A stolen password alone can't open it, so one leaked password doesn't cost the shop its takings or its customers' trust. Staying signed in all day keeps managers working instead of typing codes.</td><td>Everyone in the back office</td><td><a href="user-guide.html#sign-in">Signing in</a>, <a href="user-guide.html#two-step">Two-step</a></td></tr>
+<tr><td><a href="build-order.html#adma-02">ADMA-02</a> Reset password and accept an invitation (A-03)</td><td>A reset link by e-mail, and an invitation link with which a new person chooses their own password.</td><td>Nobody calls support for a forgotten password, and the owner never knows or sends anyone's password. New staff can start the same day they are invited.</td><td>Anyone who forgot a password; new staff</td><td><a href="user-guide.html#forgot">Forgot password</a>, <a href="user-guide.html#invitation">Invitation</a></td></tr>
+<tr><td><a href="build-order.html#adma-03">ADMA-03</a> Sign-up and set-up wizard (A-05)</td><td>A shop creates itself and gets a 30-day trial with no card, then a six-step wizard: business, VAT, first branch, first register, products (later), first staff member.</td><td>DevCity sells to many small shops: they must be able to start without a sales visit. The wizard asks only what the first sale needs, in order, so a shop is ready in minutes and can stop and come back.</td><td>New shop owner</td><td><a href="user-guide.html#create-shop">Creating your shop</a>, <a href="user-guide.html#setup-wizard">Setting up</a></td></tr>
+<tr><td><a href="build-order.html#adma-04">ADMA-04</a> Menus that follow the role</td><td>Each person sees only the pages their role allows; a page opened by link without the permission says what it needs.</td><td>Short menus mean less training and fewer mistakes: a cashier never sees prices to change. The server still checks every request, so hiding a page is for clarity, and the server's check is the protection.</td><td>Everyone</td><td><a href="user-guide.html#your-role">Your role</a></td></tr>
+<tr><td><a href="build-order.html#adma-05">ADMA-05</a> Business profile (A-80)</td><td>Name, address, phone, VAT number and logo in one place; the plan and how much of it is used; industry modules.</td><td>Receipts and tax invoices print these details, so a wrong VAT number is a tax problem. Seeing the plan's limits early means the shop asks for more registers before a new till is refused on opening day.</td><td>Owner</td><td><a href="user-guide.html#business-profile">Business profile</a></td></tr>
+<tr><td><a href="build-order.html#adma-06">ADMA-06</a> Branches and registers (A-81)</td><td>Add branches and registers, rename them, turn a register off, and make a one-time enrollment code with a QR code.</td><td>The branch code and register code make every receipt number (CMB01-R01-000155), which the IRD and returns rely on. A 15-minute one-time code lets the shop set up a till without handling passwords or keys, and a leaked code is useless after it.</td><td>Owner, branch manager</td><td><a href="user-guide.html#branches-registers">Branches and registers</a></td></tr>
+<tr><td><a href="build-order.html#adma-07">ADMA-07</a> Staff and roles (A-82)</td><td>Add staff with a role per branch, set a register PIN, deactivate someone, and build custom roles from the permission matrix.</td><td>Each person can do their job and no more: a cashier can't give discounts beyond their role, and a branch manager manages only their branch. Deactivating someone stops them at once, which matters the day a person leaves. Their sales and audit entries stay.</td><td>Owner, branch manager</td><td><a href="user-guide.html#staff-roles">Staff and roles</a></td></tr>
+<tr><td><a href="build-order.html#adma-08">ADMA-08</a> Devices (A-83)</td><td>Every enrolled register: online or not, app version, sales waiting, clock, free disk; Needs help; lock and unlock with a reason.</td><td>A problem is seen before the branch phones, for example a till offline with sales waiting. A stolen tablet is locked in seconds, so nobody can sell on it or read the shop's data, and sales already made on it are never lost.</td><td>Owner, branch manager</td><td><a href="user-guide.html#devices">Devices</a></td></tr>
+<tr><td><a href="build-order.html#adma-09">ADMA-09</a> Receipts (A-84)</td><td>Header, footer, return policy, what to print (logo, cashier, VAT, barcode, QR), language and paper width, with a live preview.</td><td>Every register prints the same correct receipt without anyone setting up each printer. The VAT breakdown and the receipt barcode make tax checks and returns quick; Sinhala and Tamil product names serve every customer.</td><td>Owner</td><td><a href="user-guide.html#receipts">Receipts</a></td></tr>
+<tr><td><a href="build-order.html#adma-10">ADMA-10</a> Audit log (A-87)</td><td>Who changed what and when, with before and after, filtered by period, area and person. Entries can't be changed, and a nightly check proves none were.</td><td>The owner can answer "who changed this price?" or "who unlocked that till?" from facts. It deters misuse, settles disputes between staff, and is evidence for an accountant or auditor.</td><td>Owner, accountant</td><td><a href="user-guide.html#audit-log">Audit log</a></td></tr>
+<tr><td><a href="build-order.html#adma-11">ADMA-11</a> My profile (A-90)</td><td>Your language on any browser, password change, two-step sign-in, and where you are signed in, with sign-out of a browser you no longer use.</td><td>Each person keeps their own account safe without asking the owner, and a forgotten sign-in on a shared computer can be ended from home.</td><td>Everyone in the back office</td><td><a href="user-guide.html#my-profile">Your profile</a></td></tr>
+<tr><td><a href="build-order.html#adma-12">ADMA-12</a> Browser tests for these screens</td><td>Automated Playwright tests that click through every back office screen above, on a desktop and a phone, including refusals and lost connections.</td><td>Each release keeps working for shops already using it: a change that breaks sign-in or staff is caught before it is merged, not by a shop on a Monday morning.</td><td>Engineers, QA</td><td><a href="dev-guide.html#testing">Developer guide › Testing</a></td></tr>
+</tbody>
+</table>
+
+<h3 id="purpose-register">Register app (Windows and Android)</h3>
+<table>
+<thead><tr><th>Task</th><th>What it gives the shop</th><th>Why it matters to the business</th><th>Who uses it</th><th>Guide</th></tr></thead>
+<tbody>
+<tr><td><a href="build-order.html#rega-01">REGA-01</a> Hardened Windows app</td><td>The register on a Windows PC as one locked-down window: it can't browse elsewhere, run other code, or use the camera or USB on its own.</td><td>A till is used by many people and sometimes by customers. A page that can only do what the register needs can't be turned into a way into the shop's data.</td><td>Cashiers (they just see the register)</td><td><a href="user-guide.html#register-windows">The register on Windows</a></td></tr>
+<tr><td><a href="build-order.html#rega-02">REGA-02</a> Encrypted database on Windows</td><td>The register's data is kept on the PC, encrypted with a key only that Windows user can unlock. If it can't open, a screen says why and gives a code for support.</td><td>The register must sell when the internet is down, so sales are kept on the PC. A stolen PC or copied file shows nothing readable, which protects the shop's sales and customers.</td><td>Cashiers; support</td><td><a href="user-guide.html#register-data">The register's data</a></td></tr>
+<tr><td><a href="build-order.html#rega-03">REGA-03</a> Device setup (R-01)</td><td>Type the enrollment code once; the register makes its own key and becomes a known register of the branch, with its receipt numbering.</td><td>Setting up a till takes a minute and no technician. Only registers the shop created can join, and the key never leaves the device, so nobody can pretend to be a till.</td><td>Owner or manager, once per till</td><td><a href="user-guide.html#register-setup">Setting up a register</a></td></tr>
+<tr><td><a href="build-order.html#rega-04">REGA-04</a> PIN sign-in (R-02)</td><td>Staff tap their name and type their 4–6 digit PIN; 5 wrong PINs make the register wait 5 minutes.</td><td>Sign-in takes seconds, so a busy counter keeps moving, and every sale will carry the name of who made it. The wait stops someone guessing a colleague's PIN.</td><td>Cashiers, managers</td><td><a href="user-guide.html#register-signin">Signing in on the register</a></td></tr>
+<tr><td><a href="build-order.html#rega-05">REGA-05</a> Heartbeat and status (R-19)</td><td>The register reports to the server every minute; the status screen shows connection, clock, storage and app version, with Test connection.</td><td>Support can solve most calls by asking the shop to read one screen. The back office sees which tills are offline, out of disk or on an old version, before sales are at risk.</td><td>Manager, support</td><td><a href="user-guide.html#register-status">The register's status</a></td></tr>
+<tr><td><a href="build-order.html#rega-06">REGA-06</a> Device settings (R-20)</td><td>Printer (USB or network, paper width, Sinhala and Tamil as an image, drawer, copies), scanner and display (theme, language), for someone with <code>device.manage</code>. Each change is audited.</td><td>Each counter's hardware is different; the shop sets it up itself instead of waiting for support. Only managers can change it, so a till isn't broken by accident.</td><td>Owner, manager</td><td><a href="user-guide.html#register-settings">Device settings</a></td></tr>
+<tr><td><a href="build-order.html#rega-07">REGA-07</a> Locked register</td><td>A register locked in the back office signs out whoever is on it and shows a lock screen, also after a restart and offline, until it is unlocked.</td><td>A stolen or misused till stops being useful at once and stays stopped. Unlocking is a deliberate, audited act of the owner.</td><td>Owner (locks); everyone (sees it)</td><td><a href="user-guide.html#register-locked">A locked register</a></td></tr>
+<tr><td><a href="build-order.html#rega-08">REGA-08</a> Hardened Android app</td><td>The register as an Android app for phones and tablets: HTTPS only, no debugging in release builds, no backups of its data, and nothing other apps can open.</td><td>Small shops, and the Lite plan, sell from a phone or tablet. The same protection as Windows means a shop can choose cheaper hardware without weaker security.</td><td>Cashiers on Android</td><td><a href="security.html#register-security">Security › Register</a></td></tr>
+<tr><td><a href="build-order.html#rega-09">REGA-09</a> Encrypted database on Android</td><td>The same encrypted local data and schema on Android, with the key in the Android Keystore, and the same problem screen.</td><td>A phone register sells offline like a PC one, and a lost phone leaks nothing. One schema for both means one sync and one set of fixes.</td><td>Cashiers on Android; support</td><td><a href="user-guide.html#register-data">The register's data</a></td></tr>
+</tbody>
+</table>
+
+<h2 id="walkthrough">The walkthrough, step by step</h2>
+<p>One pass through everything built, in the order a real shop meets it. Trainers use it as the demo script, QA as the happy path, new engineers as their first day. Each step says what to expect; if you don't see it, stop and note what you saw.</p>
+<div class="callout tip"><span class="ct">Before you start</span>Use <strong>staging</strong> (testers, trainers), or run it locally (engineers: <a href="user-guide.html#try">Try it on your computer</a>, and Mailpit at <code>http://localhost:8025</code> for e-mails). You need a phone with an authenticator app, and for the register part a Windows PC with the register app (<code>pnpm --filter @retailos/register-electron dev</code> locally, with <code>RETAILOS_API_URL</code> set to the server).</div>
+
+<h3 id="walk-office">Part 1 · The back office (about 30 minutes)</h3>
+<ol class="steps">
+<li><strong>Create the shop.</strong> On sign-in press <strong>Create your shop</strong>, fill in the form with a first branch such as <em>Colombo 03</em>, code <code>CMB01</code>. <em>Expect:</em> Check your e-mail.</li>
+<li><strong>Confirm the e-mail.</strong> Open the link. <em>Expect:</em> sign-in opens with Your e-mail is confirmed.</li>
+<li><strong>Sign in and turn on two-step sign-in.</strong> Scan the QR code, type the app's code, download the ten recovery codes, tick and finish, then sign in again with a new code. <em>Expect:</em> the set-up wizard opens.</li>
+<li><strong>Run the wizard.</strong> Business and what you sell, VAT number (e.g. <code>114128890-7000</code>), branch address, a register <code>R01</code> with its enrollment code (write it down: 15 minutes), skip products, invite a manager. <em>Expect:</em> Your shop is set up.</li>
+<li><strong>Check the role menus.</strong> Note the menu groups. Later, sign in as the invited manager and compare. <em>Expect:</em> the manager sees fewer pages; a typed link to Business says This page isn't for you.</li>
+<li><strong>Business profile.</strong> Setup › Business: change the phone, upload a logo, look at the plan's usage. <em>Expect:</em> Save works; usage shows 1 branch and 1 register.</li>
+<li><strong>Branches and registers.</strong> Setup › Branches: add a second register <code>R02</code>, make its enrollment code. <em>Expect:</em> a code like <code>K7QM-3XZP-9WTB</code> and a QR code.</li>
+<li><strong>Staff.</strong> Management › Staff: add a cashier without an e-mail (register-only), set their PIN, e.g. <code>4831</code>; try <code>1234</code> first. Then open the invited manager and set their PIN too, e.g. <code>2580</code>: only people with a PIN appear on the register. <em>Expect:</em> 1234 is refused; the others save.</li>
+<li><strong>Receipts.</strong> Setup › Receipts: change the thank-you line, switch 58 mm. <em>Expect:</em> the preview changes as you type and cuts long lines at 32 characters.</li>
+<li><strong>Join as the invited manager.</strong> Open the invitation e-mail, choose a password, sign in. <em>Expect:</em> Welcome!, then the shorter menu.</li>
+<li><strong>Your profile.</strong> Choose your name at the bottom of the menu: switch the language to සිංහල, look at Where you're signed in. <em>Expect:</em> the app switches language and lists this browser.</li>
+<li><strong>Audit log.</strong> As the owner, Setup › Audit log. <em>Expect:</em> every change above, newest first, with who did it and before and after.</li>
+</ol>
+
+<h3 id="walk-register">Part 2 · The register (about 20 minutes)</h3>
+<ol class="steps">
+<li><strong>Start the register app.</strong> <em>Expect:</em> Register setup (R-01). If it says the data can't be opened, note the code and see <a href="user-guide.html#register-data">The register's data</a>.</li>
+<li><strong>Enroll.</strong> Type the enrollment code from Part 1 step 7 (make a new one if 15 minutes passed). <em>Expect:</em> Who's working? with the cashier and the manager, and a line saying <code>CMB01-R02</code> is set up.</li>
+<li><strong>Sign in as the cashier.</strong> Tap their name, type a wrong PIN, then <code>4831</code>. <em>Expect:</em> Wrong PIN, then Hello with their name. No Device settings button.</li>
+<li><strong>Register status.</strong> Press <strong>Register status</strong>, then <strong>Test connection</strong>. <em>Expect:</em> Online with a time in ms, Clock in sync, free disk, version, branch and register.</li>
+<li><strong>Sign out and sign in as the manager.</strong> <em>Expect:</em> a Device settings button.</li>
+<li><strong>Device settings.</strong> Set the printer to Network with an address, 58 mm, and the language to සිංහල; Save. <em>Expect:</em> Saved on this register, and the screens switch to Sinhala.</li>
+<li><strong>See it in the back office.</strong> Setup › Branches › Devices. <em>Expect:</em> <code>CMB01-R02</code> online, seen within the last minute, Windows.</li>
+<li><strong>Lock it.</strong> Lock the register with the reason <em>training</em>. On the register, wait up to a minute or press Test connection. <em>Expect:</em> This register is locked; whoever was signed in is signed out. Restart the app: still locked.</li>
+<li><strong>Unlock it.</strong> Unlock with a reason, then press <strong>Check again</strong> on the register. <em>Expect:</em> Who's working? again.</li>
+<li><strong>Five wrong PINs.</strong> Type a wrong PIN five times. <em>Expect:</em> the register waits 5 minutes before anyone can try again.</li>
+</ol>
+
+<h2 id="train-managers">Training owners and managers</h2>
+<p>Two sessions, at the shop's own computer, with their real shop or a training copy on staging. Let them press every button: the trainer only talks.</p>
+<table>
+<thead><tr><th>Session</th><th>Cover</th><th>Exercise</th><th>They can now</th></tr></thead>
+<tbody>
+<tr><td>1 · Getting in and the shop's set-up (45 min)</td><td><a href="#purpose-back-office">Why</a> two-step sign-in and recovery codes matter; the wizard; Business; Receipts; the role menus</td><td>Sign in with a code; use a recovery code once; fix the VAT number; change the receipt footer and read the preview</td><td>Get in, and get back in after losing a phone, without support</td></tr>
+<tr><td>2 · People and registers (45 min)</td><td>Staff and roles, PINs, deactivating; Branches and registers; enrollment codes; Devices; locking; the audit log</td><td>Add a cashier and set their PIN; add a register and enroll it; lock and unlock it; find both in the audit log</td><td>Open a new till and onboard or remove a cashier alone</td></tr>
+</tbody>
+</table>
+<p><strong>Points to stress:</strong></p>
+<ul>
+<li>Keep the recovery codes somewhere safe, not on the shop's PC. There is no self-service reset of two-step sign-in yet.</li>
+<li>The branch code is printed on every receipt and never changes. Choose it once, carefully.</li>
+<li>Tell a cashier their PIN in person: it isn't shown again. Easy PINs such as 1111 are refused.</li>
+<li>Deactivate a person the day they leave: they are signed out everywhere at once, and their sales stay.</li>
+<li>Lock a lost or stolen register first, then call support. Nothing on it is lost.</li>
+</ul>
+
+<h2 id="train-cashiers">Training cashiers</h2>
+<p>At the till, 20 minutes. Cashiers only use the register app.</p>
+<ol class="steps">
+<li>Show <strong>Who's working?</strong>: tap your own name, never a colleague's, because every sale will carry the name of who made it.</li>
+<li>Type your PIN on the keypad or the keyboard and press <strong>Sign in</strong>. Practise a wrong PIN once.</li>
+<li><strong>Sign out</strong> when you leave the till, even for a break.</li>
+<li>Show <strong>Register status</strong>: if support calls, read this screen to them.</li>
+</ol>
+<table>
+<thead><tr><th>If the register says</th><th>The cashier</th></tr></thead>
+<tbody>
+<tr><td>Wrong PIN</td><td>Types it again, slowly.</td></tr>
+<tr><td>Too many wrong PINs. Try again in 5 minutes</td><td>Waits, or asks the manager to check the PIN in Staff.</td></tr>
+<tr><td>You have no role at this branch</td><td>Asks the manager: they add the role in Staff.</td></tr>
+<tr><td>Can't reach RetailOS</td><td>Tells the manager. For now sign-in needs the internet; selling offline comes with the sales tasks.</td></tr>
+<tr><td>This register is locked</td><td>Calls the manager or owner. Doesn't restart or reinstall anything.</td></tr>
+<tr><td>This register's data can't be opened</td><td>Reads the code to support. Deletes nothing: unsent sales may be on it.</td></tr>
+</tbody>
+</table>
+
+<h2 id="onboard-customers">Setting up a new customer shop</h2>
+<p>For DevCity staff helping a new customer shop through its first day. The shop owns its account: DevCity staff guide, the owner types.</p>
+<table>
+<thead><tr><th>When</th><th>Do</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Before the visit</td><td>Ask for: the business name and VAT number, branch names and the codes they want (e.g. <code>CMB01</code>), how many tills, who will be owner and managers with their e-mails, cashiers' names. Check the plan allows their branches and registers (<a href="plans.html">Plans</a>).</td><td>The branch code can't change later, and a plan limit refused on the day stops the set-up.</td></tr>
+<tr><td>At the shop · 1</td><td>The owner creates the shop on their own phone or PC, confirms the e-mail, and turns on two-step sign-in on <strong>their</strong> phone. They save the recovery codes on paper.</td><td>The owner, not DevCity, holds the keys to the shop.</td></tr>
+<tr><td>At the shop · 2</td><td>Run the wizard together; invite the managers; add the cashiers and set their PINs; set up Receipts.</td><td>Everything the first sale needs, in the order the wizard asks.</td></tr>
+<tr><td>At the shop · 3</td><td>Install the register on each till, make an enrollment code per register, enroll it, and set its printer and language in Device settings.</td><td>Each till knows its branch and receipt numbers.</td></tr>
+<tr><td>At the shop · 4</td><td>Each cashier signs in once with their PIN. Show the owner Devices and lock and unlock one till together.</td><td>The owner has seen the panic button before they need it.</td></tr>
+<tr><td>Before leaving</td><td>Tick the checklist below; give <a href="#train-managers">manager</a> and <a href="#train-cashiers">cashier</a> training.</td><td>The shop can carry on without calling.</td></tr>
+</tbody>
+</table>
+<p><strong>Checklist:</strong> owner signs in with two-step sign-in ☐ · recovery codes kept off the shop PC ☐ · VAT number and logo on Business ☐ · every branch and register added ☐ · receipt footer and paper width set ☐ · managers invited and joined ☐ · every cashier has a PIN and has signed in ☐ · every till enrolled and online in Devices ☐ · printer and language set on each till ☐ · owner has locked and unlocked a till ☐.</p>
+
+<h2 id="qa">Testing guide for QA</h2>
+<p>Run the <a href="#walkthrough">walkthrough</a> first: that is the happy path. Then the checks below, which are the refusals and edge cases a shop will meet. Report a failure with the screen, what you did, what you saw, and the <strong>Reference</strong> under the error (<a href="user-guide.html#reference">When something goes wrong</a>).</p>
+<table>
+<thead><tr><th>Task</th><th>Check</th><th>Expect</th></tr></thead>
+<tbody>
+<tr><td>ADMA-01</td><td>Wrong password; then 5 or more wrong tries</td><td><code>AUTH-002</code>, the same for an unknown e-mail; then <code>REQ-008</code>, a pause</td></tr>
+<tr><td>ADMA-01</td><td>An old app code; a used recovery code</td><td>Refused; each recovery code works once</td></tr>
+<tr><td>ADMA-01</td><td>Reload a page; open a second tab; sign out and press Back</td><td>Still signed in; then the shop doesn't come back after sign-out</td></tr>
+<tr><td>ADMA-02</td><td>Reset link after 30 minutes, or used twice; a well-known leaked password</td><td>This link no longer works; the password is refused</td></tr>
+<tr><td>ADMA-02</td><td>Invitation link after 7 days</td><td>This link no longer works</td></tr>
+<tr><td>ADMA-03</td><td>Sign up with an e-mail that has an account; sign in before confirming</td><td>Already has an account; <code>AUTH-015</code> and a new link</td></tr>
+<tr><td>ADMA-03</td><td>Leave the wizard half-way, sign in again</td><td>The dashboard shows Finish setting up your shop with Continue setup</td></tr>
+<tr><td>ADMA-04</td><td>As a cashier or accountant, type the address of Business or Staff</td><td>This page isn't for you, naming the permission</td></tr>
+<tr><td>ADMA-05</td><td>Save the profile in two browsers, one after the other</td><td>The second says it changed meanwhile (<code>REQ-006</code>)</td></tr>
+<tr><td>ADMA-05</td><td>A 600 KB logo; a VAT number without the dash</td><td>Both refused, with the rule</td></tr>
+<tr><td>ADMA-06</td><td>Add branches or registers past the plan's limit</td><td><code>PLAN-001</code></td></tr>
+<tr><td>ADMA-06</td><td>A second enrollment code for the same register</td><td>The first stops working</td></tr>
+<tr><td>ADMA-07</td><td>PIN <code>1111</code>; deactivate the last person who manages users</td><td>Refused; <code>AUTH-012</code></td></tr>
+<tr><td>ADMA-07</td><td>As a branch manager, open a person of another branch or give a role for every branch</td><td>Not offered; their other roles show locked</td></tr>
+<tr><td>ADMA-08</td><td>Lock a register; unlock a retired one</td><td>It stops at its next contact; <code>DEV-003</code></td></tr>
+<tr><td>ADMA-09</td><td>A 50-character header line on 58 mm paper</td><td>The counter warns; the preview cuts at 32</td></tr>
+<tr><td>ADMA-10</td><td>As the owner on the Lite or Starter plan</td><td>The viewer says it starts at Business (<code>PLAN-001</code>); entries are still recorded</td></tr>
+<tr><td>ADMA-11</td><td>Change the password with a wrong current one; Sign out everywhere else</td><td><code>AUTH-016</code>; other browsers are signed out within 10 minutes</td></tr>
+<tr><td>REGA-02</td><td>Copy the register's data folder to another Windows user and start it</td><td>Data can't be opened, <code>KEY_UNREADABLE</code>; nothing is deleted</td></tr>
+<tr><td>REGA-03</td><td>A code typed wrongly; a code older than 15 minutes, or already used</td><td>Says the shape is wrong; says the code isn't valid. Once enrolled, the register never shows setup again</td></tr>
+<tr><td>REGA-04</td><td>Five wrong PINs; a person with no role at this branch; no internet</td><td>Wait 5 minutes; no role at this branch; can't reach RetailOS</td></tr>
+<tr><td>REGA-05</td><td>Stop the server, press Test connection; set the PC's clock 10 minutes off</td><td>Offline, needs attention; the clock card needs attention, and Devices shows it</td></tr>
+<tr><td>REGA-06</td><td>As a cashier, look for Device settings; a network printer with no address</td><td>Not offered; Type the network printer's address</td></tr>
+<tr><td>REGA-07</td><td>Lock, restart the register with the internet off</td><td>Still locked; opens only after unlock and Check again</td></tr>
+<tr><td>REGA-08, REGA-09</td><td>Install the debug APK from the Android CI job (an artifact for 7 days) on a phone; start it twice</td><td>The start screen both times, after the encrypted database opens. The release build's hardening (no debugging, no cleartext, no backup) is checked by CI, since the release APK isn't signed yet</td></tr>
+</tbody>
+</table>
+<p><strong>Already automated:</strong> the admin app's Playwright tests (<code>apps/admin/e2e/</code>, ADMA-12) and the Windows register's (<code>apps/register-electron/e2e/</code>) run on every pull request. QA's time is best spent on what they can't cover: real e-mail, real phones and authenticator apps, real printers and networks, and staging's data.</p>
+
+<h2 id="new-engineers">Guide for new software engineers</h2>
+<p>Your first week. The rules of the repository are in <a href="ai-guide.html">AGENTS.md</a> (the invariants INV-01 to INV-15) and the <a href="dev-guide.html">Developer guide</a>; read them on day 1.</p>
+<table>
+<thead><tr><th>Day</th><th>Do</th><th>Read</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Run the stack locally and do the <a href="#walkthrough">walkthrough</a> on your machine. Run <code>./backend/gradlew -p backend test modulithVerify</code> and <code>pnpm -r test lint</code>.</td><td><a href="index.html">Overview</a>, <a href="glossary.html">Glossary</a>, <a href="dev-guide.html">Developer guide</a>, <a href="architecture.html">System architecture</a></td></tr>
+<tr><td>2</td><td>Follow one back office flow through the code: sign-in, from the page to the endpoint, the service, the table and its test.</td><td><a href="modules.html">Backend modules</a>, <a href="module-boundaries.html">Module boundaries</a>, <a href="endpoints.html">API endpoints</a></td></tr>
+<tr><td>3</td><td>Follow the register: enrollment and PIN sign-in, from the screen through <code>window.retailos</code> to the main process and the server.</td><td><a href="security.html#register-security">Security › Register</a>, <a href="offline-sync.html">Offline & sync</a>, <a href="data-model.html">Data model</a></td></tr>
+<tr><td>4–5</td><td>Make a small change with a test, on a branch named as in <a href="branches.html">Branches & naming</a>; open a pull request with the template and its security checklist; merge only when <strong>CI result</strong> is green.</td><td><a href="repository.html">Repository & GitHub</a>, <a href="build-order.html">Build order</a></td></tr>
+</tbody>
+</table>
+
+<h3 id="code-map">Where each step lives in the code</h3>
+<table>
+<thead><tr><th>Tasks</th><th>Screens and app code</th><th>Server side</th><th>Tests</th></tr></thead>
+<tbody>
+<tr><td>ADMA-01, 02, 03</td><td><code>apps/admin/src/auth</code>, <code>routes/_auth/*</code>, <code>onboarding</code>, <code>session.tsx</code></td><td><code>backend/…/iam</code> (sign-in, two-step, invitations), <code>tenancy</code> (sign-up, onboarding)</td><td><code>apps/admin/e2e/signIn.spec.ts</code>, <code>newShop.spec.ts</code>, <code>passwordLinks.spec.ts</code></td></tr>
+<tr><td>ADMA-04</td><td><code>apps/admin/src/shell</code></td><td><code>GET /api/v1/me</code> (<code>iam</code>); <code>@PreAuthorize</code> on every endpoint</td><td><code>permissions.spec.ts</code>, <code>shell.spec.ts</code></td></tr>
+<tr><td>ADMA-05, 06, 08, 09</td><td><code>apps/admin/src/business</code>, <code>branches</code>, <code>devices</code>, <code>receipts</code></td><td><code>tenancy</code>, <code>devices</code></td><td><code>business.spec.ts</code>, <code>branches.spec.ts</code>, <code>devices.spec.ts</code>, <code>receipts.spec.ts</code></td></tr>
+<tr><td>ADMA-07, 10, 11</td><td><code>apps/admin/src/staff</code>, <code>audit</code>, <code>account</code></td><td><code>iam</code> (users, roles, PINs), <code>audit</code> (hash chain)</td><td><code>staff.spec.ts</code>, <code>audit.spec.ts</code>, <code>account.spec.ts</code>, <code>problems.spec.ts</code></td></tr>
+<tr><td>REGA-01, 02</td><td><code>apps/register-electron/src</code>: <code>main.ts</code>, <code>bridge.ts</code>, <code>preload.cts</code>, <code>db/</code></td><td>—</td><td><code>src/*.test.ts</code>, <code>e2e/shell.spec.ts</code>, <code>e2e/database.spec.ts</code></td></tr>
+<tr><td>REGA-03 to 07</td><td><code>apps/register-electron/src/device/</code> (enroll, server, signin, heartbeat, settings, lock); screens in <code>apps/register/src/screens/</code></td><td><code>devices</code> (enroll, token, heartbeat, lock), <code>iam</code> (PIN sign-in)</td><td><code>src/device/*.test.ts</code>, <code>apps/register/src/App.test.tsx</code>, <code>e2e/setup</code>, <code>signin</code>, <code>status</code>, <code>settings</code>, <code>locked.spec.ts</code></td></tr>
+<tr><td>REGA-08, 09</td><td><code>apps/register-android</code> (manifest, <code>MainActivity</code>, <code>capacitor.config.ts</code>); <code>apps/register/src/android/</code>; schema in <code>packages/register-core/src/store</code></td><td>—</td><td><code>infra/ci/android-manifest-test.py</code>, <code>apps/register/src/android/database.test.ts</code>, <code>register-core</code> tests</td></tr>
+</tbody>
+</table>
+
+<h2 id="not-yet">What you can't train yet</h2>
+<ul>
+<li><strong>Selling:</strong> opening a shift, checkout, payments, receipts printing and returns come with the sales tasks. The register stops at "Hello" after PIN sign-in.</li>
+<li><strong>Offline sign-in:</strong> PIN sign-in needs the internet until the register syncs PINs (<a href="build-order.html#pull-06">PULL-06</a>).</li>
+<li><strong>Android beyond the database:</strong> on Android the register opens its encrypted database and shows the start screen. Enrollment and PIN sign-in on a phone need the Android side of the register's bridge, which isn't in the build order yet (so <a href="build-order.html#t3-08">T3-08</a> can't pass).</li>
+<li><strong>Products, prices and stock:</strong> the wizard's Products step is left for later until the catalog tasks.</li>
+<li><strong>Printer and drawer tests:</strong> printing and opening the drawer come with <a href="build-order.html#regx-10">REGX-10</a>; Device settings only saves the printer's profile today.</li>
+</ul>
+
+</article></main>
+<aside id="toc"></aside>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
