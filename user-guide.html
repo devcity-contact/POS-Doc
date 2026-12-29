@@ -711,6 +711,45 @@ sequenceDiagram
 <figcaption>The register reports to the server every minute; the status screen shows what it last learned.</figcaption>
 </figure>
 <p><strong>How it works:</strong> from the moment it is enrolled, the register sends a heartbeat every minute with its own token: its free disk space, its clock, and how many items wait to be sent. The server keeps it for the back office's <a href="#devices">Devices</a> list and for support, and answers with its own time and the oldest app version it works with. The register measures its clock against that answer and the time the call took. The screen asks the app for the latest result every few seconds while it's open. <strong>Not built yet:</strong> the sync queue and blocked items (nothing is queued until sales are sent, PUSH tasks), the last pull and push, the printer, drawer and scanner checks, <strong>Sync now</strong>, uploading logs, and a full resync with a manager PIN. Until then the heartbeat says nothing is waiting.</p>
+<h3 id="register-settings">Device settings (R-20)</h3>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop manager setting up a till, I want to tell the register which printer and paper it has, how the scanner ends a code, and which language and theme to show, so that it works with this counter's hardware without calling support.</em></div>
+<ol class="steps">
+<li>Sign in with your PIN. Owners and managers (anyone with <code>device.manage</code> at this branch) see <strong>Device settings</strong>; cashiers don't.</li>
+<li>Pick a tab: <strong>Printer</strong>, <strong>Scanner</strong> or <strong>Display &amp; language</strong>, and change what you need.</li>
+<li>Press <strong>Save</strong>. The bar at the bottom says when there are unsaved changes; <strong>Discard</strong> puts them back.</li>
+</ol>
+<table>
+<thead><tr><th>Tab</th><th>Setting</th><th>Choices</th></tr></thead>
+<tbody>
+<tr><td rowspan="5">Printer</td><td>Connection</td><td>USB, or Network with the printer's address and port (usually 9100)</td></tr>
+<tr><td>Paper width</td><td>80 mm (40 characters a line) or 58 mm (32)</td></tr>
+<tr><td>Print Sinhala and Tamil as an image</td><td>On for printers without those fonts, which is most of them</td></tr>
+<tr><td>Open the cash drawer on cash sales</td><td>On when the drawer is wired to the printer</td></tr>
+<tr><td>Copies per receipt</td><td>1 or 2</td></tr>
+<tr><td rowspan="3">Scanner</td><td>Key after each scan</td><td>Enter, Tab or none</td></tr>
+<tr><td>Prefix to ignore</td><td>Up to 4 characters some scanners add in front</td></tr>
+<tr><td>Test the scanner</td><td>Scan anything into the box: it shows what arrived</td></tr>
+<tr><td rowspan="2">Display &amp; language</td><td>Theme</td><td>Light (the default: shops are bright), Dark, or Auto (follows Windows)</td></tr>
+<tr><td>Language</td><td>English, සිංහල or தமிழ்: the register's screens from the next screen on</td></tr>
+</tbody>
+</table>
+<figure class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  actor Manager
+  participant UI as Settings screen (R-20)
+  participant Main as Register app (main process)
+  participant DB as Encrypted local database
+  Note over Main: at PIN sign-in, GET /api/v1/me: their permissions at this branch
+  Manager->>UI: change, Save
+  UI->>Main: saveSettings(settings)
+  Main->>Main: device.manage here? settings valid?
+  Main->>DB: device_setting + local_audit (one transaction)
+  Main-->>UI: saved
+</pre>
+<figcaption>The app's main process checks the permission and the values; the page only asks.</figcaption>
+</figure>
+<p><strong>How it works:</strong> the settings belong to this register and are kept in its encrypted database, so they work offline and survive a restart. At PIN sign-in the register reads the person's permissions with their token (<code>GET /api/v1/me</code>) and keeps those held at its branch. Saving checks <code>device.manage</code> there and every value's shape, in the main process. Each save writes an audit entry on the register (<code>device.settings_changed</code>, before and after), which goes to the server's audit log when sync sends facts (PUSH tasks). Language and theme apply as soon as they are saved, before anyone signs in too. <strong>Not built yet:</strong> printing, the test print and opening the drawer (<a href="build-order.html#regx-10">REGX-10</a>), reading scans in a sale (<a href="build-order.html#regc-04">REGC-04</a>), the receipt preview, Bluetooth printers (Android), touch mode and training mode. The receipt's header, footer and logo are the shop's, set in the back office (<a href="#receipts">Receipts</a>).</p>
 <h3 id="register-data">The register's data</h3>
 <p>The register keeps its data on the computer, so it can sell when the internet is down. That data is encrypted, with a key that only the Windows user who set up the register can unlock. A copied file, a stolen disk or another Windows account sees nothing readable.</p>
 <figure class="diagram">
