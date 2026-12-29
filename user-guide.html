@@ -64,7 +64,7 @@ flowchart LR
 <li>On sign-in, press <strong>Create your shop</strong>.</li>
 <li>Fill in <strong>Business name</strong>, <strong>Your name</strong>, <strong>Work e-mail</strong>, a password typed twice, and the <strong>First branch name</strong>, e.g. Colombo 03.</li>
 <li>Optionally give the branch a <strong>code</strong>: 2 to 12 capitals and digits, such as <code>CMB01</code>. It starts every receipt number and never changes, so choose with care; left empty, it is <code>MAIN</code>.</li>
-<li>Press <strong>Create my shop</strong>. The page says <strong>Check your e-mail</strong>; the e-mail comes in the language the page is in.</li>
+<li>Press <strong>Create my shop</strong>. The page says <strong>Check your e-mail</strong>; the e-mail comes in the language the page is in. On a test PC (<a href="#try">Try it on your computer</a>) it adds that no real e-mail is sent, with <strong>Open Mailpit</strong>, where the e-mail is.</li>
 <li>Open the link in the e-mail within 2 days. It confirms your address at once and opens sign-in with <em>Your e-mail is confirmed</em>.</li>
 <li>Sign in. As the owner you turn on two-step sign-in first (<a href="#two-step-setup">Turning on two-step sign-in</a>); then the set-up wizard opens.</li>
 </ol>
@@ -276,7 +276,7 @@ sequenceDiagram
 <ol class="steps">
 <li>On sign-in, press <strong>Forgot password?</strong> under the password.</li>
 <li>Enter your <strong>Work e-mail</strong> and press <strong>Send reset link</strong>.</li>
-<li>The page says <strong>Check your e-mail</strong>. It says the same whether or not the address has an account, so nobody can use it to find out who works at a shop.</li>
+<li>The page says <strong>Check your e-mail</strong> (on a test PC, with <strong>Open Mailpit</strong>). It says the same whether or not the address has an account, so nobody can use it to find out who works at a shop.</li>
 <li>Open the e-mail <em>Reset your RetailOS password</em> and its link, within 30 minutes. It opens <strong>Choose a new password</strong>.</li>
 <li>Type a new password twice. It needs at least 10 characters; a short sentence you'll remember works well. Tick <strong>Show passwords</strong> to check what you typed.</li>
 <li>Press <strong>Save new password</strong>. You're signed out everywhere, on every browser, and sign-in says <em>Your password is changed</em>. Sign in with the new password (and a code, if you have two-step sign-in: it stays on).</li>
@@ -942,7 +942,7 @@ flowchart LR
 <h3 id="try-walk">Walk through it</h3>
 <ol class="steps">
 <li>In the admin app press <strong>Create your shop</strong> and fill it in (<a href="#create-shop">Creating your shop</a>).</li>
-<li>Open Mailpit at <code>http://localhost:8025</code>, where every e-mail the backend sends lands, and open the confirmation link.</li>
+<li>Press <strong>Open Mailpit</strong> on <strong>Check your e-mail</strong>, or open <code>http://localhost:8025</code>: every e-mail the backend sends lands there, never in a real inbox. Open the confirmation link.</li>
 <li>Sign in, turn on two-step sign-in with your phone, and sign in again with a code. The set-up wizard opens (<a href="#setup-wizard">Setting up your shop</a>).</li>
 <li>In the wizard add a register <code>R01</code> and write down its enrollment code: it works once, for 15 minutes. Make a new one in <a href="#branches-registers">Branches</a> if it runs out.</li>
 <li>In <a href="#staff-roles">Staff</a>, add a cashier without an e-mail and set their PIN. Set a PIN for yourself too, to see <a href="#register-settings">Device settings</a> as the owner.</li>
