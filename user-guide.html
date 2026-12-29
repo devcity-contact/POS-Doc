@@ -580,6 +580,31 @@ sequenceDiagram
 <p>The prototype's theme choice is the switch in the top bar; changing your own register PIN and your recent activity are not on this page yet: a manager sets PINs on <a href="#staff-roles">Staff</a>.</p>
 <p><strong>How it works:</strong> the page reads <code>GET /api/v1/me</code> and <code>GET /api/v1/me/sessions</code>. It saves with <code>PUT /api/v1/me/language</code> and <code>PUT /api/v1/me/password</code>, ends a sign-in with <code>DELETE /api/v1/me/sessions/{id}</code>, and sets up two-step sign-in with <code>POST /api/v1/auth/mfa/setup</code> and <code>/confirm</code>. A sign-in is a refresh-token family; your access token says which is this one (<code>sid</code>, <a href="security.html#tokens">Security › Tokens</a>).</p>
 
+<h2 id="register-windows">The register on Windows</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop owner, I want the register on our counter PC to be a locked-down app, not a web page, so that nothing on the screen can reach the computer's files or another website, and the till does only what the register is meant to do.</em></div>
+<h3 id="register-windows-steps">On screen</h3>
+<p>For now the register opens one window, <strong>RetailOS Register</strong>, with its start screen. Device setup (R-01, <a href="build-order.html#rega-03">REGA-03</a>) is the first real screen.</p>
+<table>
+<thead><tr><th>What you notice</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>One window, and starting the app again brings it forward</td><td>Only one register app runs on a computer.</td></tr>
+<tr><td>No menu bar, no address bar, no browser tabs</td><td>The window shows only the register; it can't be used to browse.</td></tr>
+<tr><td>A link to another website does nothing</td><td>The register never leaves its own screens or opens a new window.</td></tr>
+<tr><td>No camera, microphone or location prompts</td><td>The screens get no device permissions. Printers, scanners and the cash drawer are worked by the app itself.</td></tr>
+</tbody>
+</table>
+<figure class="diagram">
+<pre class="mermaid">
+flowchart LR
+  UI["Register screens&lt;br/&gt;app://register (sandboxed, no Node)"] -- "window.retailos.info()" --> PRE["Preload&lt;br/&gt;only the allowed functions"]
+  PRE -- "app:info" --> MAIN["Main process&lt;br/&gt;answers allowed channels from the register's page only"]
+  UI -- "HTTPS calls" --> API["RetailOS server"]
+  UI -. "other sites, files, new windows: refused" .-> X["Blocked"]
+</pre>
+<figcaption>The screens reach the computer only through a short list of functions, and the network only to call the server.</figcaption>
+</figure>
+<p><strong>How it works:</strong> the Windows app is Electron, a Chromium window run by a Node process. The screens are the same build as on Android, served from inside the app. They run in Chromium's sandbox, without Node, and with a strict CSP. They reach the rest of the app only through <code>window.retailos</code>, a short typed list of functions that grows as tasks need it (<a href="security.html#register-security">Security › Register and device security</a>). <strong>Not built yet:</strong> the installer and automatic updates, device setup and the PIN sign-in.</p>
+
 <h2 id="reference">When something goes wrong</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop owner calling support about an error, I want to give them a reference from the screen, so that they can find exactly what happened without asking me to repeat it.</em></div>
 <p>Every error from the server shows its code, such as <code>AUTH-002</code>, and <strong>Reference: …</strong>, the request's id. Read or copy the reference to DevCity support. With it, support finds the request's log lines and its trace, and so what happened, without you sending screenshots or passwords (<a href="operations.html#tracing">Operations › Tracing</a>).</p>

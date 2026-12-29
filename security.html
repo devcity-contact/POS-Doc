@@ -277,6 +277,16 @@ SecurityFilterChain apiChain(HttpSecurity http, RateLimitFilter rateLimit,
 <tr><td>Local logs</td><td colspan="2">Rotated, at most 50 MB. No PINs, tokens or customer phone numbers in logs.</td></tr>
 </tbody>
 </table>
+<p><strong>The Windows shell, as built</strong> (<a href="build-order.html#rega-01">REGA-01</a>, <code>apps/register-electron</code>):</p>
+<ul>
+<li><strong>Window:</strong> <code>contextIsolation</code>, <code>sandbox</code> (and <code>app.enableSandbox()</code> for every renderer), no <code>nodeIntegration</code> in the page, its workers or frames, <code>webSecurity</code> on, no insecure content, no <code>&lt;webview&gt;</code>. DevTools only when started from the repository.</li>
+<li><strong>Page:</strong> the register UI's build is served as <code>app://register/</code>, never <code>file://</code>: only files inside the build folder, of the kinds a web build has (an encoded <code>..%2f</code> gets 404), each sent with the CSP.</li>
+<li><strong>CSP:</strong> <code>default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' &lt;server&gt;; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; frame-src 'none'; object-src 'none'</code>: no inline script, no eval, no remote code.</li>
+<li><strong>IPC allowlist:</strong> the page gets <code>window.retailos</code> from the preload, a few functions and never <code>ipcRenderer</code>. The main process answers only those channels (<code>src/bridge.ts</code>), and only from the register's own top frame. So far it is one: <code>app:info</code> (version and platform). Later tasks add theirs, such as the local database (REGA-02).</li>
+<li><strong>What the page can reach:</strong> it can't navigate away, follow a redirect elsewhere, or open a window. Every request outside the app and its server is cancelled. The server is <code>RETAILOS_API_URL</code>, and HTTPS only once installed. Every permission (camera, location, USB, serial…) is refused: devices are the main process's job, through the DeviceBridge.</li>
+<li><strong>One copy:</strong> a second start brings the window forward. Packaged, the app has no menu.</li>
+</ul>
+<p><strong>Not built yet:</strong> the signed installer, auto-update and Electron's fuses (no <code>RunAsNode</code>, no <code>NODE_OPTIONS</code> or inspector flags, an ASAR integrity check) come with the release pipeline. The encrypted database is REGA-02. A CI job, <strong>Windows register</strong>, starts the shell on Windows and checks each rule above.</p>
 
 <h2 id="data-protection">Encryption and secrets</h2>
 <ul>
