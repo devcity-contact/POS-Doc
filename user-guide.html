@@ -923,7 +923,7 @@ flowchart LR
 <li><strong>The backend:</strong> <code>.\backend\gradlew -p backend bootRun</code> in PowerShell (see the table for others), and keep it running. <em>Check:</em> it prints <code>Started RetailOsApplication</code>. It migrates the database on start and listens on <code>http://localhost:8080</code> (API reference: <code>http://localhost:8080/swagger-ui.html</code>).</li>
 <li><strong>The packages, once:</strong> <code>corepack pnpm install</code>.</li>
 <li><strong>The admin web app:</strong> <code>corepack pnpm --filter admin dev</code>, then open <code>http://localhost:5173</code>.</li>
-<li><strong>The Windows register:</strong> <code>corepack pnpm --filter @retailos/register build</code>, then <code>corepack pnpm --filter @retailos/register-electron dev</code>. It talks to <code>http://localhost:8080</code>; set <code>RETAILOS_API_URL</code> for another server.</li>
+<li><strong>The Windows register,</strong> in a third terminal: build its screens with <code>corepack pnpm --filter @retailos/register build</code>, build the Windows app with <code>corepack pnpm --filter @retailos/register-electron build</code>, then start it with <code>corepack pnpm --filter @retailos/register-electron start</code>. A <strong>RetailOS Register</strong> window opens on <strong>Register setup</strong>. It talks to <code>http://localhost:8080</code>; set <code>RETAILOS_API_URL</code> for another server. After a change to the code, run both builds again before you start it.</li>
 </ol>
 <table>
 <thead><tr><th>Command</th><th>PowerShell</th><th>Command Prompt (cmd)</th><th>Git Bash</th></tr></thead>
@@ -944,14 +944,14 @@ flowchart LR
 <li>Sign in, turn on two-step sign-in with your phone, and sign in again with a code. The set-up wizard opens (<a href="#setup-wizard">Setting up your shop</a>).</li>
 <li>In the wizard add a register <code>R01</code> and write down its enrollment code: it works once, for 15 minutes. Make a new one in <a href="#branches-registers">Branches</a> if it runs out.</li>
 <li>In <a href="#staff-roles">Staff</a>, add a cashier without an e-mail and set their PIN. Set a PIN for yourself too, to see <a href="#register-settings">Device settings</a> as the owner.</li>
-<li>On the register, type the enrollment code (<a href="#register-setup">Setting up a register</a>), then sign in with the cashier's PIN (<a href="#register-signin">Signing in on the register</a>).</li>
+<li>On the register, type the enrollment code and press <strong>Enroll this register</strong> (<a href="#register-setup">Setting up a register</a>). On <strong>Who's working?</strong>, tap the cashier and type their PIN (<a href="#register-signin">Signing in on the register</a>). Only people with a PIN are listed.</li>
 <li>Try <a href="#register-status">Register status</a>, then lock the register from <a href="#devices">Devices</a> and watch it stop (<a href="#register-locked">A locked register</a>).</li>
 </ol>
 <p>The full script, with what to expect at each step, is the walkthrough in <a href="training.html#walkthrough">Business purpose &amp; training</a>.</p>
 
 <h3 id="try-stop">Stop, or start again</h3>
 <ul>
-<li><strong>Stop:</strong> close the terminals, then <code>docker compose -f infra/docker-compose.yml down</code>. The data stays for next time.</li>
+<li><strong>Stop:</strong> close the register's window and the terminals, then <code>docker compose -f infra/docker-compose.yml down</code>. The data stays for next time.</li>
 <li><strong>Start from empty:</strong> <code>docker compose -f infra/docker-compose.yml down -v</code> deletes the local database, files and e-mails. To set the register up again too, delete its folder <code>%APPDATA%\@retailos\register-electron</code>. It holds the register's encrypted data and key; delete it only on a test PC.</li>
 </ul>
 
@@ -966,6 +966,10 @@ flowchart LR
 <tr><td>The backend can't connect to the database</td><td>The local stack isn't up, or another PostgreSQL uses port 5432: see step 1.</td></tr>
 <tr><td>Can't reach the server, in the admin app or on the register</td><td>The backend isn't running, or hasn't finished starting: see step 2.</td></tr>
 <tr><td>No e-mail arrives</td><td>It is in Mailpit at <code>http://localhost:8025</code>, never a real inbox.</td></tr>
+<tr><td><code>Electron failed to install correctly</code></td><td>pnpm skips Electron's own download step: run <code>node apps\register-electron\node_modules\electron\install.js</code> once from <code>retailos</code>, then start the register again.</td></tr>
+<tr><td>The register says <strong>Can't reach RetailOS</strong>, or enrolling fails with no answer</td><td>The backend has stopped, or hasn't finished starting (step 2).</td></tr>
+<tr><td>The enrollment code isn't valid</td><td>It works once, for 15 minutes. Make a new one in <a href="#branches-registers">Branches</a>: a new code cancels the old one.</td></tr>
+<tr><td>Nobody is listed on <strong>Who's working?</strong></td><td>Only people with a PIN and a role at the register's branch appear: set a PIN in <a href="#staff-roles">Staff</a>, then close the register and start it again: the list is loaded when the screen opens.</td></tr>
 <tr><td>The register shows only the RetailOS start screen</td><td>It was opened in a browser, not started as the Windows app (step 5).</td></tr>
 </tbody>
 </table>
