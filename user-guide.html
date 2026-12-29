@@ -917,14 +917,25 @@ flowchart LR
 <p>No <code>.env</code> file or secrets are needed: the backend's local profile has safe defaults for the local stack, and every port listens on this PC only.</p>
 
 <h3 id="try-run">Start it</h3>
-<p>One terminal for each, from the <code>retailos</code> folder:</p>
+<p>One terminal for each, opened in the <code>retailos</code> folder (for example <code>cd D:\DevCity\POS\retailos</code>), not in <code>backend</code> or an app's folder. The commands are the same in every Windows terminal except two; the table after the steps gives each one's form.</p>
 <ol class="steps">
 <li><strong>The local stack:</strong> <code>docker compose -f infra/docker-compose.yml up -d</code>. <em>Check:</em> <code>docker compose -f infra/docker-compose.yml ps</code> shows them healthy.</li>
-<li><strong>The backend:</strong> <code>./backend/gradlew -p backend bootRun</code>, and keep it running. It migrates the database on start and listens on <code>http://localhost:8080</code> (API reference: <code>http://localhost:8080/swagger-ui.html</code>).</li>
+<li><strong>The backend:</strong> <code>.\backend\gradlew -p backend bootRun</code> in PowerShell (see the table for others), and keep it running. <em>Check:</em> it prints <code>Started RetailOsApplication</code>. It migrates the database on start and listens on <code>http://localhost:8080</code> (API reference: <code>http://localhost:8080/swagger-ui.html</code>).</li>
 <li><strong>The packages, once:</strong> <code>corepack pnpm install</code>.</li>
 <li><strong>The admin web app:</strong> <code>corepack pnpm --filter admin dev</code>, then open <code>http://localhost:5173</code>.</li>
 <li><strong>The Windows register:</strong> <code>corepack pnpm --filter @retailos/register build</code>, then <code>corepack pnpm --filter @retailos/register-electron dev</code>. It talks to <code>http://localhost:8080</code>; set <code>RETAILOS_API_URL</code> for another server.</li>
 </ol>
+<table>
+<thead><tr><th>Command</th><th>PowerShell</th><th>Command Prompt (cmd)</th><th>Git Bash</th></tr></thead>
+<tbody>
+<tr><td>Go to the repository</td><td><code>cd D:\DevCity\POS\retailos</code></td><td><code>cd /d D:\DevCity\POS\retailos</code></td><td><code>cd /d/DevCity/POS/retailos</code></td></tr>
+<tr><td>Start the backend (from <code>retailos</code>)</td><td><code>.\backend\gradlew -p backend bootRun</code></td><td><code>backend\gradlew -p backend bootRun</code></td><td><code>./backend/gradlew -p backend bootRun</code></td></tr>
+<tr><td>…or from inside <code>backend</code></td><td><code>.\gradlew bootRun</code></td><td><code>gradlew bootRun</code></td><td><code>./gradlew bootRun</code></td></tr>
+<tr><td>Register on another server (then step 5)</td><td><code>$env:RETAILOS_API_URL = "https://…"</code></td><td><code>set RETAILOS_API_URL=https://…</code></td><td><code>export RETAILOS_API_URL=https://…</code></td></tr>
+<tr><td>Docker, Corepack and pnpm</td><td colspan="3">The same everywhere: <code>docker compose -f infra/docker-compose.yml up -d</code>, <code>corepack pnpm install</code>, <code>corepack pnpm --filter admin dev</code> …</td></tr>
+</tbody>
+</table>
+<p>Keep <code>-p backend</code> only when you start from <code>retailos</code>: it says where the backend is from the folder you are in.</p>
 
 <h3 id="try-walk">Walk through it</h3>
 <ol class="steps">
@@ -950,6 +961,8 @@ flowchart LR
 <tbody>
 <tr><td><code>docker</code> commands hang</td><td>Restart Docker Desktop. If its engine still doesn't start, restart Windows.</td></tr>
 <tr><td>The backend can't download libraries</td><td>Some routers' DNS refuse Maven Central (<code>repo.maven.apache.org</code>). Set the PC's DNS to 1.1.1.1 or 8.8.8.8.</td></tr>
+<tr><td><code>The specified project directory '…\backend\backend' does not exist</code></td><td>You ran the backend command from inside <code>backend</code>. Drop <code>-p backend</code>, or go up to <code>retailos</code> first (the table in <a href="#try-run">Start it</a>).</td></tr>
+<tr><td><code>'.' is not recognized as an internal or external command</code></td><td>Command Prompt doesn't take <code>./</code>: use <code>backend\gradlew</code>, its column of the table in <a href="#try-run">Start it</a>.</td></tr>
 <tr><td>The backend can't connect to the database</td><td>The local stack isn't up, or another PostgreSQL uses port 5432: see step 1.</td></tr>
 <tr><td>Can't reach the server, in the admin app or on the register</td><td>The backend isn't running, or hasn't finished starting: see step 2.</td></tr>
 <tr><td>No e-mail arrives</td><td>It is in Mailpit at <code>http://localhost:8025</code>, never a real inbox.</td></tr>
