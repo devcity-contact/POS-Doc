@@ -17,7 +17,7 @@
 <h1>User guide</h1>
 <p class="lead">How to use RetailOS from its screens, and what happens behind each step. Each section starts with the user story it serves, then the steps on screen, then how the process works, with a diagram where it helps.</p>
 
-<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>), devices (<a href="build-order.html#adma-08">ADMA-08</a>), receipts (<a href="build-order.html#adma-09">ADMA-09</a>), the audit log (<a href="build-order.html#adma-10">ADMA-10</a>), staff and roles (<a href="build-order.html#adma-07">ADMA-07</a>), your own profile (<a href="build-order.html#adma-11">ADMA-11</a>), and the catalog's categories and brands (<a href="build-order.html#catl-01">CATL-01</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
+<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>), devices (<a href="build-order.html#adma-08">ADMA-08</a>), receipts (<a href="build-order.html#adma-09">ADMA-09</a>), the audit log (<a href="build-order.html#adma-10">ADMA-10</a>), staff and roles (<a href="build-order.html#adma-07">ADMA-07</a>), your own profile (<a href="build-order.html#adma-11">ADMA-11</a>), and the catalog's categories and brands (<a href="build-order.html#catl-01">CATL-01</a>) and units (<a href="build-order.html#catl-02">CATL-02</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
 
 <div class="callout tip"><span class="ct">Pictures of each step</span>The pictures under each section's steps are the real app's screens, taken by its screenshot runs on the same made-up shop as its browser tests (Galle Fort Books, Sachini Kumari), so no real shop's data appears. Choose a picture to see it full size. They are taken again whenever a feature is built or changed: <code>pnpm --filter admin screenshots</code> and <code>pnpm --filter @retailos/register-electron screenshots</code> (<a href="dev-guide.html#screenshots">Developer guide</a>).</div>
 
@@ -692,6 +692,44 @@ flowchart LR
 </ul>
 <p><strong>Not built yet:</strong> dragging to reorder (use the arrows), product counts, <em>Show on the register</em>, a default VAT rate for a category's new products, and names in Sinhala and Tamil, which the prototype shows. The register gets the order and colours with the catalog sync (<a href="build-order.html">Build order</a>, Stage 4).</p>
 
+<h2 id="units">Units</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop manager, I want to keep a list of the units my products are counted in, such as pieces, strips or kilograms, and say how finely each is counted, so that stock and sales are always counted the same way, and a box of 10 strips received becomes 10 strips in stock.</em></div>
+<h3 id="units-steps">On screen (A-24)</h3>
+<p>On <strong>Categories &amp; brands</strong>, choose <strong>Units</strong>. It is for someone who edits the catalog (<code>catalog.edit</code>), who changes it, or prices (<code>price.edit</code>) or receives stock (<code>stock.receive</code>), who only reads it. A new shop starts with Piece, Strip, Box, Pack, Kilogram, Gram, Litre and Millilitre.</p>
+<ol>
+<li><strong>Units</strong> lists the units by name, with their symbol and how each is counted: <em>Whole numbers</em>, or <em>Up to 3 decimals (1.250)</em> for kilograms to the gram. <em>In use</em> marks a unit stock is kept in.</li>
+<li><strong>Add unit</strong> asks for a name (up to 40 characters), a short symbol for receipts and lists (up to 10, e.g. <code>btl</code>) and <strong>How it's counted</strong>. A name another unit has, in any case, is refused.</li>
+<li><strong>Change</strong> renames a unit or changes its symbol. While nothing is kept in it, you can also change how it's counted. Once it is <em>In use</em>, that stays: past stock and sales are stored in it.</li>
+<li><strong>Archive</strong> hides a unit from pickers; what is kept in it keeps it. <strong>Restore</strong> brings it back.</li>
+</ol>
+<div class="shots" aria-label="Screens, step by step">
+<figure><a href="assets/screens/admin/a24-1-units.jpg"><img src="assets/screens/admin/a24-1-units.jpg" alt="The units, how each is counted, and which are in use" loading="lazy"></a><figcaption>1. The units and how each is counted</figcaption></figure>
+<figure><a href="assets/screens/admin/a24-2-add-unit.jpg"><img src="assets/screens/admin/a24-2-add-unit.jpg" alt="Add unit: Litre, counted to 3 decimals" loading="lazy"></a><figcaption>2. <b>Add unit</b></figcaption></figure>
+<figure><a href="assets/screens/admin/a24-3-unit-in-use.jpg"><img src="assets/screens/admin/a24-3-unit-in-use.jpg" alt="Change unit: a unit in use keeps how it is counted" loading="lazy"></a><figcaption>3. A unit in use keeps how it's counted</figcaption></figure>
+</div>
+<h3 id="packs">Packs: 1 box = 10 strips</h3>
+<p>Stock is always counted in a product's <strong>base unit</strong>, such as Strip. A <strong>pack</strong> is another unit with how many base units it holds, set for each product: 1 box = 10 strips, 1 carton = 200 strips. Receiving converts it: 2 boxes add 20 strips to stock. A pack holds a whole number of a base unit counted in whole numbers, and up to 3 decimals of one counted in kilograms or litres.</p>
+<figure class="diagram">
+<pre class="mermaid">
+flowchart LR
+  U[(Units:<br>Piece, Strip, Box, Kilogram)] --> S[SKU<br>base unit: Strip]
+  S --> P[Packs<br>Box = 10, Carton = 200]
+  R[Receiving<br>2 boxes] -->|x 10| T[Stock<br>+20 strips]
+  P -.-> R
+</pre>
+<figcaption>Stock is kept in the base unit; packs convert to it when goods are received.</figcaption>
+</figure>
+<h3 id="units-how">How it works</h3>
+<p>The page reads <code>GET /api/v1/units?archived=true</code>, adds with <code>POST /api/v1/units</code>, and saves with <code>PUT /api/v1/units/{id}</code> and the version it read (<code>If-Match</code>). A product's packs are read with <code>GET /api/v1/skus/{id}/unit-conversions</code> and replaced with <code>PUT</code> on the same path, from the SKU's version, which saving raises.</p>
+<p>The server keeps the rules, whatever the page does:</p>
+<ul>
+<li>A unit an SKU, pack or barcode is kept in can't change how it's counted (<code>UNIT_IN_USE</code>).</li>
+<li>A pack is an active unit other than the base unit, listed once, holding more than 0 base units and no finer than the base unit is counted (<code>TOO_MANY_DECIMALS</code>).</li>
+<li>Quantities travel as decimal strings such as <code>"10.000"</code>, never as floating-point numbers (INV-03).</li>
+<li>Every change is audited (<code>unit.created</code>, <code>unit.changed</code>, <code>sku.packs_changed</code> with e.g. <em>Box = 10</em>), and each shop sees only its own.</li>
+</ul>
+<p><strong>Not built yet:</strong> setting a product's packs on screen, which comes with the product editor (<a href="build-order.html#catl-03">CATL-03</a>, <a href="build-order.html#catl-04">CATL-04</a>), and receiving in packs (<a href="build-order.html#recv-03">RECV-03</a>). The prototype's unit types (count, weight, volume) and product counts are not in the app yet.</p>
+
 <h2 id="register-windows">The register on Windows</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop owner, I want the register on our counter PC to be a locked-down app, not a web page, so that nothing on the screen can reach the computer's files or another website, and the till does only what the register is meant to do.</em></div>
 <h3 id="register-windows-steps">On screen</h3>
@@ -1027,7 +1065,7 @@ flowchart LR
 <thead><tr><th>Task</th><th>Screens</th><th>What you'll be able to do</th></tr></thead>
 <tbody>
 <tr><td>Register tasks</td><td>R-03, R-04</td><td>Open a shift and sell</td></tr>
-<tr><td><a href="build-order.html#catl-02">CATL-02</a>, <a href="build-order.html#catl-03">CATL-03</a></td><td>A-24, A-20, A-21</td><td>Units, and the products list and editor</td></tr>
+<tr><td><a href="build-order.html#catl-03">CATL-03</a>, <a href="build-order.html#catl-04">CATL-04</a></td><td>A-20, A-21</td><td>The products list and editor, with each product's packs</td></tr>
 </tbody>
 </table>
 

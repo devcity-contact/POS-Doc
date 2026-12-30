@@ -294,11 +294,21 @@ E("POST", "/api/v1/brands", "Add a brand", "user", perm="catalog.edit", req="nam
 E("PUT", "/api/v1/brands/{id}", "Rename, archive or restore a brand", "user", perm="catalog.edit", req="name, archived · If-Match",
   res="brand", err="400 VAL-001: NAME_TAKEN on name · 404 · 412",
   notes="Archived, never deleted: its products keep it. Audited (brand.changed).", screens="A-22", task="CATL-01", status="building")
-E("GET", "/api/v1/units", "List units", "user", res="units: code, name, decimals allowed", screens="A-24 A-21", task="CATL-02")
-E("POST", "/api/v1/units", "Add a unit", "user", perm="catalog.edit", req="code, name, decimals allowed", res="201 · unit", screens="A-24", task="CATL-02")
-E("PUT", "/api/v1/units/{id}", "Change a unit", "user", perm="catalog.edit", req="name · If-Match", screens="A-24", task="CATL-02")
-E("PUT", "/api/v1/skus/{id}/unit-conversions", "Set a SKU's unit conversions", "user", perm="catalog.edit",
-  req="[{unitId, factor}], e.g. box = 10 pieces", res="conversions", err="VAL-001 factor must be more than 0", screens="A-21 A-24", task="CATL-02")
+E("GET", "/api/v1/units", "List units", "user", perm="catalog.edit, price.edit or stock.receive (any branch)", req="?archived=true to include archived ones",
+  res="units by name · id, name, symbol, decimals (0 to 3), archived, inUse, version",
+  notes="inUse: an SKU, pack or barcode is kept in it, so its decimals can't change.", screens="A-24 A-21", task="CATL-02", status="building")
+E("POST", "/api/v1/units", "Add a unit", "user", perm="catalog.edit", req="name (up to 40), symbol (up to 10), decimals (0 to 3)", res="201 · unit",
+  err="400 VAL-001: NAME_TAKEN on name (any case)", notes="Audited (unit.created).", screens="A-24", task="CATL-02", status="building")
+E("PUT", "/api/v1/units/{id}", "Rename, recount, archive or restore a unit", "user", perm="catalog.edit", req="name, symbol, decimals, archived · If-Match",
+  res="unit", err="400 VAL-001: NAME_TAKEN on name · UNIT_IN_USE on decimals (stock is kept in it) · 404 · 412",
+  notes="Archived, never deleted: what is kept in it keeps it. Audited (unit.changed).", screens="A-24", task="CATL-02", status="building")
+E("GET", "/api/v1/skus/{id}/unit-conversions", "An SKU's packs", "user", perm="catalog.edit, price.edit or stock.receive (any branch)",
+  res="skuId, baseUnitId, packs [{unitId, factor}], version (the SKU's) · ETag", err="404",
+  screens="A-21 A-42", task="CATL-02", status="building")
+E("PUT", "/api/v1/skus/{id}/unit-conversions", "Set a SKU's packs", "user", perm="catalog.edit",
+  req="packs: [{unitId, factor}], e.g. box = \"10\" strips; replaces the SKU's packs · If-Match: the SKU's version", res="the packs; the SKU's version goes up",
+  err="400 VAL-001: INVALID on packs[i].unitId (unknown, archived, the base unit, or twice) · TOO_MANY_DECIMALS on packs[i].factor (finer than the base unit) · factor must be more than 0 · 404 · 412",
+  notes="Stock is always kept in the base unit; receiving 2 boxes of 10 adds 20. Audited (sku.packs_changed, e.g. Box = 10).", screens="A-21 A-24", task="CATL-02", status="building")
 E("GET", "/api/v1/products", "List and search products", "user",
   req="?q, categoryId, brandId, status, cursor, limit", res="products with SKUs, barcodes and current price",
   notes="Searches name, SKU code and barcode. Must stay fast with 50,000 products.", screens="A-20", task="CATL-03")
