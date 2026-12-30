@@ -123,7 +123,7 @@ DICT = {
         c=[("id", U, "Primary key.", None), ("name", T, "Piece, Strip, Kilogram …", None), ("symbol", T, "pcs, kg …", None), ("decimals", "int", "0 for counts, 3 for weights.", None)],
         r=["A unit in use cannot be deleted or switched between count and weight."], s="A-24"),
     "sku": dict(p="A sellable variant of a product (size, strength, colour). Stock, prices and barcodes hang off the SKU.",
-        c=[("id", U, "Primary key.", None), ("product_id", U, "The product.", "product"), ("sku_code", T, "Shop's own code, e.g. MP-400.", None), ("variant_label", T, "400 g, 500 ml, Red …", None), ("base_unit_id", U, "The unit stock is counted in.", "unit"), ("reorder_level", Q, "Low-stock alert level.", None)],
+        c=[("id", U, "Primary key.", None), ("product_id", U, "The product.", "product"), ("sku_code", T, "Shop's own code, e.g. MP-400.", None), ("variant_label", T, "400 g, 500 ml, Red …", None), ("base_unit_id", U, "The unit stock is counted in; it never changes (CATL-04).", "unit"), ("sold_by_weight", B, "Weighed at the till or read from a scale barcode; its unit is counted in decimals (CATL-04).", None), ("reorder_level", Q, "Low-stock alert level, in the base unit.", None)],
         r=["Stock is always kept in the base unit."], s="A-21, R-05, R-18"),
     "unit_conversion": dict(p="How many base units are in a pack for one SKU, e.g. 1 box = 10 strips.",
         c=[("sku_id", U, "The SKU.", "sku"), ("unit_id", U, "The pack unit.", "unit"), ("factor", Q, "Base units in one pack.", None)], r=["Receiving converts packs to base units before stock moves."], s="A-24, R-17"),

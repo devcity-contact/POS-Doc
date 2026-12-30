@@ -314,9 +314,9 @@ E("GET", "/api/v1/products", "List and search products", "user", perm="catalog.e
   res="a page of products by name, each with its SKUs · nextCursor",
   notes="q matches part of the name in English, Sinhala or Tamil or of an SKU code, in any case, or a whole barcode. Prices come with the pricing tasks; the indexes for 50,000 products with CATL-10.", screens="A-20", task="CATL-03", status="building")
 E("POST", "/api/v1/products", "Create a product with its first SKU", "user", perm="catalog.edit",
-  req="name, nameSi?, nameTa? (up to 120), categoryId, brandId?, taxRateId, batchTracked, sku: {skuCode (up to 40, unique in the shop, any case), variantLabel?, baseUnitId}",
+  req="name, nameSi?, nameTa? (up to 120), categoryId, brandId?, taxRateId, batchTracked, sku: {skuCode (up to 40, unique in the shop, any case), variantLabel?, baseUnitId, soldByWeight?, reorderLevel?}",
   res="201 · product with its SKU · ETag",
-  err="400 VAL-001: INVALID on categoryId or brandId (not the shop's or archived), taxRateId (not the shop's), sku.baseUnitId (not the shop's or archived) · CODE_TAKEN on sku.skuCode",
+  err="400 VAL-001: INVALID on categoryId or brandId (not the shop's or archived), taxRateId (not the shop's) · the first SKU's as POST /products/{id}/skus, under sku.",
   notes="Audited (product.created). Barcodes come with CATL-05; ProductChanged with CATL-09.", screens="A-21", task="CATL-03", status="building")
 E("GET", "/api/v1/products/{id}", "One product with its SKUs", "user", perm="catalog.edit, price.edit or stock.receive (any branch)",
   res="product · ETag", err="404", screens="A-21", task="CATL-03", status="building")
@@ -329,8 +329,14 @@ E("POST", "/api/v1/products/{id}/archive", "Archive a product", "user", perm="ca
 E("POST", "/api/v1/products/{id}/restore", "Restore an archived product", "user", perm="catalog.edit",
   res="product", err="404", notes="Audited (product.restored).", screens="A-21", task="CATL-03", status="building")
 E("POST", "/api/v1/products/{id}/skus", "Add a variant (SKU)", "user", perm="catalog.edit",
-  req="code, attributes, unit, flags (track batch, track expiry, sold by weight)", res="201 · SKU", err="409 code already used", screens="A-21", task="CATL-04")
-E("PUT", "/api/v1/skus/{id}", "Update a SKU", "user", perm="catalog.edit", req="SKU fields · If-Match", err="412", screens="A-21", task="CATL-04")
+  req="skuCode (up to 40, unique in the shop, any case), variantLabel?, baseUnitId, soldByWeight?, reorderLevel? (decimal string, in the base unit)",
+  res="201 · SKU · ETag",
+  err="400 VAL-001: CODE_TAKEN on skuCode · INVALID on baseUnitId (not the shop's or archived) · WEIGHT_UNIT on soldByWeight (its unit is counted in whole numbers) · TOO_MANY_DECIMALS on reorderLevel · 404",
+  notes="Batch and expiry tracking is the product's (batchTracked). Audited (sku.created).", screens="A-21", task="CATL-04", status="building")
+E("PUT", "/api/v1/skus/{id}", "Change or archive a SKU", "user", perm="catalog.edit",
+  req="skuCode, variantLabel?, soldByWeight, reorderLevel?, archived · If-Match", res="SKU",
+  err="400 VAL-001: as adding · LAST_SKU on archived (the product's last active SKU) · 404 · 412",
+  notes="Its base unit never changes: stock is kept in it (INV-04); for another unit, add a variant. Audited (sku.changed).", screens="A-21", task="CATL-04", status="building")
 E("POST", "/api/v1/skus/{id}/barcodes", "Add a barcode to a SKU", "user", perm="catalog.edit",
   req="code, type", res="201", err="400 wrong check digit · 409 barcode already used", screens="A-21", task="CATL-05")
 E("DELETE", "/api/v1/skus/{id}/barcodes/{code}", "Remove a barcode from a SKU", "user", perm="catalog.edit", res="204", screens="A-21", task="CATL-05")
