@@ -17,7 +17,7 @@
 <h1>User guide</h1>
 <p class="lead">How to use RetailOS from its screens, and what happens behind each step. Each section starts with the user story it serves, then the steps on screen, then how the process works, with a diagram where it helps.</p>
 
-<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>), devices (<a href="build-order.html#adma-08">ADMA-08</a>), receipts (<a href="build-order.html#adma-09">ADMA-09</a>), the audit log (<a href="build-order.html#adma-10">ADMA-10</a>), staff and roles (<a href="build-order.html#adma-07">ADMA-07</a>), your own profile (<a href="build-order.html#adma-11">ADMA-11</a>), and the catalog's categories and brands (<a href="build-order.html#catl-01">CATL-01</a>) and units (<a href="build-order.html#catl-02">CATL-02</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
+<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>), devices (<a href="build-order.html#adma-08">ADMA-08</a>), receipts (<a href="build-order.html#adma-09">ADMA-09</a>), the audit log (<a href="build-order.html#adma-10">ADMA-10</a>), staff and roles (<a href="build-order.html#adma-07">ADMA-07</a>), your own profile (<a href="build-order.html#adma-11">ADMA-11</a>), and the catalog: products (<a href="build-order.html#catl-03">CATL-03</a>), categories and brands (<a href="build-order.html#catl-01">CATL-01</a>) and units (<a href="build-order.html#catl-02">CATL-02</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
 
 <div class="callout tip"><span class="ct">Pictures of each step</span>The pictures under each section's steps are the real app's screens, taken by its screenshot runs on the same made-up shop as its browser tests (Galle Fort Books, Sachini Kumari), so no real shop's data appears. Choose a picture to see it full size. They are taken again whenever a feature is built or changed: <code>pnpm --filter admin screenshots</code> and <code>pnpm --filter @retailos/register-electron screenshots</code> (<a href="dev-guide.html#screenshots">Developer guide</a>).</div>
 
@@ -95,7 +95,7 @@ flowchart LR
 <tr><td>2. VAT</td><td>Registered for VAT? If yes, the number: nine digits, a dash, four digits, e.g. <code>114128890-7000</code>.</td><td>Business profile; receipts show the number</td></tr>
 <tr><td>3. First branch</td><td>Add its address and phone. Its code is shown, fixed.</td><td>The branch</td></tr>
 <tr><td>4. First register</td><td>Add the till with a short code such as <code>R01</code>, then get its <strong>enrollment code</strong>, e.g. <code>K7QM-3XZP-9WTB</code>. On the register, open Register setup and type it within 15 minutes; it works once. <strong>Make a new code</strong> if it runs out.</td><td>The branch's registers (DEVC-01, DEVC-02)</td></tr>
-<tr><td>5. Products</td><td>Nothing yet: adding products opens with the catalogue. The step is recorded as left for later.</td><td>—</td></tr>
+<tr><td>5. Products</td><td>Points you to <a href="#products">Products</a> in the menu, where you add them after the set-up. The step is recorded as left for later.</td><td>—</td></tr>
 <tr><td>6. Staff</td><td>Invite one person: name, e-mail, role (Manager first), and the language of their e-mail. Invite more later from Staff.</td><td>Staff; they get an invitation (<a href="#invitation">Joining a shop from an invitation</a>)</td></tr>
 </tbody>
 </table>
@@ -648,10 +648,50 @@ sequenceDiagram
 <p>The prototype's theme choice is the switch in the top bar; changing your own register PIN and your recent activity are not on this page yet: a manager sets PINs on <a href="#staff-roles">Staff</a>.</p>
 <p><strong>How it works:</strong> the page reads <code>GET /api/v1/me</code> and <code>GET /api/v1/me/sessions</code>. It saves with <code>PUT /api/v1/me/language</code> and <code>PUT /api/v1/me/password</code>, ends a sign-in with <code>DELETE /api/v1/me/sessions/{id}</code>, and sets up two-step sign-in with <code>POST /api/v1/auth/mfa/setup</code> and <code>/confirm</code>. A sign-in is a refresh-token family; your access token says which is this one (<code>sid</code>, <a href="security.html#tokens">Security › Tokens</a>).</p>
 
+<h2 id="products">Products</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop manager, I want to add each product I sell with its names in English, Sinhala and Tamil, its category, brand and tax rate, and the code and unit of the first thing I sell, and find any product again by name, code or barcode, so that the shop's catalog is in one place, ready for prices, stock and the register.</em></div>
+<h3 id="products-steps">On screen (A-20, A-21)</h3>
+<p>Open <strong>Products</strong> under Inventory in the menu. It is for someone who edits the catalog (<code>catalog.edit</code>), who adds and changes products, or edits prices (<code>price.edit</code>) or receives stock (<code>stock.receive</code>), who only reads them. A cashier doesn't see it. <strong>Categories &amp; brands</strong> and <strong>Units</strong> open from the top of the page.</p>
+<ol>
+<li><strong>Products</strong> lists the products by name, each with its SKU codes and variants, its category (<em>Pharmacy › Pain relief</em> for a subcategory), brand and tax rate. <em>Batches</em> marks a product whose stock is kept in batches with expiry dates.</li>
+<li><strong>Search</strong> finds part of a name in any of the three languages or of an SKU code, or a whole barcode. <strong>Category</strong> (a top-level one includes its subcategories), <strong>Brand</strong> and <strong>Status</strong> (<em>Active</em> or <em>Archived</em>) narrow the list. <strong>Show more</strong> reads the next 50.</li>
+<li><strong>Add product</strong> asks for the name in English, and optionally in Sinhala and Tamil; the category, brand (or none) and tax rate; and whether to keep stock in batches with expiry dates, for medicines and food. Under <strong>First SKU</strong> it asks for the shop's own code (e.g. <code>SAM-200</code>, unique in the shop), an optional variant such as <em>200 g</em>, and the unit it is <strong>Counted in</strong>, which stock is always kept in. <strong>Create product</strong> opens it.</li>
+<li>On a product, change its details and <strong>Save</strong>, or <strong>Discard</strong>. Under <strong>SKUs</strong>, each SKU shows its unit and its <strong>Packs</strong>: <strong>Add pack</strong>, choose the pack unit and how many of the base unit it <strong>Holds</strong> (1 box = 24 pieces), then <strong>Save packs</strong>.</li>
+<li><strong>Archive</strong> hides a product from lists, search and the register; past sales keep it. <strong>Restore</strong> brings it back; archived products are under <strong>Status</strong> <em>Archived</em>.</li>
+</ol>
+<div class="shots" aria-label="Screens, step by step">
+<figure><a href="assets/screens/admin/a20-1-products.jpg"><img src="assets/screens/admin/a20-1-products.jpg" alt="The products list with search and filters" loading="lazy"></a><figcaption>1. The products, with search and filters</figcaption></figure>
+<figure><a href="assets/screens/admin/a21-1-new-product.jpg"><img src="assets/screens/admin/a21-1-new-product.jpg" alt="A new product with its names, category, brand, tax rate and first SKU" loading="lazy"></a><figcaption>2. <b>Add product</b> with its first SKU</figcaption></figure>
+<figure><a href="assets/screens/admin/a21-2-sku-packs.jpg"><img src="assets/screens/admin/a21-2-sku-packs.jpg" alt="The product's SKU with a pack: 1 box holds 24 pieces" loading="lazy"></a><figcaption>3. Its SKU and packs</figcaption></figure>
+</div>
+<figure class="diagram">
+<pre class="mermaid">
+flowchart LR
+  P[Product<br>names en/si/ta] --> C[Category]
+  P --> B[Brand]
+  P --> T[Tax rate<br>Tax module]
+  P --> S[SKU<br>SAM-200, 200 g]
+  S --> U[Base unit<br>Piece]
+  S --> K[Packs<br>Box = 24]
+  S -. later .-> X[Barcodes, prices,<br>stock]
+</pre>
+<figcaption>A product, its first SKU and what hangs off the SKU. Barcodes, prices and stock come with their tasks.</figcaption>
+</figure>
+<h3 id="products-how">How it works</h3>
+<p>The list reads <code>GET /api/v1/products</code> one page at a time (keyset paging, so a page deep in a long list is as fast as the first), with the search and filters as query parameters. A new product is sent with <code>POST /api/v1/products</code>, its first SKU in the same request, so a product never exists without one. A product is read with <code>GET /api/v1/products/{id}</code> and saved with <code>PUT</code> on the same path and the version it read (<code>If-Match</code>). It is archived and restored with <code>POST …/archive</code> and <code>…/restore</code>. The tax rates come from the Tax module (<code>GET /api/v1/tax-rates</code>), the only place tax is worked out (INV-07).</p>
+<p>The server keeps the rules, whatever the page does:</p>
+<ul>
+<li>A product's category and brand must be the shop's and active, and its tax rate the shop's. A category or brand it already has may stay after being archived.</li>
+<li>An SKU code is unique in the shop, whatever the case (<code>CODE_TAKEN</code>), and the first SKU's unit must be active.</li>
+<li>Nothing is deleted: past sales keep pointing to an archived product (INV-02).</li>
+<li>Every change is audited (<code>product.created</code>, <code>product.changed</code>, <code>product.archived</code>, <code>product.restored</code>), and each shop sees only its own.</li>
+</ul>
+<p><strong>Not built yet:</strong> more variants on a product and SKU settings such as sold by weight (<a href="build-order.html#catl-04">CATL-04</a>), barcodes (<a href="build-order.html#catl-05">CATL-05</a>), images (<a href="build-order.html#catl-08">CATL-08</a>), prices (pricing tasks), the import wizard (A-23), bulk actions and export. The registers get products with the catalog sync (<a href="build-order.html#catl-09">CATL-09</a>).</p>
+
 <h2 id="categories-brands">Categories and brands</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop manager, I want to group my products into categories and subcategories, choose the order and colour of the category buttons on the register, and keep one list of brands, so that cashiers find products quickly and reports add up by category and brand.</em></div>
 <h3 id="categories-steps">On screen (A-22)</h3>
-<p>Open <strong>Products</strong> under Inventory in the menu. Until the products list is built (<a href="build-order.html#catl-03">CATL-03</a>) it opens <strong>Categories &amp; brands</strong>. It is for someone who edits the catalog (<code>catalog.edit</code>, e.g. a manager or stock keeper), who changes it, or prices (<code>price.edit</code>), who only reads it. A cashier doesn't see it. The catalog is the shop's: the same in every branch.</p>
+<p>Open <strong>Products</strong> under Inventory in the menu, then <strong>Categories &amp; brands</strong>. It is for someone who edits the catalog (<code>catalog.edit</code>, e.g. a manager or stock keeper), who changes it, or prices (<code>price.edit</code>), who only reads it; someone who receives stock sees the names in lists. A cashier doesn't see it. The catalog is the shop's: the same in every branch.</p>
 <ol>
 <li><strong>Categories</strong> lists the top-level categories, each with its colour and how many subcategories it has. The first one is open on the right. The order of this list is the order of the category buttons on every register.</li>
 <li><strong>Add category</strong> asks for a name (up to 60 characters), <strong>Where it goes</strong> (the top level, or under a top-level category) and a <strong>Register button colour</strong>. To add a subcategory, open its category and use <strong>Add subcategory</strong>, which already puts it under that category.</li>
@@ -695,7 +735,7 @@ flowchart LR
 <h2 id="units">Units</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop manager, I want to keep a list of the units my products are counted in, such as pieces, strips or kilograms, and say how finely each is counted, so that stock and sales are always counted the same way, and a box of 10 strips received becomes 10 strips in stock.</em></div>
 <h3 id="units-steps">On screen (A-24)</h3>
-<p>On <strong>Categories &amp; brands</strong>, choose <strong>Units</strong>. It is for someone who edits the catalog (<code>catalog.edit</code>), who changes it, or prices (<code>price.edit</code>) or receives stock (<code>stock.receive</code>), who only reads it. A new shop starts with Piece, Strip, Box, Pack, Kilogram, Gram, Litre and Millilitre.</p>
+<p>Open <strong>Products</strong>, then <strong>Units</strong> (also on <strong>Categories &amp; brands</strong>). It is for someone who edits the catalog (<code>catalog.edit</code>), who changes it, or prices (<code>price.edit</code>) or receives stock (<code>stock.receive</code>), who only reads it. A new shop starts with Piece, Strip, Box, Pack, Kilogram, Gram, Litre and Millilitre.</p>
 <ol>
 <li><strong>Units</strong> lists the units by name, with their symbol and how each is counted: <em>Whole numbers</em>, or <em>Up to 3 decimals (1.250)</em> for kilograms to the gram. <em>In use</em> marks a unit stock is kept in.</li>
 <li><strong>Add unit</strong> asks for a name (up to 40 characters), a short symbol for receipts and lists (up to 10, e.g. <code>btl</code>) and <strong>How it's counted</strong>. A name another unit has, in any case, is refused.</li>
@@ -728,7 +768,7 @@ flowchart LR
 <li>Quantities travel as decimal strings such as <code>"10.000"</code>, never as floating-point numbers (INV-03).</li>
 <li>Every change is audited (<code>unit.created</code>, <code>unit.changed</code>, <code>sku.packs_changed</code> with e.g. <em>Box = 10</em>), and each shop sees only its own.</li>
 </ul>
-<p><strong>Not built yet:</strong> setting a product's packs on screen, which comes with the product editor (<a href="build-order.html#catl-03">CATL-03</a>, <a href="build-order.html#catl-04">CATL-04</a>), and receiving in packs (<a href="build-order.html#recv-03">RECV-03</a>). The prototype's unit types (count, weight, volume) and product counts are not in the app yet.</p>
+<p>A product's packs are set on the product, under <strong>SKUs</strong> (<a href="#products">Products</a>). <strong>Not built yet:</strong> receiving in packs (<a href="build-order.html#recv-03">RECV-03</a>). The prototype's unit types (count, weight, volume) and product counts are not in the app yet.</p>
 
 <h2 id="register-windows">The register on Windows</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop owner, I want the register on our counter PC to be a locked-down app, not a web page, so that nothing on the screen can reach the computer's files or another website, and the till does only what the register is meant to do.</em></div>
@@ -1065,7 +1105,7 @@ flowchart LR
 <thead><tr><th>Task</th><th>Screens</th><th>What you'll be able to do</th></tr></thead>
 <tbody>
 <tr><td>Register tasks</td><td>R-03, R-04</td><td>Open a shift and sell</td></tr>
-<tr><td><a href="build-order.html#catl-03">CATL-03</a>, <a href="build-order.html#catl-04">CATL-04</a></td><td>A-20, A-21</td><td>The products list and editor, with each product's packs</td></tr>
+<tr><td><a href="build-order.html#catl-04">CATL-04</a>, <a href="build-order.html#catl-05">CATL-05</a></td><td>A-21</td><td>More variants on a product, and barcodes</td></tr>
 </tbody>
 </table>
 

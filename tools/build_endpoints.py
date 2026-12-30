@@ -272,7 +272,7 @@ E("GET", "/api/v1/audit", "Search the audit log", "user", perm="audit.view (ever
   err="400 VAL-001 to before from · 403 PLAN-001 the viewer starts at Business; the log is recorded on every plan (BIZ-06)", notes="Read-only. People are ids: the log never holds names. The hash chain is checked every night (AUDT-05).", screens="A-87", task="AUDT-04", status="building")
 
 module("catalog")
-E("GET", "/api/v1/categories", "Category tree", "user", perm="catalog.edit or price.edit (any branch)",
+E("GET", "/api/v1/categories", "Category tree", "user", perm="catalog.edit, price.edit or stock.receive (any branch)",
   req="?archived=true to include archived ones",
   res="categories in display order: each top-level one, then its subcategories · id, parentId, name, sortOrder, colour, archived, version",
   notes="Two levels. The order is the order of the register's category buttons.", screens="A-22 A-21", task="CATL-01", status="building")
@@ -287,7 +287,7 @@ E("PUT", "/api/v1/categories/order", "Save the category order", "user", perm="ca
   req="parentId? (empty for the top level), ids: every active category there, each once, in the new order", res="204",
   err="400 VAL-001: INVALID on ids (not exactly those: read the tree again)",
   notes="Archived ones keep their place. Audited (category.reordered). Registers get the new order with the catalog sync.", screens="A-22", task="CATL-01", status="building")
-E("GET", "/api/v1/brands", "List brands", "user", perm="catalog.edit or price.edit (any branch)", req="?archived=true to include archived ones",
+E("GET", "/api/v1/brands", "List brands", "user", perm="catalog.edit, price.edit or stock.receive (any branch)", req="?archived=true to include archived ones",
   res="brands by name · id, name, archived, version", screens="A-22 A-21", task="CATL-01", status="building")
 E("POST", "/api/v1/brands", "Add a brand", "user", perm="catalog.edit", req="name (up to 100)", res="201 · brand",
   err="400 VAL-001: NAME_TAKEN on name (any case)", notes="Audited (brand.created).", screens="A-22", task="CATL-01", status="building")
@@ -309,17 +309,25 @@ E("PUT", "/api/v1/skus/{id}/unit-conversions", "Set a SKU's packs", "user", perm
   req="packs: [{unitId, factor}], e.g. box = \"10\" strips; replaces the SKU's packs · If-Match: the SKU's version", res="the packs; the SKU's version goes up",
   err="400 VAL-001: INVALID on packs[i].unitId (unknown, archived, the base unit, or twice) · TOO_MANY_DECIMALS on packs[i].factor (finer than the base unit) · factor must be more than 0 · 404 · 412",
   notes="Stock is always kept in the base unit; receiving 2 boxes of 10 adds 20. Audited (sku.packs_changed, e.g. Box = 10).", screens="A-21 A-24", task="CATL-02", status="building")
-E("GET", "/api/v1/products", "List and search products", "user",
-  req="?q, categoryId, brandId, status, cursor, limit", res="products with SKUs, barcodes and current price",
-  notes="Searches name, SKU code and barcode. Must stay fast with 50,000 products.", screens="A-20", task="CATL-03")
-E("POST", "/api/v1/products", "Create a product", "user", perm="catalog.edit",
-  req="name (en/si/ta), categoryId, brandId, taxRateId, item type, first SKU with unit and barcodes",
-  res="201 · product", err="409 barcode already used", notes="Audited. Publishes ProductChanged.", screens="A-21", task="CATL-03")
-E("GET", "/api/v1/products/{id}", "One product with SKUs, barcodes, units and prices", "user", res="product · ETag", screens="A-21", task="CATL-03")
-E("PUT", "/api/v1/products/{id}", "Update a product", "user", perm="catalog.edit",
-  req="product fields · If-Match", res="product", err="412", notes="Publishes ProductChanged, so registers update.", screens="A-21", task="CATL-03")
+E("GET", "/api/v1/products", "List and search products", "user", perm="catalog.edit, price.edit or stock.receive (any branch)",
+  req="?q, categoryId (a top-level one includes its subcategories), brandId, status (ACTIVE, the default, or ARCHIVED), cursor, limit, sort (name)",
+  res="a page of products by name, each with its SKUs · nextCursor",
+  notes="q matches part of the name in English, Sinhala or Tamil or of an SKU code, in any case, or a whole barcode. Prices come with the pricing tasks; the indexes for 50,000 products with CATL-10.", screens="A-20", task="CATL-03", status="building")
+E("POST", "/api/v1/products", "Create a product with its first SKU", "user", perm="catalog.edit",
+  req="name, nameSi?, nameTa? (up to 120), categoryId, brandId?, taxRateId, batchTracked, sku: {skuCode (up to 40, unique in the shop, any case), variantLabel?, baseUnitId}",
+  res="201 · product with its SKU · ETag",
+  err="400 VAL-001: INVALID on categoryId or brandId (not the shop's or archived), taxRateId (not the shop's), sku.baseUnitId (not the shop's or archived) · CODE_TAKEN on sku.skuCode",
+  notes="Audited (product.created). Barcodes come with CATL-05; ProductChanged with CATL-09.", screens="A-21", task="CATL-03", status="building")
+E("GET", "/api/v1/products/{id}", "One product with its SKUs", "user", perm="catalog.edit, price.edit or stock.receive (any branch)",
+  res="product · ETag", err="404", screens="A-21", task="CATL-03", status="building")
+E("PUT", "/api/v1/products/{id}", "Change a product", "user", perm="catalog.edit",
+  req="name, nameSi?, nameTa?, categoryId, brandId?, taxRateId, batchTracked · If-Match", res="product",
+  err="400 VAL-001: INVALID on categoryId, brandId or taxRateId (a category or brand it already has may stay even if archived since) · 404 · 412",
+  notes="Audited (product.changed). Registers get the change with the catalog sync (CATL-09).", screens="A-21", task="CATL-03", status="building")
 E("POST", "/api/v1/products/{id}/archive", "Archive a product", "user", perm="catalog.edit",
-  res="204", notes="Never deleted: past sales keep pointing to it.", screens="A-20 A-21", task="CATL-03")
+  res="product", err="404", notes="Never deleted: past sales keep pointing to it. Audited (product.archived).", screens="A-20 A-21", task="CATL-03", status="building")
+E("POST", "/api/v1/products/{id}/restore", "Restore an archived product", "user", perm="catalog.edit",
+  res="product", err="404", notes="Audited (product.restored).", screens="A-21", task="CATL-03", status="building")
 E("POST", "/api/v1/products/{id}/skus", "Add a variant (SKU)", "user", perm="catalog.edit",
   req="code, attributes, unit, flags (track batch, track expiry, sold by weight)", res="201 · SKU", err="409 code already used", screens="A-21", task="CATL-04")
 E("PUT", "/api/v1/skus/{id}", "Update a SKU", "user", perm="catalog.edit", req="SKU fields · If-Match", err="412", screens="A-21", task="CATL-04")
@@ -359,7 +367,8 @@ E("POST", "/api/v1/discount-rules", "Add a discount rule", "user", perm="price.e
 E("PUT", "/api/v1/discount-rules/{id}", "Change or archive a discount rule", "user", perm="price.edit", req="rule · If-Match", err="412", screens="A-32", task="PRCE-04")
 
 module("tax")
-E("GET", "/api/v1/tax-rates", "List tax rates", "user", res="code, name, rate, validFrom", screens="A-66 A-21", task="TAXR-01")
+E("GET", "/api/v1/tax-rates", "List tax rates", "user", perm="catalog.edit, price.edit or tenant.settings (any branch)", res="id, name, rate (\"18.0000\"), validFrom, validTo (empty while current), by name",
+  notes="Built early, with CATL-03, for the product editor. Adding and changing rates stay TAXR-01 and TAXR-03.", screens="A-66 A-21", task="TAXR-01", status="building")
 E("POST", "/api/v1/tax-rates", "Add a tax rate", "user", perm="tenant.settings",
   req="code, name, rate, validFrom", res="201 · rate", notes="A rate with a future date reaches registers before it applies. Audited.", screens="A-66", task="TAXR-03")
 E("PUT", "/api/v1/tax-rates/{id}", "Change a tax rate not used yet", "user", perm="tenant.settings",
