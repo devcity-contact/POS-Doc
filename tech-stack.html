@@ -97,7 +97,7 @@ flowchart TB
 <tr><td><strong>Bucket4j</strong></td><td>8.x</td><td>Rate limiting per IP, user and device</td><td>Runs in-process, and can move to PostgreSQL or Redis storage later.</td><td>Apache-2.0</td></tr>
 <tr><td><strong>Apache POI</strong> (streaming) + <strong>FastCSV</strong></td><td>5.x / 4.x</td><td>Excel and CSV product import and export</td><td>Streams large files with low memory use and ignores macros.</td><td>Apache-2.0 / MIT</td></tr>
 <tr><td><strong>OpenPDF</strong> or <strong>JasperReports</strong> (pick one)</td><td>latest</td><td>Tax invoice and statement PDFs, Z-report PDF</td><td>Printable A4 tax documents for accountants.</td><td>LGPL/MPL</td></tr>
-<tr><td><strong>AWS SDK for Java v2</strong> (S3 client only)</td><td>2.x</td><td>Object storage: works with any S3-compatible provider</td><td>One API for every provider. Swap providers through the endpoint URL.</td><td>Apache-2.0</td></tr>
+<tr><td><strong>AWS SDK for Java v2</strong> (S3 client only)</td><td>2.x</td><td>Object storage: works with any S3-compatible provider</td><td>One API for every provider. Swap providers through the endpoint URL. Its synchronous client over Apache HttpClient 5; the Netty client is left out.</td><td>Apache-2.0</td></tr>
 <tr><td><strong>Gradle</strong> (Kotlin DSL)</td><td>9.x</td><td>Build, test, code generation, dependency locking</td><td>Standard for Spring. Build cache speeds up CI. Every backend version is pinned in <code>backend/gradle/libs.versions.toml</code>, and the resolved versions in <code>backend/gradle.lockfile</code>.</td><td>Apache-2.0</td></tr>
 </tbody>
 </table>
@@ -112,7 +112,7 @@ flowchart TB
 <tr><td><strong>WAL-G</strong> or <strong>pgBackRest</strong></td><td>latest</td><td>Point-in-time backups to object storage (only if PostgreSQL is self-managed)</td><td>Not needed with a managed database that has PITR.</td></tr>
 <tr><td><strong>PgBouncer</strong></td><td>1.2x</td><td>Connection pooling <span class="badge b-later">Stage 3</span></td><td>Only when connection counts grow. Use transaction mode and keep <code>set_config(..., true)</code> per transaction.</td></tr>
 <tr><td><strong>HikariCP</strong></td><td>Boot 4 default</td><td>Application connection pool</td><td>The pool is small (10–20 connections) because virtual threads wait cheaply.</td></tr>
-<tr><td><strong>S3-compatible object storage</strong></td><td>any</td><td>Product images, catalog snapshots, exports, prescription images (encrypted), backups</td><td>For example Cloudflare R2, AWS S3, Backblaze B2, DigitalOcean Spaces. Chosen at deployment time.</td></tr>
+<tr><td><strong>S3-compatible object storage</strong></td><td>any</td><td>Product images, catalog snapshots, exports, prescription images (encrypted), backups</td><td>For example Cloudflare R2, AWS S3, Backblaze B2, DigitalOcean Spaces. Chosen at deployment time. The code reaches it only through the <code>FileStorage</code> port (<code>platform.storage</code>, <a href="build-order.html#catl-07">CATL-07</a>).</td></tr>
 </tbody>
 </table>
 

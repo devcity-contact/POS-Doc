@@ -100,7 +100,7 @@ flowchart LR
 <thead><tr><th>Check</th><th>Path on port 8081</th><th>DOWN when</th><th>The platform should</th></tr></thead>
 <tbody>
 <tr><td>Liveness</td><td><code>/actuator/health/liveness</code></td><td>The process is broken (it never looks at the database)</td><td>Restart the container</td></tr>
-<tr><td>Readiness</td><td><code>/actuator/health/readiness</code></td><td>Still starting, shutting down, or the database doesn't answer. Object storage joins with file storage (<a href="build-order.html#catl-07">CATL-07</a>)</td><td>Send it no traffic until it is UP again; don't restart it</td></tr>
+<tr><td>Readiness</td><td><code>/actuator/health/readiness</code></td><td>Still starting, shutting down, or the database or the file storage doesn't answer (<code>db</code>, <code>storage</code>; the storage check asks for the bucket, at most 3 s, <a href="build-order.html#catl-07">CATL-07</a>)</td><td>Send it no traffic until it is UP again; don't restart it</td></tr>
 </tbody>
 </table>
 <p>The image's <code>HEALTHCHECK</code> asks readiness every 10 seconds, after a 90-second start period. A rolling restart waits for the new instance's readiness before moving traffic (<a href="deployment.html">Deployment</a>). To check by hand on the host: <code>docker exec &lt;container&gt; wget -qO- http://127.0.0.1:8081/actuator/health/readiness</code>.</p>
