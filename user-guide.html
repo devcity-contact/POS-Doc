@@ -17,7 +17,7 @@
 <h1>User guide</h1>
 <p class="lead">How to use RetailOS from its screens, and what happens behind each step. Each section starts with the user story it serves, then the steps on screen, then how the process works, with a diagram where it helps.</p>
 
-<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>), devices (<a href="build-order.html#adma-08">ADMA-08</a>), receipts (<a href="build-order.html#adma-09">ADMA-09</a>), the audit log (<a href="build-order.html#adma-10">ADMA-10</a>), staff and roles (<a href="build-order.html#adma-07">ADMA-07</a>), and your own profile (<a href="build-order.html#adma-11">ADMA-11</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
+<div class="callout"><span class="ct">What this guide covers</span>Only what is built and works in the real app, not the <a href="prototype/index.html">prototype</a>. Today that is the admin web app's sign-up and set-up wizard, sign-in, password reset and invitations, and its shell with menus that follow your role (<a href="build-order.html#adma-01">ADMA-01</a>, <a href="build-order.html#adma-02">ADMA-02</a>, <a href="build-order.html#adma-03">ADMA-03</a>, <a href="build-order.html#adma-04">ADMA-04</a>, <a href="build-order.html#web-06">WEB-06</a>), and the settings pages for the business profile (<a href="build-order.html#adma-05">ADMA-05</a>) branches and registers (<a href="build-order.html#adma-06">ADMA-06</a>), devices (<a href="build-order.html#adma-08">ADMA-08</a>), receipts (<a href="build-order.html#adma-09">ADMA-09</a>), the audit log (<a href="build-order.html#adma-10">ADMA-10</a>), staff and roles (<a href="build-order.html#adma-07">ADMA-07</a>), your own profile (<a href="build-order.html#adma-11">ADMA-11</a>), and the catalog's categories and brands (<a href="build-order.html#catl-01">CATL-01</a>). Each screen's task adds its section here when it is built, as <a href="#next">What comes next</a> lists. For what every screen will do, see <a href="ui-screens.html">Screens & navigation</a>.</div>
 
 <div class="callout tip"><span class="ct">Pictures of each step</span>The pictures under each section's steps are the real app's screens, taken by its screenshot runs on the same made-up shop as its browser tests (Galle Fort Books, Sachini Kumari), so no real shop's data appears. Choose a picture to see it full size. They are taken again whenever a feature is built or changed: <code>pnpm --filter admin screenshots</code> and <code>pnpm --filter @retailos/register-electron screenshots</code> (<a href="dev-guide.html#screenshots">Developer guide</a>).</div>
 
@@ -648,6 +648,50 @@ sequenceDiagram
 <p>The prototype's theme choice is the switch in the top bar; changing your own register PIN and your recent activity are not on this page yet: a manager sets PINs on <a href="#staff-roles">Staff</a>.</p>
 <p><strong>How it works:</strong> the page reads <code>GET /api/v1/me</code> and <code>GET /api/v1/me/sessions</code>. It saves with <code>PUT /api/v1/me/language</code> and <code>PUT /api/v1/me/password</code>, ends a sign-in with <code>DELETE /api/v1/me/sessions/{id}</code>, and sets up two-step sign-in with <code>POST /api/v1/auth/mfa/setup</code> and <code>/confirm</code>. A sign-in is a refresh-token family; your access token says which is this one (<code>sid</code>, <a href="security.html#tokens">Security › Tokens</a>).</p>
 
+<h2 id="categories-brands">Categories and brands</h2>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop manager, I want to group my products into categories and subcategories, choose the order and colour of the category buttons on the register, and keep one list of brands, so that cashiers find products quickly and reports add up by category and brand.</em></div>
+<h3 id="categories-steps">On screen (A-22)</h3>
+<p>Open <strong>Products</strong> under Inventory in the menu. Until the products list is built (<a href="build-order.html#catl-03">CATL-03</a>) it opens <strong>Categories &amp; brands</strong>. It is for someone who edits the catalog (<code>catalog.edit</code>, e.g. a manager or stock keeper), who changes it, or prices (<code>price.edit</code>), who only reads it. A cashier doesn't see it. The catalog is the shop's: the same in every branch.</p>
+<ol>
+<li><strong>Categories</strong> lists the top-level categories, each with its colour and how many subcategories it has. The first one is open on the right. The order of this list is the order of the category buttons on every register.</li>
+<li><strong>Add category</strong> asks for a name (up to 60 characters), <strong>Where it goes</strong> (the top level, or under a top-level category) and a <strong>Register button colour</strong>. To add a subcategory, open its category and use <strong>Add subcategory</strong>, which already puts it under that category.</li>
+<li>Use the arrows next to a category to move it up or down. The <strong>Register preview</strong> shows the buttons in the new order. Subcategories have their own arrows, inside their category.</li>
+<li>Open a category to change its name, colour or place, then <strong>Save</strong>, or <strong>Discard</strong>. Moving a subcategory under another category puts it at the end of that category's list.</li>
+<li><strong>Archive</strong> hides a category from lists, pickers and the register; its products keep it. A category with active subcategories can't be archived: archive or move them first. Archived categories are listed under <strong>Archived</strong>, with <strong>Restore</strong>.</li>
+<li>The <strong>Brands</strong> tab lists the brands by name, with a search. <strong>Add brand</strong> and <strong>Rename</strong> ask for a name; a name another brand has, in any case (<em>anchor</em> and <em>Anchor</em>), is refused with <em>This name is already in use</em>. <strong>Archive</strong> and <strong>Restore</strong> work as for categories.</li>
+</ol>
+<div class="shots" aria-label="Screens, step by step">
+<figure><a href="assets/screens/admin/a22-1-categories.jpg"><img src="assets/screens/admin/a22-1-categories.jpg" alt="The categories in the register's order, the first one open" loading="lazy"></a><figcaption>1. The categories, in the register's order</figcaption></figure>
+<figure><a href="assets/screens/admin/a22-2-add-subcategory.jpg"><img src="assets/screens/admin/a22-2-add-subcategory.jpg" alt="Add subcategory, with its place and colour" loading="lazy"></a><figcaption>2. <b>Add subcategory</b>, with its colour</figcaption></figure>
+<figure><a href="assets/screens/admin/a22-3-order-and-colour.jpg"><img src="assets/screens/admin/a22-3-order-and-colour.jpg" alt="Dairy moved up and given a new colour; the register preview follows" loading="lazy"></a><figcaption>3. A new colour and order; the preview follows</figcaption></figure>
+<figure><a href="assets/screens/admin/a22-4-brand-name-taken.jpg"><img src="assets/screens/admin/a22-4-brand-name-taken.jpg" alt="Add brand refuses a name already in use" loading="lazy"></a><figcaption>4. A brand name already in use</figcaption></figure>
+<figure><a href="assets/screens/admin/a22-5-brands.jpg"><img src="assets/screens/admin/a22-5-brands.jpg" alt="The brands, with Rename and Archive" loading="lazy"></a><figcaption>5. The brands</figcaption></figure>
+</div>
+<figure class="diagram">
+<pre class="mermaid">
+flowchart LR
+  M[Manager on A-22] -->|add, rename, colour, move| C[(Category tree:<br>top level and subcategories)]
+  M -->|arrows| O[PUT /categories/order]
+  O --> C
+  M -->|add, rename| B[(Brands)]
+  C -->|archived, never deleted| P[Products keep<br>their category]
+  C -. sync, later .-> R[Register's<br>category buttons]
+  C --> A[(Audit log)]
+  B --> A
+</pre>
+<figcaption>Categories and brands: every change is audited; the register picks up the order and colours when sync is built.</figcaption>
+</figure>
+<h3 id="categories-how">How it works</h3>
+<p>The page reads <code>GET /api/v1/categories?archived=true</code>, which lists each top-level category followed by its subcategories, in order, and <code>GET /api/v1/brands?archived=true</code>. It adds with <code>POST /api/v1/categories</code> and <code>POST /api/v1/brands</code>; a new category goes at the end of its siblings. It saves a name, place, colour or archive with <code>PUT /api/v1/categories/{id}</code> and <code>PUT /api/v1/brands/{id}</code> and the version it read (<code>If-Match</code>; if someone else saved first it says so, <code>REQ-006</code>). The arrows send the new order of one category's siblings with <code>PUT /api/v1/categories/order</code>; if someone added or moved one meanwhile, the server refuses it and the page reads the tree again.</p>
+<p>The server keeps the rules, whatever the page does:</p>
+<ul>
+<li>The tree has two levels. A subcategory can't have its own, and a category with subcategories can't go under another (<code>HAS_SUBCATEGORIES</code>).</li>
+<li>Names are unique among a category's subcategories, or at the top level, and brand names in the shop, whatever the case (<code>NAME_TAKEN</code>).</li>
+<li>Nothing is deleted, so a product never loses its category or brand. A subcategory can't be restored while its category is archived.</li>
+<li>Every change is audited (<code>category.created</code>, <code>category.changed</code>, <code>category.reordered</code>, <code>brand.created</code>, <code>brand.changed</code>), and each shop sees only its own (row-level security, <code>TenantIsolationIT</code>).</li>
+</ul>
+<p><strong>Not built yet:</strong> dragging to reorder (use the arrows), product counts, <em>Show on the register</em>, a default VAT rate for a category's new products, and names in Sinhala and Tamil, which the prototype shows. The register gets the order and colours with the catalog sync (<a href="build-order.html">Build order</a>, Stage 4).</p>
+
 <h2 id="register-windows">The register on Windows</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop owner, I want the register on our counter PC to be a locked-down app, not a web page, so that nothing on the screen can reach the computer's files or another website, and the till does only what the register is meant to do.</em></div>
 <h3 id="register-windows-steps">On screen</h3>
@@ -983,6 +1027,7 @@ flowchart LR
 <thead><tr><th>Task</th><th>Screens</th><th>What you'll be able to do</th></tr></thead>
 <tbody>
 <tr><td>Register tasks</td><td>R-03, R-04</td><td>Open a shift and sell</td></tr>
+<tr><td><a href="build-order.html#catl-02">CATL-02</a>, <a href="build-order.html#catl-03">CATL-03</a></td><td>A-24, A-20, A-21</td><td>Units, and the products list and editor</td></tr>
 </tbody>
 </table>
 

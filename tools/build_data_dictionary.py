@@ -110,7 +110,7 @@ DICT = {
     # ---------------- 2 Catalog ----------------
     "brand": dict(p="Who makes a product, for filters and reports.", c=[("id", U, "Primary key.", None), ("name", T, "Brand name.", None)], r=["A brand with products cannot be deleted."], s="A-22"),
     "category": dict(p="Groups products, including subcategories. The order and colour drive the category buttons on the register.",
-        c=[("id", U, "Primary key.", None), ("parent_id", U, "Parent category; empty for top level.", "category?"), ("name", T, "Category name.", None), ("sort_order", "int", "Order on the register.", None), ("colour", T, "Quick-key colour, #RRGGBB.", None)],
+        c=[("id", U, "Primary key.", None), ("parent_id", U, "Parent category; empty for top level. Two levels only: a parent is always a top-level category (CATL-01).", "category?"), ("name", T, "Category name.", None), ("sort_order", "int", "Place among its siblings, from 0: the order of the register's category buttons.", None), ("colour", T, "Quick-key colour, #RRGGBB.", None)],
         r=["A category with products cannot be deleted."], s="A-22, R-04"),
     "tax_rate": dict(p="A tax rate with the dates it is valid, such as VAT 18% from 1 January 2024.",
         c=[("id", U, "Primary key.", None), ("name", T, "VAT standard, VAT exempt …", None), ("rate", "numeric(7,4)", "18.0000 or 0.", None), ("valid_from", D, "First day.", None), ("valid_to", D, "Last day; empty while current.", None)],

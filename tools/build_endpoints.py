@@ -272,15 +272,28 @@ E("GET", "/api/v1/audit", "Search the audit log", "user", perm="audit.view (ever
   err="400 VAL-001 to before from · 403 PLAN-001 the viewer starts at Business; the log is recorded on every plan (BIZ-06)", notes="Read-only. People are ids: the log never holds names. The hash chain is checked every night (AUDT-05).", screens="A-87", task="AUDT-04", status="building")
 
 module("catalog")
-E("GET", "/api/v1/categories", "Category tree", "user", res="tree in display order", screens="A-22 A-21", task="CATL-01")
-E("POST", "/api/v1/categories", "Add a category", "user", perm="catalog.edit", req="name (en/si/ta), parentId?", res="201 · category", screens="A-22", task="CATL-01")
-E("PUT", "/api/v1/categories/{id}", "Rename, move or archive a category", "user", perm="catalog.edit",
-  req="name, parentId, archived · If-Match", res="category", err="412", screens="A-22", task="CATL-01")
+E("GET", "/api/v1/categories", "Category tree", "user", perm="catalog.edit or price.edit (any branch)",
+  req="?archived=true to include archived ones",
+  res="categories in display order: each top-level one, then its subcategories · id, parentId, name, sortOrder, colour, archived, version",
+  notes="Two levels. The order is the order of the register's category buttons.", screens="A-22 A-21", task="CATL-01", status="building")
+E("POST", "/api/v1/categories", "Add a category", "user", perm="catalog.edit", req="name (up to 60), parentId? (a top-level category), colour? (#RRGGBB)",
+  res="201 · category, at the end of its siblings", err="400 VAL-001: NAME_TAKEN on name (among its siblings, any case) · INVALID on parentId (not an active top-level category)",
+  notes="Audited (category.created).", screens="A-22", task="CATL-01", status="building")
+E("PUT", "/api/v1/categories/{id}", "Rename, move, recolour, archive or restore a category", "user", perm="catalog.edit",
+  req="name, parentId?, colour?, archived · If-Match", res="category; a move puts it at the end of its new siblings",
+  err="400 VAL-001: NAME_TAKEN on name · INVALID or HAS_SUBCATEGORIES on parentId · HAS_SUBCATEGORIES on archived (active subcategories) · INVALID on archived (restoring under an archived category) · 404 · 412",
+  notes="Archived, never deleted: its products keep it. Audited (category.changed).", screens="A-22", task="CATL-01", status="building")
 E("PUT", "/api/v1/categories/order", "Save the category order", "user", perm="catalog.edit",
-  req="ids in the new order", res="204", notes="Registers get the new order within a minute.", screens="A-22", task="CATL-01")
-E("GET", "/api/v1/brands", "List brands", "user", screens="A-22 A-21", task="CATL-01")
-E("POST", "/api/v1/brands", "Add a brand", "user", perm="catalog.edit", req="name", res="201 · brand", err="409 name already used", screens="A-22", task="CATL-01")
-E("PUT", "/api/v1/brands/{id}", "Rename or archive a brand", "user", perm="catalog.edit", req="name, archived · If-Match", screens="A-22", task="CATL-01")
+  req="parentId? (empty for the top level), ids: every active category there, each once, in the new order", res="204",
+  err="400 VAL-001: INVALID on ids (not exactly those: read the tree again)",
+  notes="Archived ones keep their place. Audited (category.reordered). Registers get the new order with the catalog sync.", screens="A-22", task="CATL-01", status="building")
+E("GET", "/api/v1/brands", "List brands", "user", perm="catalog.edit or price.edit (any branch)", req="?archived=true to include archived ones",
+  res="brands by name · id, name, archived, version", screens="A-22 A-21", task="CATL-01", status="building")
+E("POST", "/api/v1/brands", "Add a brand", "user", perm="catalog.edit", req="name (up to 100)", res="201 · brand",
+  err="400 VAL-001: NAME_TAKEN on name (any case)", notes="Audited (brand.created).", screens="A-22", task="CATL-01", status="building")
+E("PUT", "/api/v1/brands/{id}", "Rename, archive or restore a brand", "user", perm="catalog.edit", req="name, archived · If-Match",
+  res="brand", err="400 VAL-001: NAME_TAKEN on name · 404 · 412",
+  notes="Archived, never deleted: its products keep it. Audited (brand.changed).", screens="A-22", task="CATL-01", status="building")
 E("GET", "/api/v1/units", "List units", "user", res="units: code, name, decimals allowed", screens="A-24 A-21", task="CATL-02")
 E("POST", "/api/v1/units", "Add a unit", "user", perm="catalog.edit", req="code, name, decimals allowed", res="201 · unit", screens="A-24", task="CATL-02")
 E("PUT", "/api/v1/units/{id}", "Change a unit", "user", perm="catalog.edit", req="name · If-Match", screens="A-24", task="CATL-02")
