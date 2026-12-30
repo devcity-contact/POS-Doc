@@ -308,7 +308,7 @@ Then the register warns that the limit will be exceeded by Rs 5,000
 </details>
 
 <details><summary>US-07 · Sell a weighed item (F-704)</summary>
-<pre><code>Given the scale prints barcode 2 01234 01250 7 (prefix 2, PLU 01234, weight 1.250 kg)
+<pre><code>Given the scale prints barcode 20 01234 01250 8 (prefix 20, PLU 01234, weight 1.250 kg, check digit 8)
 When the cashier scans it
 Then the line shows product PLU 01234, quantity 1.250 kg, price = unit price x 1.250
   And the barcode format (weight or price, digit layout) is configurable per tenant</code></pre>
