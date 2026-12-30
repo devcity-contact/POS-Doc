@@ -307,19 +307,19 @@ E("GET", "/api/v1/skus/{id}/unit-conversions", "An SKU's packs", "user", perm="c
   screens="A-21 A-42", task="CATL-02", status="building")
 E("PUT", "/api/v1/skus/{id}/unit-conversions", "Set a SKU's packs", "user", perm="catalog.edit",
   req="packs: [{unitId, factor}], e.g. box = \"10\" strips; replaces the SKU's packs · If-Match: the SKU's version", res="the packs; the SKU's version goes up",
-  err="400 VAL-001: INVALID on packs[i].unitId (unknown, archived, the base unit, or twice) · TOO_MANY_DECIMALS on packs[i].factor (finer than the base unit) · factor must be more than 0 · 404 · 412",
+  err="400 VAL-001: INVALID on packs[i].unitId (unknown, archived, the base unit, or twice) · TOO_MANY_DECIMALS on packs[i].factor (finer than the base unit) · factor must be more than 0 · PACK_HAS_BARCODE on packs (a pack removed that a barcode is on, CATL-05) · 404 · 412",
   notes="Stock is always kept in the base unit; receiving 2 boxes of 10 adds 20. Audited (sku.packs_changed, e.g. Box = 10).", screens="A-21 A-24", task="CATL-02", status="building")
 E("GET", "/api/v1/products", "List and search products", "user", perm="catalog.edit, price.edit or stock.receive (any branch)",
   req="?q, categoryId (a top-level one includes its subcategories), brandId, status (ACTIVE, the default, or ARCHIVED), cursor, limit, sort (name)",
-  res="a page of products by name, each with its SKUs · nextCursor",
-  notes="q matches part of the name in English, Sinhala or Tamil or of an SKU code, in any case, or a whole barcode. Prices come with the pricing tasks; the indexes for 50,000 products with CATL-10.", screens="A-20", task="CATL-03", status="building")
+  res="a page of products by name, each with its SKUs and their barcodes · nextCursor",
+  notes="q matches part of the name in English, Sinhala or Tamil or of an SKU code, in any case, or a whole barcode as stored. Prices come with the pricing tasks; the indexes for 50,000 products with CATL-10.", screens="A-20", task="CATL-03", status="building")
 E("POST", "/api/v1/products", "Create a product with its first SKU", "user", perm="catalog.edit",
-  req="name, nameSi?, nameTa? (up to 120), categoryId, brandId?, taxRateId, batchTracked, sku: {skuCode (up to 40, unique in the shop, any case), variantLabel?, baseUnitId, soldByWeight?, reorderLevel?}",
+  req="name, nameSi?, nameTa? (up to 120), categoryId, brandId?, taxRateId, batchTracked, sku: {skuCode (up to 40, unique in the shop, any case), variantLabel?, baseUnitId, soldByWeight?, reorderLevel?, barcode?: {code, type}}",
   res="201 · product with its SKU · ETag",
   err="400 VAL-001: INVALID on categoryId or brandId (not the shop's or archived), taxRateId (not the shop's) · the first SKU's as POST /products/{id}/skus, under sku.",
-  notes="Audited (product.created). Barcodes come with CATL-05; ProductChanged with CATL-09.", screens="A-21", task="CATL-03", status="building")
+  notes="Audited (product.created, and barcode.added for its barcode). ProductChanged comes with CATL-09.", screens="A-21", task="CATL-03", status="building")
 E("GET", "/api/v1/products/{id}", "One product with its SKUs", "user", perm="catalog.edit, price.edit or stock.receive (any branch)",
-  res="product · ETag", err="404", screens="A-21", task="CATL-03", status="building")
+  res="product, its SKUs each with barcodes [{code, type, unitId?}] · ETag", err="404", screens="A-21", task="CATL-03", status="building")
 E("PUT", "/api/v1/products/{id}", "Change a product", "user", perm="catalog.edit",
   req="name, nameSi?, nameTa?, categoryId, brandId?, taxRateId, batchTracked · If-Match", res="product",
   err="400 VAL-001: INVALID on categoryId, brandId or taxRateId (a category or brand it already has may stay even if archived since) · 404 · 412",
@@ -329,20 +329,24 @@ E("POST", "/api/v1/products/{id}/archive", "Archive a product", "user", perm="ca
 E("POST", "/api/v1/products/{id}/restore", "Restore an archived product", "user", perm="catalog.edit",
   res="product", err="404", notes="Audited (product.restored).", screens="A-21", task="CATL-03", status="building")
 E("POST", "/api/v1/products/{id}/skus", "Add a variant (SKU)", "user", perm="catalog.edit",
-  req="skuCode (up to 40, unique in the shop, any case), variantLabel?, baseUnitId, soldByWeight?, reorderLevel? (decimal string, in the base unit)",
+  req="skuCode (up to 40, unique in the shop, any case), variantLabel?, baseUnitId, soldByWeight?, reorderLevel? (decimal string, in the base unit), barcode?: {code, type} (its first, CATL-05)",
   res="201 · SKU · ETag",
-  err="400 VAL-001: CODE_TAKEN on skuCode · INVALID on baseUnitId (not the shop's or archived) · WEIGHT_UNIT on soldByWeight (its unit is counted in whole numbers) · TOO_MANY_DECIMALS on reorderLevel · 404",
+  err="400 VAL-001: CODE_TAKEN on skuCode · INVALID on baseUnitId (not the shop's or archived) · WEIGHT_UNIT on soldByWeight (its unit is counted in whole numbers) · TOO_MANY_DECIMALS on reorderLevel · the barcode's as POST /skus/{id}/barcodes, under barcode. · 404",
   notes="Batch and expiry tracking is the product's (batchTracked). Audited (sku.created).", screens="A-21", task="CATL-04", status="building")
 E("PUT", "/api/v1/skus/{id}", "Change or archive a SKU", "user", perm="catalog.edit",
   req="skuCode, variantLabel?, soldByWeight, reorderLevel?, archived · If-Match", res="SKU",
   err="400 VAL-001: as adding · LAST_SKU on archived (the product's last active SKU) · 404 · 412",
   notes="Its base unit never changes: stock is kept in it (INV-04); for another unit, add a variant. Audited (sku.changed).", screens="A-21", task="CATL-04", status="building")
 E("POST", "/api/v1/skus/{id}/barcodes", "Add a barcode to a SKU", "user", perm="catalog.edit",
-  req="code, type", res="201", err="400 wrong check digit · 409 barcode already used", screens="A-21", task="CATL-05")
-E("DELETE", "/api/v1/skus/{id}/barcodes/{code}", "Remove a barcode from a SKU", "user", perm="catalog.edit", res="204", screens="A-21", task="CATL-05")
-E("GET", "/api/v1/barcodes/{code}", "Find the SKU for a barcode", "user",
-  res="SKU, product and unit; the GS1 parts (batch, expiry) for a GS1 code", err="404 unknown barcode",
-  notes="Online look-up for the admin app. Registers search their local copy.", screens="A-42 R-17", task="CATL-05")
+  req="code (as scanned or typed, up to 64), type: EAN13 (13 digits, or a 12-digit UPC-A), GS1_DM (the GTIN of a 2D code: 8, 12, 13 or 14 digits), PLU (1 to 6 digits) or INTERNAL (letters, digits, . - _), unitId? (one of the SKU's packs; empty for its base unit)",
+  res="201 · {code, type, unitId} as stored: an EAN-13 as 13 digits, a GTIN as 14",
+  err="400 VAL-001: BARCODE_FORMAT on code (length or characters) · CHECK_DIGIT on code (a GS1 number's last digit) · BARCODE_TAKEN on code (another SKU of the shop has it, or the same GTIN in another form; names the product and SKU) · INVALID on unitId (not one of the SKU's packs) · 404",
+  notes="Several per SKU, unique per shop: two shops may stock the same EAN. An EAN-13, its UPC-A and its GTIN-14 count as one code. Audited (barcode.added).", screens="A-21", task="CATL-05", status="building")
+E("DELETE", "/api/v1/skus/{id}/barcodes/{code}", "Remove a barcode from a SKU", "user", perm="catalog.edit", res="204",
+  err="404 (the SKU has no such barcode)", notes="code as stored, as the SKU lists it. Audited (barcode.removed).", screens="A-21", task="CATL-05", status="building")
+E("GET", "/api/v1/barcodes/{code}", "Find the SKU for a barcode", "user", perm="catalog.edit, price.edit or stock.receive (any branch)",
+  res="barcode {code, type, unitId}, productId, productName, productNameSi, productNameTa, batchTracked, productArchived, sku (with all its barcodes)", err="404 unknown barcode",
+  notes="An EAN-13, a 12-digit UPC-A and a GTIN-14 of the same product find the same barcode. Online look-up for the admin app and receiving. Registers search their local copy. The GS1 parts of a whole 2D code (batch, expiry) come with CATL-06.", screens="A-42 R-17", task="CATL-05", status="building")
 E("POST", "/api/v1/products/{id}/images", "Upload a product image", "user", perm="catalog.edit",
   req="multipart: PNG or JPG, size limit", res="image URL", err="400 wrong type or too large", screens="A-21", task="CATL-08")
 E("POST", "/api/v1/imports/products", "Upload a product file (dry run)", "user", perm="catalog.edit",

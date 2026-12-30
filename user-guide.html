@@ -650,14 +650,16 @@ sequenceDiagram
 
 <h2 id="products">Products</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop manager, I want to add each product I sell with its names in English, Sinhala and Tamil, its category, brand and tax rate, and the code and unit of the first thing I sell, and find any product again by name, code or barcode, so that the shop's catalog is in one place, ready for prices, stock and the register.</em></div>
+<div class="callout tip"><span class="ct">User story</span><em>As a shop manager, I want to scan the barcodes on what I sell, on a single item and on its box, onto each variant, so that scanning a pack at the till or when stock arrives finds the right product, and a wrong or doubled code is refused before it causes a wrong sale.</em></div>
 <h3 id="products-steps">On screen (A-20, A-21)</h3>
 <p>Open <strong>Products</strong> under Inventory in the menu. It is for someone who edits the catalog (<code>catalog.edit</code>), who adds and changes products, or edits prices (<code>price.edit</code>) or receives stock (<code>stock.receive</code>), who only reads them. A cashier doesn't see it. <strong>Categories &amp; brands</strong> and <strong>Units</strong> open from the top of the page.</p>
 <ol>
 <li><strong>Products</strong> lists the products by name, each with its SKU codes and variants, its category (<em>Pharmacy › Pain relief</em> for a subcategory), brand and tax rate. <em>Batches</em> marks a product whose stock is kept in batches with expiry dates.</li>
 <li><strong>Search</strong> finds part of a name in any of the three languages or of an SKU code, or a whole barcode. <strong>Category</strong> (a top-level one includes its subcategories), <strong>Brand</strong> and <strong>Status</strong> (<em>Active</em> or <em>Archived</em>) narrow the list. <strong>Show more</strong> reads the next 50.</li>
-<li><strong>Add product</strong> asks for the name in English, and optionally in Sinhala and Tamil; the category, brand (or none) and tax rate; and whether to keep stock in batches with expiry dates, for medicines and food. Under <strong>First SKU</strong> it asks for the shop's own code (e.g. <code>SAM-200</code>, unique in the shop), an optional variant such as <em>200 g</em>, and the unit it is <strong>Counted in</strong>, which stock is always kept in. <strong>Create product</strong> opens it.</li>
+<li><strong>Add product</strong> asks for the name in English, and optionally in Sinhala and Tamil; the category, brand (or none) and tax rate; and whether to keep stock in batches with expiry dates, for medicines and food. Under <strong>First SKU</strong> it asks for the shop's own code (e.g. <code>SAM-200</code>, unique in the shop), an optional variant such as <em>200 g</em>, and the unit it is <strong>Counted in</strong>, which stock is always kept in, and an optional <strong>Barcode</strong>: scan the pack or type the number. <strong>Create product</strong> opens it.</li>
 <li>On a product, change its details and <strong>Save</strong>, or <strong>Discard</strong>. Under <strong>SKUs</strong>, each SKU shows its unit and its <strong>Packs</strong>: <strong>Add pack</strong>, choose the pack unit and how many of the base unit it <strong>Holds</strong> (1 box = 24 pieces), then <strong>Save packs</strong>.</li>
 <li><strong>Add variant</strong> adds another SKU to the product, such as a 5 kg bag or loose rice: its code, an optional variant label, the unit it is <strong>Counted in</strong>, <strong>Sold by weight</strong> for one weighed at the till or read from a scale's barcode (its unit must be counted in decimals, such as Kilogram), and an optional <strong>Reorder level</strong>, the stock that raises a low-stock alert. <strong>Change</strong> edits all of these but the unit, which never changes: stock is kept in it. <strong>Archive</strong> on a variant hides it; a product keeps at least one active variant.</li>
+<li>Each SKU lists its <strong>Barcodes</strong>. <strong>Add barcode</strong> asks for the code: scan it with the scanner, or type it. Its <strong>Type</strong> is worked out from the code (13 digits an <em>EAN-13 or UPC-A</em>, 14 a <em>GS1 2D code (GTIN)</em>, up to 6 a <em>Scale PLU</em>, anything else the <em>Shop's own code</em>); change it if it's wrong. <strong>On</strong> says whether the code is on one of the base unit or on a pack, such as <em>1 Box = 10 Strip</em>, so a scanned box is counted as 10 strips. A wrong last digit, or a code another product already has, is refused with the product's name. <strong>×</strong> beside a barcode removes it.</li>
 <li><strong>Archive</strong> hides a product from lists, search and the register; past sales keep it. <strong>Restore</strong> brings it back; archived products are under <strong>Status</strong> <em>Archived</em>.</li>
 </ol>
 <div class="shots" aria-label="Screens, step by step">
@@ -666,6 +668,8 @@ sequenceDiagram
 <figure><a href="assets/screens/admin/a21-2-sku-packs.jpg"><img src="assets/screens/admin/a21-2-sku-packs.jpg" alt="The product's SKU with a pack: 1 box holds 24 pieces" loading="lazy"></a><figcaption>3. Its SKU and packs</figcaption></figure>
 <figure><a href="assets/screens/admin/a21-3-add-variant.jpg"><img src="assets/screens/admin/a21-3-add-variant.jpg" alt="Add variant: loose rice, counted in kilograms and sold by weight" loading="lazy"></a><figcaption>4. <b>Add variant</b>, sold by weight</figcaption></figure>
 <figure><a href="assets/screens/admin/a21-4-variants.jpg"><img src="assets/screens/admin/a21-4-variants.jpg" alt="A product with two variants, one sold by weight with a reorder level" loading="lazy"></a><figcaption>5. Its variants</figcaption></figure>
+<figure><a href="assets/screens/admin/a21-5-add-barcode.jpg"><img src="assets/screens/admin/a21-5-add-barcode.jpg" alt="Add barcode: a GS1 2D code's GTIN scanned onto the box pack" loading="lazy"></a><figcaption>6. <b>Add barcode</b> on the box</figcaption></figure>
+<figure><a href="assets/screens/admin/a21-6-barcodes.jpg"><img src="assets/screens/admin/a21-6-barcodes.jpg" alt="An SKU with two barcodes: an EAN-13 on the strip and a GTIN on the box" loading="lazy"></a><figcaption>7. Its barcodes</figcaption></figure>
 </div>
 <figure class="diagram">
 <pre class="mermaid">
@@ -676,9 +680,11 @@ flowchart LR
   P --> S[SKU<br>SAM-200, 200 g]
   S --> U[Base unit<br>Piece]
   S --> K[Packs<br>Box = 24]
-  S -. later .-> X[Barcodes, prices,<br>stock]
+  S --> G[Barcodes<br>EAN-13, GTIN, PLU]
+  G -. on a pack .-> K
+  S -. later .-> X[Prices, stock]
 </pre>
-<figcaption>A product, its first SKU and what hangs off the SKU. Barcodes, prices and stock come with their tasks.</figcaption>
+<figcaption>A product, its first SKU and what hangs off the SKU. A barcode finds the SKU, or one of its packs. Prices and stock come with their tasks.</figcaption>
 </figure>
 <h3 id="products-how">How it works</h3>
 <p>The list reads <code>GET /api/v1/products</code> one page at a time (keyset paging, so a page deep in a long list is as fast as the first), with the search and filters as query parameters. A new product is sent with <code>POST /api/v1/products</code>, its first SKU in the same request, so a product never exists without one. A product is read with <code>GET /api/v1/products/{id}</code> and saved with <code>PUT</code> on the same path and the version it read (<code>If-Match</code>). It is archived and restored with <code>POST …/archive</code> and <code>…/restore</code>. The tax rates come from the Tax module (<code>GET /api/v1/tax-rates</code>), the only place tax is worked out (INV-07).</p>
@@ -687,10 +693,12 @@ flowchart LR
 <li>A product's category and brand must be the shop's and active, and its tax rate the shop's. A category or brand it already has may stay after being archived.</li>
 <li>An SKU code is unique in the shop, whatever the case (<code>CODE_TAKEN</code>), and a new SKU's unit must be active. Variants are added with <code>POST /api/v1/products/{id}/skus</code> and changed with <code>PUT /api/v1/skus/{id}</code>.</li>
 <li>A variant's unit never changes (INV-04). One sold by weight is counted in decimals (<code>WEIGHT_UNIT</code>), its reorder level is no finer than its unit (<code>TOO_MANY_DECIMALS</code>), and a product keeps at least one active variant (<code>LAST_SKU</code>). Batches and expiry dates are set on the product.</li>
+<li>Barcodes are added with <code>POST /api/v1/skus/{id}/barcodes</code> and removed with <code>DELETE …/barcodes/{code}</code>. An EAN-13 is 13 digits (a 12-digit UPC-A is stored with a leading 0), a GS1 GTIN 8 to 14 digits (stored as 14), a scale PLU 1 to 6 digits, and the shop's own code letters, digits, dot, dash and underscore (<code>BARCODE_FORMAT</code>). GS1 numbers end in a check digit, worked out from the others (<code>CHECK_DIGIT</code>): a misread or mistyped digit is caught.</li>
+<li>A code finds one SKU in the shop (<code>BARCODE_TAKEN</code>); another shop may stock the same EAN. A product's EAN-13 and the GTIN-14 in its 2D code are the same number with a leading 0, so they count as one code, and scanning either finds it (<code>GET /api/v1/barcodes/{code}</code>, for receiving and the admin app). A barcode on a pack must be on one of the SKU's packs, and a pack with a barcode can't be removed (<code>PACK_HAS_BARCODE</code>).</li>
 <li>Nothing is deleted: past sales keep pointing to an archived product (INV-02).</li>
-<li>Every change is audited (<code>product.created</code>, <code>product.changed</code>, <code>product.archived</code>, <code>product.restored</code>), and each shop sees only its own.</li>
+<li>Every change is audited (<code>product.created</code>, <code>product.changed</code>, <code>product.archived</code>, <code>product.restored</code>, <code>barcode.added</code>, <code>barcode.removed</code>), and each shop sees only its own.</li>
 </ul>
-<p><strong>Not built yet:</strong> barcodes (<a href="build-order.html#catl-05">CATL-05</a>), images (<a href="build-order.html#catl-08">CATL-08</a>), prices (pricing tasks), the import wizard (A-23), bulk actions and export. The registers get products with the catalog sync (<a href="build-order.html#catl-09">CATL-09</a>).</p>
+<p><strong>Not built yet:</strong> reading a whole GS1 2D code with its batch and expiry, and barcodes with a weight or price in them (<a href="build-order.html#catl-06">CATL-06</a>): type the 14-digit GTIN after <code>(01)</code> for now. Images (<a href="build-order.html#catl-08">CATL-08</a>), prices (pricing tasks), the import wizard (A-23), bulk actions and export. The registers get products with the catalog sync (<a href="build-order.html#catl-09">CATL-09</a>).</p>
 
 <h2 id="categories-brands">Categories and brands</h2>
 <div class="callout tip"><span class="ct">User story</span><em>As a shop manager, I want to group my products into categories and subcategories, choose the order and colour of the category buttons on the register, and keep one list of brands, so that cashiers find products quickly and reports add up by category and brand.</em></div>
@@ -1109,7 +1117,7 @@ flowchart LR
 <thead><tr><th>Task</th><th>Screens</th><th>What you'll be able to do</th></tr></thead>
 <tbody>
 <tr><td>Register tasks</td><td>R-03, R-04</td><td>Open a shift and sell</td></tr>
-<tr><td><a href="build-order.html#catl-05">CATL-05</a></td><td>A-21</td><td>Barcodes on each variant, found by scanning</td></tr>
+<tr><td><a href="build-order.html#catl-06">CATL-06</a></td><td>A-21, A-42</td><td>Scan a whole GS1 2D code, with its batch and expiry, and weight barcodes from a scale</td></tr>
 </tbody>
 </table>
 
