@@ -319,7 +319,7 @@ E("POST", "/api/v1/products", "Create a product with its first SKU", "user", per
   err="400 VAL-001: INVALID on categoryId or brandId (not the shop's or archived), taxRateId (not the shop's) · the first SKU's as POST /products/{id}/skus, under sku.",
   notes="Audited (product.created, and barcode.added for its barcode). ProductChanged comes with CATL-09.", screens="A-21", task="CATL-03", status="building")
 E("GET", "/api/v1/products/{id}", "One product with its SKUs", "user", perm="catalog.edit, price.edit or stock.receive (any branch)",
-  res="product, its SKUs each with barcodes [{code, type, unitId?}] · ETag", err="404", screens="A-21", task="CATL-03", status="building")
+  res="product, image? {url (a signed link that lasts 5 minutes), contentType, sizeBytes, sha256} (CATL-08), its SKUs each with barcodes [{code, type, unitId?}] · ETag", err="404", screens="A-21", task="CATL-03", status="building")
 E("PUT", "/api/v1/products/{id}", "Change a product", "user", perm="catalog.edit",
   req="name, nameSi?, nameTa?, categoryId, brandId?, taxRateId, batchTracked · If-Match", res="product",
   err="400 VAL-001: INVALID on categoryId, brandId or taxRateId (a category or brand it already has may stay even if archived since) · 404 · 412",
@@ -352,8 +352,12 @@ E("POST", "/api/v1/barcodes/read", "Read a whole scan: GS1 parts or a scale's we
   res="kind: PLAIN, GS1, WEIGHT or PRICE · code (what was looked up: the barcode, the GTIN or the PLU) · gtin, batch, expiry (a date; day 00 is the month's last), serial, ais (every GS1 field by its AI) · quantity (WEIGHT, in kg, e.g. \"1.250\") or price (PRICE, e.g. \"125.50\") · match: what GET /barcodes/{code} gives, or null when the shop has no such code",
   err="400 VAL-001 on data: BARCODE_FORMAT (a GS1 field too long, wrong characters, an unknown AI, a bad date) · CHECK_DIGIT (the GTIN's or the scale label's last digit)",
   notes="POST because a GS1 code holds a group separator, which can't go in a URL; it changes nothing. A code the shop has wins; else a 2-prefixed EAN-13 or a UPC-A starting with 2 is a scale label: prefix, 5-digit PLU, 5-digit weight in grams, check digit (US-07; the shop's own layout comes with A-102). The parser is plain code driven by shared/test-vectors/gs1.json, which the register's parser (REGC-04) also passes (ADR-012). AIs 01, 10, 17, 21 are read into their fields; other common AIs are kept in ais.", screens="A-42 R-17", task="CATL-06", status="building")
-E("POST", "/api/v1/products/{id}/images", "Upload a product image", "user", perm="catalog.edit",
-  req="multipart: PNG or JPG, size limit", res="image URL", err="400 wrong type or too large", screens="A-21", task="CATL-08")
+E("POST", "/api/v1/products/{id}/image", "Upload a product's image", "user", perm="catalog.edit",
+  req="multipart/form-data, field file: a PNG or JPEG, up to 5 MB and 4000 pixels a side", res="{url (5-minute signed link), contentType, sizeBytes, sha256}",
+  err="400 VAL-001 on file: IMAGE_TYPE (not a readable PNG or JPEG, by its first bytes and header; no SVG or GIF) · TOO_BIG (over 5 MB or 4000 pixels a side) · REQUIRED (empty) · 404 · 413 REQ-004 over 6 MB",
+  notes="One image per product: a new one replaces it, and the old file is removed once the change is committed. Re-encoded without its metadata and scaled down to fit 1024 × 1024 (security.html#appsec), then stored in the shop's file storage at tenants/{tenantId}/products/{id}/{sha256}.png or .jpg (CATL-07). The product's version goes up. Read with GET /products/{id}, whose image.url needs no token. Audited (product.image_changed, with type, size and hash).", screens="A-21", task="CATL-08", status="building")
+E("DELETE", "/api/v1/products/{id}/image", "Remove a product's image", "user", perm="catalog.edit", res="204, also for a product without one",
+  err="404", notes="The file is removed from storage once the change is committed; the product's version goes up. Audited (product.image_removed).", screens="A-21", task="CATL-08", status="building")
 E("POST", "/api/v1/imports/products", "Upload a product file (dry run)", "user", perm="catalog.edit",
   req="multipart: .xlsx or .csv, column mapping", res="202 · jobId", err="400 not a readable file · 429 too many jobs",
   notes="Nothing is saved yet. At most 5 import or export jobs per shop at once.", screens="A-23", task="IMPT-01")
