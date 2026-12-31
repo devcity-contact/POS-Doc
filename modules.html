@@ -129,7 +129,7 @@
 <table>
 <tbody>
 <tr><th>Public API</th><td><code>findSkuByBarcode</code>, <code>getSku</code>, <code>importProducts(file)</code> (async job), <code>exportProducts</code></td></tr>
-<tr><th>Publishes</th><td><code>ProductChanged</code>, <code>SkuChanged</code>, <code>BarcodeChanged</code>. Each change also writes <code>sync_change_log</code> rows.</td></tr>
+<tr><th>Publishes</th><td><code>ProductChanged</code>, <code>SkuChanged</code>, <code>BarcodeChanged</code> (CATL-09), each stored with the change through the outbox. The sync change log (<code>sync_change_log</code>, PULL-01) and reporting are built from them.</td></tr>
 <tr><th>SPI</th><td><code>ProductAttributeProvider</code> (extensions add fields such as generic name or PLU)</td></tr>
 <tr><th>Item types</th><td><code>STOCKED</code>, <code>SERVICE</code> (no stock, e.g. salon), <code>WEIGHED</code>, <code>NON_INVENTORY</code></td></tr>
 </tbody>
@@ -226,7 +226,10 @@
 <tr><td><code>StockLow</code>, <code>BatchNearExpiry</code></td><td>inventory</td><td>skuId, locationId, qty / batchId, expiry</td><td>notifications</td></tr>
 <tr><td><code>ShiftClosed</code></td><td>cash</td><td>cashSessionId, expected, counted, variance</td><td>reporting, notifications</td></tr>
 <tr><td><code>TaxDocumentIssued</code></td><td>tax</td><td>documentId, type, number, saleId</td><td>tax worker (fiscal submission)</td></tr>
-<tr><td><code>ProductChanged</code> etc.</td><td>catalog, pricing</td><td>entity, id, op</td><td>sync (change log), reporting</td></tr>
+<tr><td><code>ProductChanged</code></td><td>catalog</td><td>productId, version</td><td>sync (change log), reporting</td></tr>
+<tr><td><code>SkuChanged</code></td><td>catalog</td><td>skuId, productId, version</td><td>sync (change log), reporting</td></tr>
+<tr><td><code>BarcodeChanged</code></td><td>catalog</td><td>barcodeId, skuId, productId, code, removed</td><td>sync (change log), reporting</td></tr>
+<tr><td><code>PriceChanged</code> etc.</td><td>pricing</td><td>entity, id, op</td><td>sync (change log), reporting</td></tr>
 </tbody>
 </table>
 
