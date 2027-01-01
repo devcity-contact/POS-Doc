@@ -107,7 +107,7 @@ flowchart TB
 <thead><tr><th>Technology</th><th>Version line</th><th>Role</th><th>Notes</th></tr></thead>
 <tbody>
 <tr><td><strong>PostgreSQL</strong></td><td>18</td><td>System of record for all tenants</td><td>Native <code>uuidv7()</code>, row-level security, declarative partitioning, materialized views. Free, and every cloud offers it managed.</td></tr>
-<tr><td><code>pg_trgm</code> extension</td><td>bundled</td><td>Fuzzy product and customer search in the admin web</td><td>Typo-tolerant search with no separate search engine.</td></tr>
+<tr><td><code>pg_trgm</code> extension</td><td>bundled</td><td>Fuzzy product and customer search in the admin web</td><td>Typo-tolerant search with no separate search engine. <strong>Not used yet</strong> (CATL-10): under row-level security PostgreSQL can't use a trigram index for <code>ilike</code>, which isn't leakproof. Admin search reads the shop's own rows through indexes that start with <code>tenant_id</code>, under 40 ms at 50,000 products.</td></tr>
 <tr><td><code>pg_stat_statements</code></td><td>bundled</td><td>Finding slow queries</td><td>Turned on in every environment.</td></tr>
 <tr><td><strong>WAL-G</strong> or <strong>pgBackRest</strong></td><td>latest</td><td>Point-in-time backups to object storage (only if PostgreSQL is self-managed)</td><td>Not needed with a managed database that has PITR.</td></tr>
 <tr><td><strong>PgBouncer</strong></td><td>1.2x</td><td>Connection pooling <span class="badge b-later">Stage 3</span></td><td>Only when connection counts grow. Use transaction mode and keep <code>set_config(..., true)</code> per transaction.</td></tr>
